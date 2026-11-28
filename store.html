@@ -35,7 +35,7 @@ function msg(m, k) { const b = document.getElementById('toast'), d = document.cr
 const money = n => { const d = shop?.currency_decimals ?? 2; return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const avColor = n => { let x = 0; for (const c of String(n)) x = (x * 31 + c.charCodeAt(0)) % 360; return `hsl(${x} 45% 42%)`; };
 let NT = null;
-const header = () => `<div class="top">${logoBox(shop.name)}<div><b>${h(shop.name)}</b><small>${h(C.APP_TAGLINE)}</small></div><div class="sk-acts">${Shop.offersBtn(shop)}${NT ? NT.html() : ''}${Shop.installBtn()}</div></div>`;
+const header = () => `<div class="top">${logoBox(shop.name)}<div><b>${h(shop.name)}</b><small><a href="https://absir.app/about" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${h(C.APP_TAGLINE)}</a></small></div><div class="sk-acts">${Shop.offersBtn(shop)}${NT ? NT.html() : ''}${Shop.installBtn()}</div></div>`;
 
 
 /* ===== شعار المحل + رأي العميل ===== */
@@ -165,6 +165,6 @@ function showDone(el) {
   el.querySelector('#ag').onclick = () => { tab = 'shop'; draw(); };
 }
 init();
-</script><a class="pbrand" href="https://absir.app" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
+</script><a class="pbrand" href="https://absir.app/about" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
 <style>.pbrand{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px 26px;color:#6b7f93;font-size:13px}.pbrand b{color:#0b2239}</style>
 </body></html>

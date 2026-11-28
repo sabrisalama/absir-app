@@ -92,7 +92,7 @@ async function init() {
   if (!data) { v.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
   shop = data; await loadLogo(); Shop.setup({ name: shop.name, logo: logoUrl() }); Assist.setSb(sb); if (!localStorage.getItem('lang_user')) setLang(shop.language || 'ar'); else setLang(lang); foot(); langSwitch();
   if (ref === 'preview') return previewMode();
-  v.innerHTML = `<div class="card login" style="margin:5vh auto"><div class="splash">${logoBox(shop.name)}<b>${h(shop.name)}</b><small>${h(C.APP_TAGLINE)}</small></div><label>${t('pw')}</label><input id="pw" type="password" autocomplete="current-password"><button class="pri" id="go" style="width:100%;margin-top:14px">${t('login')}</button></div>`;
+  v.innerHTML = `<div class="card login" style="margin:5vh auto"><div class="splash">${logoBox(shop.name)}<b>${h(shop.name)}</b><small><a href="https://absir.app/about" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${h(C.APP_TAGLINE)}</a></small></div><label>${t('pw')}</label><input id="pw" type="password" autocomplete="current-password"><button class="pri" id="go" style="width:100%;margin-top:14px">${t('login')}</button></div>`;
   const go = async () => {
     const pw = document.getElementById('pw').value;
     let { data: r, error } = await sb.rpc('clinic_portal_login', { p_slug: slug, p_ref: ref, p_password: pw });
@@ -315,6 +315,6 @@ function showOrders(el) {
   el.querySelector('#rf').onclick = async () => { await loadOrders(); draw(); };
 }
 init();
-</script><a class="pbrand" href="https://absir.app" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
+</script><a class="pbrand" href="https://absir.app/about" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
 <style>.pbrand{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px 26px;color:#6b7f93;font-size:13px}.pbrand b{color:#0b2239}</style>
 </body></html>

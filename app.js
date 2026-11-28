@@ -273,7 +273,7 @@ const portalLinkOf = no => `${location.origin}${location.pathname.replace(/[^/]*
 const partyNoOf = p => { if (!p) return ''; if (p.party_no) return p.party_no; const x = (S.parties || []).find(y => y.party_id === (p.party_id || p.id)); return (x && x.party_no) || ''; };
 /* رابط صفحة العميل الأونلاين داخل الرسائل (إذا كانت الخدمة مفعّلة للمحل) */
 const portalNote = (p, short) => { const no = partyNoOf(p); if (!portalOn() || !no) return ''; const l = portalLinkOf(no);
-  return short ? `\n${tr('كشف حسابك كاملاً:', 'Your full statement:')} ${l}` : `\n\n🔗 ${tr('بتقدر تدخل من هنا وتشوف كشف حسابك كامل:', 'You can log in here to see your full statement:')}\n${l}`; };
+  return short ? `\n${tr('كشف حسابك كاملاً:', 'Your full statement:')} ${l}` : `\n\n🔗 ${tr('هذه صفحتك الخاصة عندنا، تشوف منها كشف حسابك وفواتيرك ودفعاتك بأي وقت وبكل سهولة 👇', 'This is your own page with us — see your statement, invoices and payments anytime, easily 👇')}\n${l}`; };
 function stockText(p) {
   const units = (p.product_units || []).filter(u => !u.is_base && u.is_active).sort((a, b) => b.factor - a.factor);
   let rest = Number(p.qty_on_hand), parts = [];
@@ -421,6 +421,9 @@ async function syncOutbox(manual) {
     drawOffBar();
   } finally { syncing = false; }
 }
+const accPresets = () => String((S.ctx && S.ctx.tenant && S.ctx.tenant.currency_code) || '').toUpperCase() === 'EGP'
+  ? [['البنك الأهلي المصري', 'bank'], ['بنك مصر', 'bank'], ['CIB', 'bank'], ['فودافون كاش', 'wallet'], ['InstaPay', 'wallet'], ['فوري', 'wallet']]
+  : [['بنك فلسطين', 'bank'], ['بنك القدس', 'bank'], ['البنك الإسلامي الفلسطيني', 'bank'], ['البنك الوطني', 'bank'], ['جوال باي', 'wallet'], ['PalPay', 'wallet']];
 async function drawOffBar() {
   let b = document.getElementById('offbar'); if (!b) { b = document.createElement('div'); b.id = 'offbar'; document.body.appendChild(b); }
   const l = S.ctx && S.ctx.tenant_id ? await outbox.list() : []; const off = !navigator.onLine || S.offline;
@@ -2173,7 +2176,7 @@ async function acctDialog(v, ed) {
   const staff = await rpc('list_staff_pick').catch(() => []); const info = ed ? ed.info : {}; const kind0 = ed ? ed.kind : 'bank';
   const roleName = r => t('role_' + r);
   const m = modal(`<h2>${ed ? '✏️ ' + h(ed.name) : t('add_acc')}</h2>
-   ${ed ? '' : `<label>${t('acc_name')}</label><input id="n" placeholder="${tr('مثال: بنك فلسطين', 'e.g. Palestine Bank')}"><label>${t('acc_kind')}</label><select id="k"><option value="bank">${t('bank')}</option><option value="wallet">${t('wallet')}</option><option value="cash">${t('cash')}</option></select>`}
+   ${ed ? '' : `<label>${t('acc_name')}</label><div class="chips" id="pst" style="margin:4px 0">${accPresets().map((p, i) => `<button type="button" class="chip" data-pi="${i}">${h(p[0])}</button>`).join('')}</div><input id="n" placeholder="${tr('مثال: بنك فلسطين', 'e.g. Palestine Bank')}"><label>${t('acc_kind')}</label><select id="k"><option value="bank">${t('bank')}</option><option value="wallet">${t('wallet')}</option><option value="cash">${t('cash')}</option></select>`}
    <label>👤 ${tr('من المسؤول عنه؟', 'Who is in charge of it?')}</label>
    <select id="cu"><option value="">🏪 ${tr('عام للمحل (ليس لموظف معيّن)', 'Shared — whole shop (no specific employee)')}</option>${staff.map(u => `<option value="${u.user_id}" ${info.custodian_user_id === u.user_id ? 'selected' : ''}>${h(u.full_name)} (${h(roleName(u.role))})</option>`).join('')}</select>
    <div id="bk"><label>🏦 ${tr('اسم البنك', 'Bank name')}</label><input id="bn" value="${h(info.bank_name || '')}"></div>
@@ -2181,6 +2184,7 @@ async function acctDialog(v, ed) {
    <div id="nm"><label id="nl">${tr('رقم الحساب / IBAN', 'Account no. / IBAN')}</label><input id="no" dir="ltr" value="${h(info.account_number || '')}"></div>
    <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
   const kindNow = () => ed ? ed.kind : val(m, '#k');
+  m.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const p = accPresets()[+b.dataset.pi]; const n = m.querySelector('#n'), k = m.querySelector('#k'); if (n) n.value = p[0]; if (k) { k.value = p[1]; k.dispatchEvent(new Event('change')); } });
   const fit = () => { const k = kindNow(); m.querySelector('#bk').style.display = k === 'bank' ? '' : 'none'; m.querySelector('#hd').style.display = k === 'cash' ? 'none' : ''; m.querySelector('#nm').style.display = k === 'cash' ? 'none' : ''; m.querySelector('#nl').textContent = k === 'wallet' ? tr('رقم المحفظة (الجوال)', 'Wallet number (phone)') : tr('رقم الحساب / IBAN', 'Account no. / IBAN'); m.querySelector('#hl').textContent = k === 'wallet' ? tr('اسم صاحب المحفظة (اختياري)', 'Wallet owner (optional)') : tr('الحساب باسم من؟', 'Account in whose name?'); };
   if (!ed) m.querySelector('#k').onchange = fit; if (!ed) m.querySelector('#k').value = kind0; fit();
   m.querySelector('#cx').onclick = () => m.remove();
@@ -2234,8 +2238,10 @@ const BOSTA = (() => {
     return data;
   };
   const st = { on: false, loaded: 0 };
-  const load = async () => { if (Date.now() - st.loaded < 60000) return; try { st.on = !!(await rpc('bosta_status')); st.loaded = Date.now(); } catch { st.on = false; } };
+  const egOnly = () => String((S.ctx && S.ctx.tenant && S.ctx.tenant.currency_code) || '').toUpperCase() === 'EGP';
+  const load = async () => { if (!egOnly()) { st.on = false; return; } if (Date.now() - st.loaded < 60000) return; try { st.on = !!(await rpc('bosta_status')); st.loaded = Date.now(); } catch { st.on = false; } };
   const settings = async v => {
+    if (!egOnly()) return;
     await load();
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = `<h3 style="margin-top:0">🚚 ${tr('الشحن عبر بوسطة (مصر)', 'Shipping with Bosta (Egypt)')}</h3>
