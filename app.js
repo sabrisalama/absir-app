@@ -2184,3 +2184,28 @@ async function acctDialog(v, ed) {
 EX.init();
 langSwitch();
 
+
+/* ---------- شريط إعلانات المنصة (يظهر للجميع) ---------- */
+(function () {
+  let list = [], timer = null;
+  const KIND = { info: ['#2563eb', 'ℹ️'], warn: ['#d97706', '⚠️'], maint: ['#dc2626', '🛠️'] };
+  const dismissed = () => { try { return JSON.parse(sessionStorage.getItem('absir_nt_x') || '[]'); } catch { return []; } };
+  function draw() {
+    let el = document.getElementById('absirNotice');
+    const show = list.filter(n => !dismissed().includes(n.id));
+    if (!show.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'absirNotice'; el.style.cssText = 'position:sticky;top:0;z-index:99999;font-family:inherit'; document.body.insertBefore(el, document.body.firstChild); }
+    el.innerHTML = show.map(n => {
+      const k = KIND[n.kind] || KIND.info; const msg = (LANG === 'en' && n.message_en) || (LANG === 'ms' && (n.message_ms || n.message_en)) || n.message;
+      return `<div style="background:${k[0]};color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.6;border-bottom:1px solid rgba(255,255,255,.25)"><span>${k[1]}</span><span style="flex:1">${h(msg)}</span><button data-nx="${h(n.id)}" aria-label="x" style="background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:6px;min-height:0;width:auto;padding:2px 9px;cursor:pointer">✕</button></div>`;
+    }).join('');
+    el.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { try { const d = dismissed(); d.push(b.dataset.nx); sessionStorage.setItem('absir_nt_x', JSON.stringify(d)); } catch { } draw(); });
+  }
+  async function poll() {
+    if (!navigator.onLine || document.hidden) return;
+    try { const { data, error } = await sb.rpc('get_active_notices'); if (!error && Array.isArray(data)) { list = data; draw(); } } catch { }
+  }
+  window.NoticeBar = { refresh: poll };
+  poll(); timer = setInterval(poll, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+})();

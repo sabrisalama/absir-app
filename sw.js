@@ -1,6 +1,6 @@
 // يحفظ ملفات الواجهة والمكتبات فقط (لا يحفظ بيانات مالية). بيانات الأوفلاين تُحفظ في IndexedDB على الجهاز.
 // استراتيجية: الكاش أولاً (فتح فوري حتى بدون إنترنت أو مع إنترنت ضعيف) ثم تحديث الكاش بالخلفية.
-const V = 'v71';
+const V = 'v72';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'extras.js', 'pages.js', 'more.js', 'xlsx.js', 'admin2.js', 'biz.js', 'dlvco.js', 'dlvlink.js', 'alerts.js', 'payin.js', 'vouchers.js','fx.js', 'clinic.js', 'mobile.js', 'inbox.js', 'storeadmin.js', 'shopkit.js', 'assistant.js','helpkb.js', 'shop.css', 'about.html', 'about.css', 'legal.html', 'about.js', 'siteadmin.js', 'people.js', 'portal.html', 'store.html', 'common.js', 'config.js', 'track.js', 'manifest.json', 'manifest-delivery.json', 'delivery.html', 'generator.html', 'manifest-generator.json', 'gen.js', 'theme.js', 'install.js', 'icon-192.png', 'icon-512.png', 'logo.svg', 'logo-bw.svg'];
 const CDN_FILES = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 const CDN = ['cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];

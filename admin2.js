@@ -54,6 +54,7 @@ const AD = (() => {
     if (!rs && (isSup() || pcan('payments'))) t_.push(['agents', '🤝 ' + PP.T('الوكلاء', 'Agents', 'Ejen')]);
     if (!rs && (isSup() || pcan('payments'))) t_.push(['managers', '👔 ' + PP.T('مدراء الوكلاء', 'Agent managers', 'Pengurus ejen')]);
     if (!rs && (isSup() || pcan('accounting'))) t_.push(['payouts', '💸 ' + PP.T('سحوبات الوكلاء', 'Agent payouts', 'Pengeluaran ejen')]);
+    if (isSup()) t_.push(['notice', '📣 ' + PP.T('إعلان للمستخدمين', 'Notices', 'Notis')]);
     if (isSup()) t_.push(['aiq', '🤖 ' + L('أسئلة المساعد', 'Assistant questions')]);
     if (isSup()) t_.push(['visits', '👥 ' + L('الزوار', 'Visitors')]);
     if (isSup()) t_.push(['links', '🔗 ' + L('روابط الدخول', 'Login links')]);
@@ -94,6 +95,7 @@ const AD = (() => {
       if (S.adminTab === 'countries') return countries(tab);
       if (S.adminTab === 'advice') return PP.adviceEdit(tab);
       if (S.adminTab === 'agents') return PP.adminAgents(tab);
+      if (S.adminTab === 'notice') return PP.adminNotices(tab);
       if (S.adminTab === 'managers') return PP.adminManagers(tab);
       if (S.adminTab === 'payouts') return PP.adminPayouts(tab);
       if (S.adminTab === 'dels') return PP.adminDeletions(tab);

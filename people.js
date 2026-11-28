@@ -782,6 +782,44 @@ const PP = (() => {
     }
   }
 
+  /* ---------- الإدارة: إعلانات المنصة ---------- */
+  async function adminNotices(tab) {
+    const rows = (await rpc('admin_list_notices')) || []; const now = Date.now();
+    const KN = { info: ['ℹ️', T('معلومة', 'Info', 'Maklumat')], warn: ['⚠️', T('تنبيه', 'Warning', 'Amaran')], maint: ['🛠️', T('صيانة', 'Maintenance', 'Penyelenggaraan')] };
+    const st = r => !r.is_active ? ['', T('موقوف', 'Off', 'Mati')] : r.ends_at && new Date(r.ends_at) <= now ? ['', T('منتهٍ', 'Ended', 'Tamat')] : new Date(r.starts_at) > now ? ['', T('مجدول', 'Scheduled', 'Dijadual')] : ['ok', T('ظاهر الآن', 'Live', 'Aktif')];
+    const loc = d => d ? new Date(d).toLocaleString(LANG === 'ar' ? 'ar' : LANG === 'ms' ? 'ms' : 'en', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    tab.innerHTML = `<div class="card"><div class="row"><button class="pri auto" id="aa">+ ${T('إعلان جديد', 'New notice', 'Notis baharu')}</button></div>
+     <div class="mut" style="margin:8px 0">${T('يظهر شريط ملون أعلى الصفحة لكل المستخدمين (حتى قبل تسجيل الدخول) خلال المدة التي تحددها.', 'A colored bar appears at the top of the page for everyone (even before sign-in) during the time you set.', 'Bar berwarna dipaparkan kepada semua pengguna.')}</div>
+     <div class="tw"><table><tr><th></th><th>${T('النص', 'Text', 'Teks')}</th><th>${T('من', 'From', 'Dari')}</th><th>${T('إلى', 'To', 'Hingga')}</th><th>${t('status')}</th><th></th></tr>
+     ${rows.map(r => { const s = st(r); return `<tr><td title="${h(KN[r.kind][1])}">${KN[r.kind][0]}</td><td style="max-width:260px">${h(r.message)}</td><td><small>${h(loc(r.starts_at))}</small></td><td><small>${h(loc(r.ends_at))}</small></td><td><span class="tag ${s[0]}">${h(s[1])}</span></td>
+      <td style="white-space:nowrap"><button class="auto" data-e="${h(r.id)}">✏️</button><button class="auto bad" data-d="${h(r.id)}">🗑</button></td></tr>`; }).join('') || `<tr><td colspan="6" class="mut" style="text-align:center">${t('none')}</td></tr>`}</table></div></div>`;
+    const loc2 = d => { if (!d) return ''; const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`; };
+    const form = r => {
+      const m = modal(`<h2>${r ? '✏️' : '+'} ${T('إعلان للمستخدمين', 'Notice to users', 'Notis kepada pengguna')}</h2>
+       <label>${T('النوع', 'Type', 'Jenis')}</label><select id="k">${Object.keys(KN).map(k => `<option value="${k}" ${(r ? r.kind : 'maint') === k ? 'selected' : ''}>${KN[k][0]} ${h(KN[k][1])}</option>`).join('')}</select>
+       <label>${T('النص (بالعربي)', 'Text (Arabic)', 'Teks (Arab)')}</label><textarea id="m" rows="3" maxlength="600" placeholder="${T('مثال: سيتم تحديث البرنامج اليوم الساعة 10 مساءً وقد يتوقف العمل لمدة 15 دقيقة', 'e.g. maintenance today at 10 PM', '')}">${h(r ? r.message : '')}</textarea>
+       <label>${T('النص بالإنجليزي (اختياري)', 'English text (optional)', 'Teks Inggeris (pilihan)')}</label><textarea id="me" rows="2" maxlength="600">${h(r ? r.message_en || '' : '')}</textarea>
+       <label>${T('النص بالماليزي (اختياري)', 'Malay text (optional)', 'Teks Melayu (pilihan)')}</label><textarea id="mm" rows="2" maxlength="600">${h(r ? r.message_ms || '' : '')}</textarea>
+       <div class="row"><div><label>${T('يبدأ (فارغ = الآن)', 'Starts (empty = now)', 'Mula (kosong = sekarang)')}</label><input id="s" type="datetime-local" value="${r ? loc2(r.starts_at) : ''}"></div>
+        <div><label>${T('ينتهي (فارغ = حتى أوقفه)', 'Ends (empty = until I stop it)', 'Tamat (kosong = hingga dihentikan)')}</label><input id="e" type="datetime-local" value="${r ? loc2(r.ends_at) : ''}"></div></div>
+       <label>${T('أو: يستمر لمدة (دقائق) من البداية', 'Or: lasts (minutes) from the start', 'Atau: tempoh (minit)')}</label><input id="du" type="number" min="1" inputmode="numeric" placeholder="60">
+       <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="ac" style="width:auto;min-height:0" ${!r || r.is_active ? 'checked' : ''}> ${T('مفعّل', 'Active', 'Aktif')}</label>
+       <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
+      m.querySelector('#cx').onclick = () => m.remove();
+      m.querySelector('#sv').onclick = async e => {
+        const msg = val(m, '#m').trim(); if (!msg) return toast(T('اكتب نص الإعلان', 'Enter the text', 'Masukkan teks'), true);
+        const sv = val(m, '#s'), ev = val(m, '#e'), du = Number(val(m, '#du'));
+        const starts = sv ? new Date(sv) : new Date(); let ends = ev ? new Date(ev) : null; if (du > 0) ends = new Date(starts.getTime() + du * 60000);
+        if (ends && ends <= starts) return toast(T('وقت النهاية يجب أن يكون بعد البداية', 'End must be after start', 'Tamat mesti selepas mula'), true);
+        e.target.disabled = true;
+        try { await rpc('admin_save_notice', { p_id: r ? r.id : null, p_kind: val(m, '#k'), p_message: msg, p_en: val(m, '#me').trim() || null, p_ms: val(m, '#mm').trim() || null, p_starts: sv || du > 0 ? starts.toISOString() : null, p_ends: ends ? ends.toISOString() : null, p_active: m.querySelector('#ac').checked }); m.remove(); toast('✓ ' + t('saved')); try { window.NoticeBar && NoticeBar.refresh(); } catch { } adminNotices(tab); } catch { e.target.disabled = false; }
+      };
+    };
+    tab.querySelector('#aa').onclick = () => form(null);
+    tab.querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(rows.find(x => x.id === b.dataset.e)));
+    tab.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (!confirm(T('حذف هذا الإعلان؟', 'Delete this notice?', 'Padam notis ini?'))) return; try { await rpc('admin_delete_notice', { p_id: b.dataset.d }); toast('✓'); try { window.NoticeBar && NoticeBar.refresh(); } catch { } adminNotices(tab); } catch { } });
+  }
+
   /* ---------- مدير الوكلاء: شاشته (للعرض فقط) ---------- */
   async function viewManager(v) {
     v.innerHTML = `<h2>👔 ${T('مدير الوكلاء', 'Agent manager', 'Pengurus ejen')}</h2><div class="mut">${t('loading')}</div>`;
@@ -979,5 +1017,5 @@ const PP = (() => {
   }
 
 
-  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, adminAgents, adminManagers, adminPayouts, adminDeletions, adminTools, settingsExtra };
+  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, adminAgents, adminManagers, adminNotices, adminPayouts, adminDeletions, adminTools, settingsExtra };
 })();
