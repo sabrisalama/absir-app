@@ -569,6 +569,7 @@ const AD = (() => {
       <div class="row" style="flex-wrap:wrap">${[7, 30, 90].map(d => `<button class="auto ${days === d ? 'pri' : ''}" data-d="${d}">${d} ${L('يوم', 'days')}</button>`).join('')}</div></div>
      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${stat(L('اليوم', 'Today'), sm.today)}${stat(L('آخر 7 أيام', 'Last 7 days'), sm.week)}${stat(L('الفترة', 'Period') + ' (' + days + ')', sm.period)}</div>
      <div class="mut" style="margin:6px 4px">${L('زوار جدد في الفترة', 'New visitors in the period')}: <b>${n(sm.period.new_visitors)}</b> · ${L('عائدون', 'returning')}: <b>${n(sm.period.visitors - sm.period.new_visitors)}</b></div>
+     <div id="vx"></div>
      <div class="card" style="margin-top:8px"><b>${L('الزوار حسب اليوم', 'Visitors per day')}</b>
        <div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px;direction:ltr">${sm.daily.map(d => `<div title="${d.day}: ${d.visitors} ${L('زائر', 'visitors')} / ${d.visits} ${L('زيارة', 'visits')}" style="flex:1;min-width:2px;background:var(--pri,#0b2239);opacity:.85;border-radius:2px 2px 0 0;height:${Math.max(d.visitors ? 4 : 1, Math.round(d.visitors / mx * 100))}%"></div>`).join('')}</div>
        <div class="row" style="justify-content:space-between;direction:ltr"><small class="mut">${sm.daily[0] ? sm.daily[0].day : ''}</small><small class="mut">${sm.daily.length ? sm.daily[sm.daily.length - 1].day : ''}</small></div></div>
@@ -581,6 +582,45 @@ const AD = (() => {
        <div class="row" style="margin-top:6px;flex-wrap:wrap"><select id="vcf"><option value="">${L('كل الدول', 'All countries')}</option>${sm.countries.map(c => `<option value="${c.country}" ${vc === c.country ? 'selected' : ''}>${cflag(c.country)} ${h(cname(c.country))} (${n(c.visitors)})</option>`).join('')}</select>
          <select id="vpf"><option value="">${L('كل الصفحات', 'All pages')}</option>${Object.keys(PGN).map(k => `<option value="${k}" ${vp === k ? 'selected' : ''}>${h(PGN[k])}</option>`).join('')}</select></div>
        <div id="vl" style="margin-top:8px"></div><div id="vm" style="text-align:center;margin-top:8px"></div></div>`;
+    (async () => {
+      const box = tab.querySelector('#vx'); if (!box) return;
+      let ins = null, ex = null;
+      try { ins = await rpc('admin_installs_summary', { p_days: days, p_tz: tz }); } catch { }
+      try { ex = await rpc('admin_visits_extra', { p_days: days, p_tz: tz }); } catch { }
+      if (!box.isConnected) return;
+      const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+      const tags = (arr, f) => (arr || []).length ? arr.map(x => `<span class="tag">${f ? f(x.k) : h(x.k)}: ${n(x.n)}</span>`).join(' ') : '<span class="mut">—</span>';
+      let html = '';
+      if (ins) {
+        const dmx = Math.max(1, ...ins.daily.map(d => d.new));
+        html += `<div class="card" style="margin-top:8px;border-color:var(--gold)"><b>📲 ${L('تثبيت التطبيق', 'App installs')}</b>
+         <div class="mut" style="font-size:12px;margin:4px 0">${L('المثبّت = من فتح البرنامج كتطبيق من الشاشة الرئيسية أو سجّل حدث التثبيت. (التتبع بدأ من اليوم، الأرقام تكبر مع الأيام.)', 'Installed = opened the app from the home screen or fired the install event. Tracking started today; numbers grow over time.')}</div>
+         <div class="row" style="flex-wrap:wrap;gap:8px">
+          <div class="card" style="flex:1;min-width:120px;text-align:center"><div class="mut">${L('إجمالي المثبّتين', 'Total installed')}</div><div style="font-size:26px;font-weight:800">${n(ins.installed_total)}</div></div>
+          <div class="card" style="flex:1;min-width:120px;text-align:center"><div class="mut">${L('جدد في الفترة', 'New in period')}</div><div style="font-size:26px;font-weight:800">${n(ins.installed_period)}</div></div>
+          <div class="card" style="flex:1;min-width:120px;text-align:center"><div class="mut">${L('نشطون 7 أيام', 'Active 7d')}</div><div style="font-size:26px;font-weight:800">${n(ins.active_7d)}</div><small class="mut">${L('30 يوم', '30d')}: ${n(ins.active_30d)}</small></div>
+          <div class="card" style="flex:1;min-width:120px;text-align:center"><div class="mut">${L('مرات الفتح', 'App opens')}</div><div style="font-size:26px;font-weight:800">${n(ins.opens_period)}</div></div></div>
+         <div style="margin-top:8px">${L('اقتراح التثبيت', 'Install prompt')}: ${L('ظهر لـ', 'shown to')} <b>${n(ins.prompt_shown)}</b> · ${L('قبلوا', 'accepted')} <b>${n(ins.prompt_accepted)}</b> (${pct(ins.prompt_accepted, ins.prompt_shown)}) · ${L('أغلقوه', 'dismissed')} <b>${n(ins.prompt_dismissed)}</b></div>
+         <div style="margin-top:6px">${L('حسب النظام', 'By OS')}: ${tags(ins.by_os)}</div>
+         <div style="margin-top:6px">${L('حسب الدولة', 'By country')}: ${tags(ins.by_country, c => cflag(c) + ' ' + h(cname(c)))}</div>
+         <div style="display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px;direction:ltr">${ins.daily.map(d => `<div title="${d.day}: ${d.new}" style="flex:1;min-width:2px;background:var(--gold,#e2b84d);border-radius:2px 2px 0 0;height:${Math.max(d.new ? 6 : 1, Math.round(d.new / dmx * 100))}%"></div>`).join('')}</div></div>`;
+      }
+      if (ex) {
+        const hmx = Math.max(1, ...ex.hours.map(x => x.n));
+        const hrs = Array.from({ length: 24 }, (_, i) => (ex.hours.find(x => x.h === i) || { n: 0 }).n);
+        html += `<div class="card" style="margin-top:8px"><b>🔎 ${L('تفاصيل أكثر', 'More details')}</b>
+         <div style="margin-top:6px">${L('عادوا أكثر من يوم', 'Came back on 2+ days')}: <b>${n(ex.returning)}</b> · ${L('فتحوا كتطبيق مثبّت', 'visited as installed app')}: <b>${n(ex.standalone_visitors)}</b></div>
+         <div style="margin-top:6px">${L('النظام', 'OS')}: ${tags(ex.os)}</div>
+         <div style="margin-top:6px">${L('المتصفح', 'Browser')}: ${tags(ex.browser)}</div>
+         <div style="margin-top:6px">${L('اللغة', 'Language')}: ${tags(ex.lang)}</div>
+         <div style="margin-top:6px">${L('جاؤوا من', 'Came from')}: ${tags(ex.ref)}</div>
+         <div style="margin-top:6px">${L('أكثر المتاجر/الصفحات زيارة', 'Most visited shops')}: ${(ex.top_slugs || []).length ? ex.top_slugs.map(x => `<span class="tag">${h(x.k)}: ${n(x.v)} ${L('زائر', 'visitors')}</span>`).join(' ') : '<span class="mut">—</span>'}</div>
+         <div style="margin-top:8px"><small class="mut">${L('أوقات الزيارة (ساعات اليوم بتوقيتك)', 'Visit hours (your time)')}</small>
+         <div style="display:flex;align-items:flex-end;gap:2px;height:60px;direction:ltr">${hrs.map((v, i) => `<div title="${i}:00 — ${v}" style="flex:1;background:var(--pri,#0b2239);opacity:.8;border-radius:2px 2px 0 0;height:${Math.max(v ? 6 : 1, Math.round(v / hmx * 100))}%"></div>`).join('')}</div>
+         <div class="row" style="justify-content:space-between;direction:ltr"><small class="mut">0</small><small class="mut">12</small><small class="mut">23</small></div></div></div>`;
+      }
+      box.innerHTML = html;
+    })();
     tab.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.vDays = +b.dataset.d; visitsTab(tab); });
     tab.querySelector('#vcf').onchange = e => { S.vCountry = e.target.value; visitsTab(tab); };
     tab.querySelector('#vpf').onchange = e => { S.vPage = e.target.value; visitsTab(tab); };

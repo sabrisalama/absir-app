@@ -181,7 +181,12 @@ async function rpcCore(name, args) {
     if (isRead) { const c = await Off.get(ckey); if (c !== undefined) { probeOnline(); return c; } }
     else if (QUEUE_RPC[name] && (await outbox.list()).length) return queueRpc(name, args);
   }
-  const { data, error } = await sb.rpc(name, args || {});
+  let rr;
+  if (isRead && ckey) {
+    const c0 = await Off.get(ckey);
+    if (c0 !== undefined) { const slow = Symbol(); const p0 = Promise.resolve(sb.rpc(name, args || {})); const r0 = await Promise.race([p0, new Promise(rs => setTimeout(() => rs(slow), 7000))]); if (r0 === slow) { S.offline = true; drawOffBar(); p0.then(r => { if (r && !r.error) { Off.set(ckey, r.data ?? null); probeOnline(); } }).catch(() => { }); return c0; } rr = r0; }
+  }
+  const { data, error } = rr || await sb.rpc(name, args || {});
   if (error) {
     if (isNetErr(error)) { if (isRead) { const c = await Off.get(ckey); if (c !== undefined) { S.offline = true; drawOffBar(); return c; } const st = REPORT_RPC.test(name) ? await Off.get(okey('rl:' + name)) : undefined; if (st !== undefined) { S.offline = true; drawOffBar(); toast('⚠ ' + tr('أرقام من آخر مزامنة وقد لا تطابق الفترة المختارة', 'Figures from the last sync; may not match the selected period'), 'w'); return st; } } if (QUEUE_RPC[name]) { S.offline = true; return queueRpc(name, args); } }
     if (await authLost(error)) throw error;
@@ -196,7 +201,14 @@ async function q(promise) {
   const key = qkey(promise);
   if (!navigator.onLine) { if (key) { const c = await Off.get(key); if (c !== undefined) return c; } return needNet(true); }
   if (S.offline && key) { const c = await Off.get(key); if (c !== undefined) { probeOnline(); return c; } }
-  let res; try { res = await promise; } catch (e) { res = { error: e }; }
+  let res;
+  try {
+    if (key && (!promise.method || promise.method === 'GET')) {
+      const c0 = await Off.get(key);
+      if (c0 !== undefined) { const slow = Symbol(); const r0 = await Promise.race([Promise.resolve(promise), new Promise(rs => setTimeout(() => rs(slow), 7000))]); if (r0 === slow) { S.offline = true; drawOffBar(); Promise.resolve(promise).then(r => { if (r && !r.error) { Off.set(key, r.data ?? null); probeOnline(); } }).catch(() => { }); return c0; } res = r0; }
+      else res = await promise;
+    } else res = await promise;
+  } catch (e) { res = { error: e }; }
   const { data, error } = res;
   if (error) {
     if (isNetErr(error) && key) { const c = await Off.get(key); if (c !== undefined) { S.offline = true; drawOffBar(); return c; } }
@@ -851,7 +863,8 @@ function render() {
   syncBtn();
   const es = $app.querySelector('#endsup'); if (es) es.onclick = async () => { await rpc('end_support_session'); await loadCtx(); };
   const v = $app.querySelector('#view');
-  Promise.resolve((hubTabs ? (hubTabs.length > 1 ? runHub : SUBV()[hubTabs[0]]) : ({ cash: viewCash, buy: viewBuy, staff: viewStaff, home: viewHome, sell: viewSell, products: viewProducts, customers: viewCustomers, invoices: viewInvoices, reports: viewReports, admin: viewAdmin, billing: viewBilling, orders: viewOrders, payin: (typeof PAYIN !== 'undefined' ? PAYIN.view : null), settings: viewSettings, make: viewMake, recipes: PP.viewRecipes, recon: PP.viewRecon, aging: PP.viewAging, voids: PP.viewVoids, quotes: BIZ.viewQuotes, installments: BIZ.viewInstallments, branches: BIZ.viewBranches, advice: PP.viewAdvice, deliv: PP.viewDelivery, genhome: GEN.home, gensubs: GEN.subs, genread: GEN.read, gencol: GEN.col, gentix: GEN.tix, gencfg: GEN.cfg, genfuel: GEN.fuel, genmonth: GEN.monthRep, dlvlink: DLK.shopView, dlvreq: DLK.coRequests, dlvlinks: DLK.coLinks, dlvco: DLV.viewOrders, dlvhome: DLV.home, dlvcou: DLV.viewCouriers, dlvrep: DLV.viewReports, clinic: CL.view, inbox: IB.view, devices: MB.viewDevices, service: MB.viewService, fx: FX.view, agent: PP.viewAgent, capital: PG.viewCapital, warehouse: MX.viewWarehouse, backup: PG.viewBackup, feedback: PG.viewFeedback, store: SA.view }[S.route] || viewHome))(v)).catch(e => { try { console.error('view', S.route, e); } catch { } if (!v.innerHTML.trim()) v.innerHTML = `<div class="card" style="text-align:center"><div class="warnx">${navigator.onLine ? tr('تعذّر تحميل الصفحة. اضغط إعادة المحاولة.', 'Could not load the page. Tap retry.') : tr('هذه الصفحة لم تُحفظ على الجهاز بعد. افتحها مرة وأنت متصل.', 'This page is not stored on this device yet. Open it once while online.')}</div><div class="mut" style="font-size:11px;direction:ltr">${h(String((e && e.message) || e || '').slice(0, 120))}</div><button class="pri auto" id="rty" style="margin-top:8px">${tr('إعادة المحاولة', 'Retry')}</button></div>`; const rb = document.getElementById('rty'); if (rb) rb.onclick = () => { S.offline = false; render(); }; });
+  const __wk = S.route, __wv = v; let __settled = false; const __wt = setTimeout(() => { if (!__settled && S.route === __wk && __wv.isConnected) { __wv.innerHTML = `<div class="card" style="text-align:center"><div class="warnx">${tr('الصفحة تأخرت بسبب ضعف الاتصال. جرّب مرة ثانية، أو تابع العمل: بياناتك محفوظة وما ضاع شي.', 'The page is slow because of a weak connection. Try again — your data is safe.')}</div><button class="pri auto" id="rty" style="margin-top:8px">${tr('إعادة المحاولة', 'Retry')}</button></div>`; const rb = document.getElementById('rty'); if (rb) rb.onclick = () => { S.offline = false; render(); }; } }, 30000);
+  Promise.resolve((hubTabs ? (hubTabs.length > 1 ? runHub : SUBV()[hubTabs[0]]) : ({ cash: viewCash, buy: viewBuy, staff: viewStaff, home: viewHome, sell: viewSell, products: viewProducts, customers: viewCustomers, invoices: viewInvoices, reports: viewReports, admin: viewAdmin, billing: viewBilling, orders: viewOrders, payin: (typeof PAYIN !== 'undefined' ? PAYIN.view : null), settings: viewSettings, make: viewMake, recipes: PP.viewRecipes, recon: PP.viewRecon, aging: PP.viewAging, voids: PP.viewVoids, quotes: BIZ.viewQuotes, installments: BIZ.viewInstallments, branches: BIZ.viewBranches, advice: PP.viewAdvice, deliv: PP.viewDelivery, genhome: GEN.home, gensubs: GEN.subs, genread: GEN.read, gencol: GEN.col, gentix: GEN.tix, gencfg: GEN.cfg, genfuel: GEN.fuel, genmonth: GEN.monthRep, dlvlink: DLK.shopView, dlvreq: DLK.coRequests, dlvlinks: DLK.coLinks, dlvco: DLV.viewOrders, dlvhome: DLV.home, dlvcou: DLV.viewCouriers, dlvrep: DLV.viewReports, clinic: CL.view, inbox: IB.view, devices: MB.viewDevices, service: MB.viewService, fx: FX.view, agent: PP.viewAgent, capital: PG.viewCapital, warehouse: MX.viewWarehouse, backup: PG.viewBackup, feedback: PG.viewFeedback, store: SA.view }[S.route] || viewHome))(v)).catch(e => { try { console.error('view', S.route, e); } catch { } if (!v.innerHTML.trim()) v.innerHTML = `<div class="card" style="text-align:center"><div class="warnx">${navigator.onLine ? tr('تعذّر تحميل الصفحة. اضغط إعادة المحاولة.', 'Could not load the page. Tap retry.') : tr('هذه الصفحة لم تُحفظ على الجهاز بعد. افتحها مرة وأنت متصل.', 'This page is not stored on this device yet. Open it once while online.')}</div><div class="mut" style="font-size:11px;direction:ltr">${h(String((e && e.message) || e || '').slice(0, 120))}</div><button class="pri auto" id="rty" style="margin-top:8px">${tr('إعادة المحاولة', 'Retry')}</button></div>`; const rb = document.getElementById('rty'); if (rb) rb.onclick = () => { S.offline = false; render(); }; }).finally(() => { __settled = true; clearTimeout(__wt); });
   try { demoBind($app); } catch { } refreshOrderBadge(); drawOffBar(); syncOutbox(); setTimeout(() => { let first = false; try { const k = 'absir_full_' + (S.ctx.tenant_id || ''); if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); first = true; } } catch { } prefetchAll(first ? 'full' : false); }, 2500); PP.afterRender(); if (typeof AL !== 'undefined') AL.afterRender(); if (typeof IB !== 'undefined') IB.afterRender();
 }
 async function refreshOrderBadge() {

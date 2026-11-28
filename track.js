@@ -11,10 +11,16 @@
     let vid = ''; try { vid = localStorage.getItem('absir_vid') || ''; if (!/^[a-z0-9]{16,40}$/.test(vid)) { vid = rnd(); localStorage.setItem('absir_vid', vid); } } catch { vid = rnd(); }
     const slug = (page === 'store' || page === 'portal') ? decodeURIComponent((location.hash || '').replace(/^#\/?/, '').split('/')[0] || '') : '';
     const lang = (localStorage.getItem('lang') || document.documentElement.lang || '').slice(0, 2);
+    const sa = (() => { try { return !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone); } catch { return false; } })();
+    const ref = (() => { try { const r = new URL(document.referrer); return r.hostname === location.hostname ? '' : r.hostname.replace(/^www\./, ''); } catch { return ''; } })();
+    const ev = e => { try { return fetch(C.SUPABASE_URL + '/rest/v1/rpc/track_app_event', { method: 'POST', keepalive: true, headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_vid: vid, p_event: e }) }).catch(() => { }); } catch { } };
+    window.__trackEv = ev;
+    window.addEventListener('appinstalled', () => ev('installed'));
+    if (sa) setTimeout(() => ev('standalone'), 1500);
     const send = () => fetch(C.SUPABASE_URL + '/rest/v1/rpc/track_visit', {
       method: 'POST', keepalive: true,
       headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + C.SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_vid: vid, p_page: page, p_slug: slug || null, p_lang: lang || null })
+      body: JSON.stringify({ p_vid: vid, p_page: page, p_slug: slug || null, p_lang: lang || null, p_ref: ref || null, p_standalone: sa })
     }).catch(() => { });
     if (document.readyState === 'complete') setTimeout(send, 800); else addEventListener('load', () => setTimeout(send, 800));
   } catch { }

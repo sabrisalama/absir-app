@@ -22,9 +22,9 @@
     const close = () => { try { sessionStorage.setItem('inst_hide', '1'); } catch { } if (bar) { bar.remove(); bar = null; } };
     bar.querySelector('#inst-x').onclick = close;
     const g = bar.querySelector('#inst-go');
-    if (g) g.onclick = async () => { try { ev.prompt(); await ev.userChoice; } catch { } ev = null; close(); };
+    if (g) g.onclick = async () => { try { ev.prompt(); const ch = await ev.userChoice; if (window.__trackEv) window.__trackEv(ch && ch.outcome === 'accepted' ? 'prompt_accepted' : 'prompt_dismissed'); } catch { } ev = null; close(); };
   }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; window.__installEvt = e; if (bar) { bar.remove(); bar = null; } setTimeout(show, 1200); });
+  window.addEventListener('beforeinstallprompt', e => { try { setTimeout(() => window.__trackEv && window.__trackEv('prompt_shown'), 1500); } catch { } e.preventDefault(); ev = e; window.__installEvt = e; if (bar) { bar.remove(); bar = null; } setTimeout(show, 1200); });
   window.addEventListener('appinstalled', () => { if (bar) bar.remove(); bar = null; });
   if (isIOS) window.addEventListener('load', () => setTimeout(show, 2500));
 })();
