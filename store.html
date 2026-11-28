@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<link rel="icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b2239"><title>المتجر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="shop.css">
+<style>.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:var(--sh)}.pc .av{width:48px;height:48px;border-radius:14px;margin:0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px}
+.pc b{font-size:14px;line-height:1.3}.pc .pr{color:var(--pri);font-weight:800;font-size:17px}.pc select{min-height:38px;padding:4px 8px;font-size:14px}
+.cartbar{position:sticky;bottom:10px;margin-top:12px}.cartbar button{width:100%;box-shadow:0 8px 26px rgba(11,34,57,.35)}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;display:flex;gap:12px;align-items:center}.top .logo{width:46px;height:46px}.top b{font-size:19px;display:block}.top small{color:#b9cde0}
+.qty{display:flex;align-items:center;gap:6px}.qty button{min-height:34px;width:34px;padding:0}.qty input{width:56px;min-height:34px;padding:2px;text-align:center}.pim{width:84px;height:84px;border-radius:16px;margin:0 auto;object-fit:cover;background:#eef2f6}#langsw{position:fixed;z-index:90;top:8px;inset-inline-end:8px;display:flex;gap:2px;background:rgba(11,34,57,.92);border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#langsw button{min-height:0;height:28px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#cfe0ee;font-weight:700;font-size:12px;box-shadow:none;width:auto}#langsw button.on{background:#e0bb6a;color:#0b2239}@media print{#langsw{display:none!important}}</style></head>
+<body><div class="main" style="max-width:680px;min-height:100vh"><div id="v" style="flex:1"></div><div id="ft"></div></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="track.js"></script><script src="install.js"></script><script src="common.js"></script><script src="shopkit.js"></script><script src="assistant.js"></script>
+<script>
+'use strict';
+const C = window.APP_CONFIG, sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false } }); Shop.cacheRpc(sb);
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('/')[0] || '');
+const TT = { ar: { search: 'ابحث عن صنف...', cat_all: 'الكل', add: 'أضف', cart: 'سلتي', view_cart: 'عرض السلة وإتمام الطلب', total: 'الإجمالي التقريبي', price_note: 'السعر النهائي يُؤكَّد عند موافقة المحل', name: 'اسمك', phone: 'رقم جوالك', pay_how: 'طريقة الدفع', pm_bank: 'حوالة بنكية / محفظة', pm_cod: 'الدفع عند الاستلام', pay_info: 'حوّل إلى:', claimed: 'المبلغ المحوَّل', payer: 'اسم المحوِّل (اختياري)', photo: 'صورة الحوالة (اختياري)', note: 'ملاحظة للمحل (اختياري)', send: 'إرسال الطلب', sent: 'تم إرسال طلبك ✅', sent2: 'سيتواصل معك المحل قريباً على رقم جوالك.', order: 'رقم طلبك', empty: 'السلة فارغة', back: 'رجوع', ok_img: 'تم إرفاق الصورة ✓', wa: 'تواصل مع المحل عبر واتساب', closed: 'المتجر غير متاح حالياً', again: 'طلب جديد' }, en: { search: 'Search items...', cat_all: 'All', add: 'Add', cart: 'My cart', view_cart: 'View cart & order', total: 'Estimated total', price_note: 'Final price is confirmed when the shop approves', name: 'Your name', phone: 'Your mobile', pay_how: 'Payment method', pm_bank: 'Bank / wallet transfer', pm_cod: 'Cash on delivery', pay_info: 'Transfer to:', claimed: 'Amount transferred', payer: 'Payer name (optional)', photo: 'Transfer photo (optional)', note: 'Note to shop (optional)', send: 'Send order', sent: 'Order sent ✅', sent2: 'The shop will contact you soon on your mobile.', order: 'Order no.', empty: 'Cart is empty', back: 'Back', ok_img: 'Photo attached ✓', wa: 'Contact the shop on WhatsApp', closed: 'Store is currently unavailable', again: 'New order' }, ms: { search: 'Cari item...', cat_all: 'Semua', add: 'Tambah', cart: 'Troli saya', view_cart: 'Lihat troli & pesan', total: 'Anggaran jumlah', price_note: 'Harga akhir disahkan apabila kedai meluluskan', name: 'Nama anda', phone: 'No. telefon anda', pay_how: 'Kaedah bayaran', pm_bank: 'Pindahan bank / dompet', pm_cod: 'Bayar semasa terima', pay_info: 'Pindah ke:', claimed: 'Jumlah dipindahkan', payer: 'Nama pembayar (pilihan)', photo: 'Foto pindahan (pilihan)', note: 'Nota kepada kedai (pilihan)', send: 'Hantar pesanan', sent: 'Pesanan dihantar ✅', sent2: 'Kedai akan menghubungi anda tidak lama lagi melalui telefon.', order: 'No. pesanan', empty: 'Troli kosong', back: 'Kembali', ok_img: 'Foto dilampirkan ✓', wa: 'Hubungi kedai melalui WhatsApp', closed: 'Kedai tidak tersedia buat masa ini', again: 'Pesanan baharu' } };
+let LG = localStorage.getItem('lang') || 'ar', T = TT[LG] || TT.ar;
+Object.assign(TT.ar, { extras: 'الإضافات', free: 'مجاني', knote: 'ملاحظة (اختياري)', addo: 'أضف للسلة', kg: 'كغ', deliv: 'رسوم التوصيل', invalid_phone: 'اكتب رقم جوال صحيح' });
+Object.assign(TT.en, { extras: 'Extras', free: 'Free', knote: 'Note (optional)', addo: 'Add to cart', kg: 'kg', deliv: 'Delivery fee', invalid_phone: 'Enter a valid mobile number' });
+Object.assign(TT.ms, { extras: 'Tambahan', free: 'Percuma', knote: 'Nota (pilihan)', addo: 'Tambah ke troli', kg: 'kg', deliv: 'Caj penghantaran', invalid_phone: 'Masukkan nombor telefon yang sah' });
+function setLang(l) { LG = l; localStorage.setItem('lang', l); localStorage.setItem('lang_user', '1'); T = TT[l]; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+setLang(LG);
+
+let shop = null, products = [], cart = {}, tab = 'shop', rcpt = null, done = null, meta = { type: '' };
+const pr = x => x.price != null ? x.price : x.u.price; const isKg = u => /كيلو|كغ|kg|kilo/i.test(u.unit_name || '');
+const v = document.getElementById('v');
+const waNum = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = C.DEFAULT_COUNTRY_CODE + d.slice(1); return d; };
+const WA_SVG = '<svg viewBox="0 0 32 32" width="18" height="18" fill="#fff"><path d="M16.04 3C9.4 3 4 8.33 4 14.9c0 2.3.67 4.45 1.83 6.27L4 28l7.1-1.8a12.1 12.1 0 0 0 4.94 1.05C22.68 27.25 28 21.92 28 15.35S22.68 3 16.04 3zm0 22.2c-1.6 0-3.1-.43-4.4-1.2l-.32-.19-4.2 1.07 1.12-4.04-.2-.33a9.3 9.3 0 0 1-1.4-4.9c0-5.1 4.2-9.25 9.4-9.25s9.4 4.15 9.4 9.25-4.2 9.59-9.4 9.59zm5.2-6.9c-.28-.14-1.7-.83-1.95-.93-.27-.1-.46-.14-.65.14-.2.28-.74.93-.9 1.12-.17.2-.33.2-.62.07-.28-.14-1.2-.43-2.28-1.4-.85-.74-1.42-1.65-1.58-1.93-.17-.28 0-.43.12-.57.13-.13.28-.33.42-.5.14-.16.2-.28.28-.47.1-.2.05-.35-.02-.5-.07-.14-.65-1.55-.9-2.12-.23-.55-.47-.48-.65-.48h-.55c-.2 0-.5.07-.77.35-.27.28-1 .97-1 2.37s1.03 2.75 1.17 2.94c.14.2 2.02 3.05 4.9 4.28.68.3 1.22.47 1.64.6.7.2 1.32.18 1.82.1.55-.08 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.55-.33z"/></svg>';
+document.getElementById('ft').innerHTML = `<div class="foot"><div class="nm">${h(C.APP_TAGLINE)}</div><a class="wa" href="https://wa.me/${waNum(C.SUPPORT_WHATSAPP)}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span dir="ltr" style="unicode-bidi:isolate">${h(C.SUPPORT_WHATSAPP_SHOW)}</span></a></div>`;
+function msg(m, k) { const b = document.getElementById('toast'), d = document.createElement('div'); d.className = k || 'e'; d.textContent = m; b.appendChild(d); setTimeout(() => d.remove(), 5000); }
+const money = n => { const d = shop?.currency_decimals ?? 2; return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const avColor = n => { let x = 0; for (const c of String(n)) x = (x * 31 + c.charCodeAt(0)) % 360; return `hsl(${x} 45% 42%)`; };
+let NT = null;
+const header = () => `<div class="top">${logoBox(shop.name)}<div><b>${h(shop.name)}</b><small>${h(C.APP_TAGLINE)}</small></div><div class="sk-acts">${Shop.offersBtn(shop)}${NT ? NT.html() : ''}${Shop.installBtn()}</div></div>`;
+
+
+/* ===== شعار المحل + رأي العميل ===== */
+let LOGO_P = '';
+const logoUrl = () => LOGO_P ? `${C.SUPABASE_URL}/storage/v1/object/public/product-images/${encodeURI(LOGO_P)}` : '';
+const logoBox = (name) => logoUrl() ? `<img class="logo" src="${h(logoUrl())}" alt="" style="object-fit:contain;background:#fff;padding:3px;border-radius:12px">` : `<div class="logo">${h([...(name || 'أ')][0])}</div>`;
+async function loadLogo() { try { const { data } = await sb.rpc('public_shop_logo', { p_slug: slug }); LOGO_P = typeof data === 'string' ? data : ''; } catch { } }
+const FBX = {
+  ar: { t: '💬 رأيك يهمنا', nm: 'اسمك (اختياري)', ph: 'جوالك (اختياري)', ms: 'اكتب رأيك أو ملاحظتك…', to_shop: 'إلى المحل', to_pl: 'إلى إدارة أَبْصِر', send: 'إرسال', ok: 'وصلت رسالتك. شكراً لك ✅', short: 'اكتب رسالتك (3 أحرف على الأقل)' },
+  en: { t: '💬 Your feedback matters', nm: 'Your name (optional)', ph: 'Your phone (optional)', ms: 'Write your feedback…', to_shop: 'To the shop', to_pl: 'To Absir team', send: 'Send', ok: 'Your message was sent. Thank you ✅', short: 'Write your message (min 3 characters)' },
+  ms: { t: '💬 Maklum balas anda penting', nm: 'Nama anda (pilihan)', ph: 'Telefon anda (pilihan)', ms: 'Tulis maklum balas anda…', to_shop: 'Kepada kedai', to_pl: 'Kepada pasukan Absir', send: 'Hantar', ok: 'Mesej anda telah dihantar. Terima kasih ✅', short: 'Tulis mesej anda (minimum 3 aksara)' }
+};
+const fbt = k => (FBX[document.documentElement.lang] || FBX.en)[k];
+function fbHtml(pre) {
+  return `<details class="card" id="fbc" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">${fbt('t')}</summary>
+   <div class="row" style="margin-top:10px"><input id="fbn" maxlength="80" placeholder="${h(fbt('nm'))}" value="${h(pre || '')}"><input id="fbp" maxlength="30" inputmode="tel" dir="ltr" placeholder="${h(fbt('ph'))}"></div>
+   <div id="fbr" style="margin:6px 0"></div><textarea id="fbm" rows="3" maxlength="1000" placeholder="${h(fbt('ms'))}"></textarea>
+   <div class="row" style="margin-top:8px;align-items:center"><select id="fbto" style="flex:1"><option value="shop">${fbt('to_shop')}</option><option value="platform">${fbt('to_pl')}</option></select><button class="pri auto" id="fbs">${fbt('send')}</button></div></details>`;
+}
+function fbBind() {
+  const c = document.getElementById('fbc'); if (!c) return; let r = 0; const box = c.querySelector('#fbr');
+  const dr = () => { box.innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" style="width:auto;min-height:40px;padding:0 6px;font-size:24px;background:none;border:0;box-shadow:none;color:${i <= r ? '#e0a526' : '#9aa8b6'}">${i <= r ? '★' : '☆'}</button>`).join(''); box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { r = Number(b.dataset.r) === r ? 0 : Number(b.dataset.r); dr(); }); }; dr();
+  c.querySelector('#fbs').onclick = async () => {
+    const m = c.querySelector('#fbm').value.trim(); if (m.length < 3) return msg(fbt('short'));
+    const b = c.querySelector('#fbs'); b.disabled = true;
+    const { error } = await sb.rpc('public_submit_feedback', { p_slug: slug, p_name: c.querySelector('#fbn').value.trim() || null, p_phone: c.querySelector('#fbp').value.trim() || null, p_rating: r || null, p_message: m, p_to: c.querySelector('#fbto').value });
+    b.disabled = false; if (error) return msg(error.message);
+    c.querySelector('#fbm').value = ''; r = 0; dr(); c.open = false; msg(fbt('ok'), 'ok');
+  };
+}
+
+function langSwitch() {
+  let el = document.getElementById('langsw'); if (!el) { el = document.createElement('div'); el.id = 'langsw'; document.body.appendChild(el); }
+  el.innerHTML = ['ar', 'en', 'ms'].map(l => `<button data-lg="${l}" class="${l === LG ? 'on' : ''}">${l === 'ar' ? 'ع' : l === 'en' ? 'EN' : 'MY'}</button>`).join('');
+  el.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { setLang(b.dataset.lg); langSwitch(); draw && shop ? draw() : init(); });
+}
+langSwitch();
+async function init() {
+  if (!slug) { v.innerHTML = `<div class="card">${T.closed}</div>`; return; }
+  const { data } = await sb.rpc('public_store_catalog', { p_slug: slug });
+  if (!data || !data.ok) { v.innerHTML = `<div class="card login" style="margin-top:8vh;text-align:center">🛍️<br>${T.closed}</div>`; return; }
+  shop = data.shop; products = data.products; document.title = shop.name; await loadLogo(); Shop.setup({ name: shop.name, logo: logoUrl() }); Shop.applyScale(shop.font_scale); Assist.setSb(sb);
+  NT = Shop.notifier({ key: 'store:' + slug, icon: logoUrl() || 'icon-192.png', money, cur: shop.currency_code, fetch: async () => { const { data: d } = await sb.rpc('public_store_catalog', { p_slug: slug }); if (d && d.ok) { shop.offers = d.shop.offers; shop.notice = d.shop.notice; products = d.products; return { offers: d.shop.offers, invoices: [] }; } return null; } });
+  draw(); NT.start();
+}
+const cartCount = () => Object.values(cart).reduce((a, x) => a + x.qty, 0);
+function draw() { v.innerHTML = header() + (tab === 'shop' ? Shop.hero(shop, C) : '') + '<div id="body"></div>'; Shop.bindInstall(v); Shop.bindOffers(v, shop, C); if (NT) NT.bind(v); Assist.mount({ audience: 'store', whatsapp: waNum(shop.phone || C.SUPPORT_WHATSAPP) }); const el = document.getElementById('body'); ({ shop: showShop, cart: showCart, done: showDone }[tab])(el); v.insertAdjacentHTML('beforeend', fbHtml()); fbBind(); }
+function showShop(el) {
+  const sel = {};
+  el.innerHTML = `<input id="sq" placeholder="${T.search}" style="margin-bottom:10px"><div id="cch" class="chips"></div><div class="cgrid" id="g"></div><div class="cartbar" id="cb"></div>`;
+  const g = el.querySelector('#g');
+  const paint = () => {
+    const s = el.querySelector('#sq').value.trim().toLowerCase();
+    g.innerHTML = products.filter(p => s ? p.name.toLowerCase().includes(s) : (!window.__cf || p.cat === window.__cf)).map(p => { const cu = p.units.find(u => u.id === (sel[p.id] || p.units[0].id)) || p.units[0];
+      return `<div class="pc ${p.status === 'unavailable' ? 'un' : ''}">${p.image?`<img class="pim" loading="lazy" src="${p.image.startsWith('/')?p.image:C.SUPABASE_URL+'/storage/v1/object/public/product-images/'+encodeURI(p.image)}" alt="">`:`<div class="av" style="background:${avColor(p.name)}">${h(Common.emojiFor(p.name) || [...p.name][0])}</div>`}<b>${h(p.name)}</b>${p.units.length > 1 ? `<select data-u="${p.id}">${p.units.map(u => `<option value="${u.id}" ${cu.id === u.id ? 'selected' : ''}>${h(u.unit_name)} — ${money(u.price)}</option>`).join('')}</select>` : `<span class="mut">${h(cu.unit_name)}</span>`}<span class="pr">${money(cu.price)} ${h(shop.currency_code)}</span>${shop.business_type === 'produce' && isKg(cu) ? `<select data-w="${p.id}">${[0.25, 0.5, 1, 2, 3, 5].map(x => `<option value="${x}" ${x === 1 ? 'selected' : ''}>${x} ${T.kg}</option>`).join('')}</select>` : ''}${p.status === 'unavailable' ? `<div class="sk-un">${Shop.s('unavail')}</div>` : `<button class="pri" data-a="${p.id}">＋ ${T.add}</button>`}</div>`; }).join('');
+    g.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { sel[e.dataset.u] = e.value; paint(); });
+    g.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const p = products.find(x => x.id === b.dataset.a); const u = p.units.find(x => x.id === (sel[p.id] || p.units[0].id)); const ws = g.querySelector(`[data-w="${p.id}"]`); const q0 = ws ? Number(ws.value) : 1;
+      if (p.addons && p.addons.length) return addonSheet(p, u, q0, bar);
+      addLine(p, u, q0, [], ''); bar(); msg('✓ ' + p.name, 'ok'); });
+  };
+  const bar = () => { const cb = el.querySelector('#cb'); cb.innerHTML = cartCount() ? `<button class="gold" id="vc">🛒 ${T.view_cart} (${cartCount()})</button>` : ''; const vc = cb.querySelector('#vc'); if (vc) vc.onclick = () => { tab = 'cart'; draw(); }; };
+  const drawChips = () => { const cs = (shop.categories || []); const box = el.querySelector('#cch'); if (!cs.length) { box.innerHTML = ''; return; } if (window.__cf && !cs.find(c => c.id === window.__cf)) window.__cf = '';
+    box.innerHTML = `<button type="button" class="chip ${!window.__cf ? 'on' : ''}" data-c="">${T.cat_all}</button>` + cs.map(c => `<button type="button" class="chip ${window.__cf === c.id ? 'on' : ''}" data-c="${c.id}">${h(c.name)}</button>`).join('');
+    box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { window.__cf = b.dataset.c; drawChips(); paint(); }); };
+  el.querySelector('#sq').oninput = paint; drawChips(); paint(); bar();
+}
+function addLine(p, u, qty, adds, note) {
+  const k = u.id + '|' + adds.map(a => a.id).sort().join(',') + '|' + note; const price = Number(u.price) + adds.reduce((a, x) => a + Number(x.price), 0);
+  cart[k] = cart[k] ? { ...cart[k], qty: Math.round((cart[k].qty + qty) * 10000) / 10000 } : { p, u, qty, price, adds, note, k };
+}
+function addonSheet(p, u, q0, bar) {
+  const ov = document.createElement('div'); ov.className = 'sheet'; ov.style.cssText = 'position:fixed;inset:0;z-index:1500;background:rgba(8,20,34,.55);display:flex;align-items:flex-end;justify-content:center';
+  const sel = new Set(); let qty = 1;
+  ov.innerHTML = `<div style="background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;padding:16px;max-height:88vh;overflow:auto"><h3>${h(p.name)}</h3><div class="mut">${money(u.price)} ${h(shop.currency_code)}</div>
+   <div>${p.addons.map(a => `<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-ad="${a.id}" style="width:20px;min-height:0;height:20px"><span style="flex:1">${a.kind === 'remove' ? '− ' : '+ '}${h(a.name)}</span><b>${Number(a.price) > 0 ? '+' + money(a.price) : T.free}</b></label>`).join('')}</div>
+   <label>${T.knote}</label><input id="kn" maxlength="120"><div class="row" style="align-items:center;margin-top:10px"><button class="auto" id="mn">−</button><b id="qv" style="min-width:30px;text-align:center">1</b><button class="auto" id="pl">＋</button></div>
+   <div class="row" style="margin-top:12px"><button class="gold" id="ok"></button><button class="auto" id="cx">${T.back}</button></div></div>`;
+  document.body.appendChild(ov); const $ = x => ov.querySelector(x);
+  const sum = () => p.addons.filter(a => sel.has(a.id)).reduce((a, x) => a + Number(x.price), 0);
+  const draw = () => { $('#qv').textContent = qty; $('#ok').textContent = `${T.addo} · ${money((Number(u.price) + sum()) * qty)} ${shop.currency_code}`; };
+  ov.querySelectorAll('[data-ad]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.ad) : sel.delete(c.dataset.ad); draw(); });
+  $('#mn').onclick = () => { if (qty > 1) qty--; draw(); }; $('#pl').onclick = () => { qty++; draw(); }; $('#cx').onclick = () => ov.remove(); draw();
+  $('#ok').onclick = () => { addLine(p, u, qty, p.addons.filter(a => sel.has(a.id)), $('#kn').value.trim()); ov.remove(); bar(); msg('✓ ' + p.name, 'ok'); };
+}
+async function photo(file) {
+  const bmp = await createImageBitmap(file); let r = Math.min(1, 1200 / Math.max(bmp.width, bmp.height)), q = 0.7, out = '';
+  for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 800000) return out; q -= 0.1; r *= 0.8; }
+  throw new Error('big');
+}
+function showCart(el) {
+  const items = Object.values(cart);
+  if (!items.length) { el.innerHTML = `<div class="card mut">${T.empty}</div><button id="bk">${T.back}</button>`; el.querySelector('#bk').onclick = () => { tab = 'shop'; draw(); }; return; }
+  const rest = shop.business_type === 'restaurant'; if (!meta.type) meta.type = rest ? 'takeaway' : 'delivery';
+  const fee = () => (meta.type === 'delivery' && !shop.delivery_included) ? Number(shop.delivery_fee) || 0 : 0;
+  const sub = () => items.reduce((a, x) => a + x.qty * pr(x), 0), tot = () => { const s = sub(); return ((shop.tax_rate > 0 && !shop.prices_include_tax) ? s + s * shop.tax_rate : s) + fee(); };
+  const mopt = { lang: LG, types: rest ? ['dine_in', 'takeaway', 'delivery'] : ['delivery'], shop: !rest, pickup: true, allowNone: false, delivery_fee: shop.delivery_fee, delivery_included: shop.delivery_included, money, toast: m => msg(m), redraw: () => draw() };
+  el.innerHTML = `<div class="card"><h3>${T.cart}</h3><table>${items.map(x => `<tr><td>${h(x.p.name)}<br><small class="mut">${h(x.u.unit_name)} · ${money(pr(x))}</small>${(x.adds && x.adds.length) || x.note ? `<br><small class="mut">${(x.adds || []).map(a => (a.kind === 'remove' ? '− ' : '+ ') + h(a.name)).join('، ')}${x.note ? ' 📝 ' + h(x.note) : ''}</small>` : ''}</td><td><div class="qty"><button data-m="${x.k}">−</button><input type="number" min="0" step="any" value="${x.qty}" data-q="${x.k}" inputmode="decimal"><button data-p="${x.k}">＋</button></div></td><td><b>${money(x.qty * pr(x))}</b></td></tr>`).join('')}</table>
+   ${fee() ? `<div class="mut">🛵 ${T.deliv}: ${money(fee())}</div>` : ''}<div class="total">${money(tot())} ${h(shop.currency_code)}</div><div class="mut" style="font-size:13px">${T.price_note}</div></div>
+   <div class="card"><label>${T.name}</label><input id="nm" autocomplete="name"><label>${T.phone}</label>${Common.phoneField('ph', '', LG, Common.defaultCC(shop.currency_code, C.DEFAULT_COUNTRY_CODE))}<div id="omt"></div>
+   <label>${T.pay_how}</label><select id="pm"><option value="cod">${T.pm_cod}</option><option value="bank">${T.pm_bank}</option></select>
+   <div id="bk2" style="display:none">${shop.payment_info ? `<div class="mut" style="margin-top:8px">${T.pay_info}</div><pre style="white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:12px;padding:10px">${h(shop.payment_info)}</pre>` : ''}
+   <label>${T.claimed}</label><input id="am" type="number" min="0" step="any" value="${Math.round(tot() * 100) / 100}" inputmode="decimal"><label>${T.payer}</label><input id="pn"><label>${T.photo} <span id="ok" class="ok"></span></label><input id="pf" type="file" accept="image/*"></div>
+   <label>${T.note}</label><input id="nt"></div>
+   <div class="row"><button class="gold" id="go">${T.send}</button><button class="auto" id="bk">${T.back}</button></div>`;
+  const omt = el.querySelector('#omt'); omt.innerHTML = Common.metaHtml(meta, mopt); Common.metaBind(omt, meta, mopt);
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const x = cart[b.dataset.m]; x.qty = Math.max(0, x.qty - 1); if (!x.qty) delete cart[b.dataset.m]; draw(); });
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { cart[b.dataset.p].qty += 1; draw(); });
+  el.querySelectorAll('[data-q]').forEach(i => i.onchange = () => { const n = Number(i.value); if (n > 0) cart[i.dataset.q].qty = n; else delete cart[i.dataset.q]; draw(); });
+  const pm = el.querySelector('#pm'); pm.onchange = () => { el.querySelector('#bk2').style.display = pm.value === 'bank' ? '' : 'none'; };
+  el.querySelector('#pf').onchange = async e => { if (!e.target.files[0]) return; try { rcpt = await photo(e.target.files[0]); el.querySelector('#ok').textContent = T.ok_img; } catch { msg('الصورة كبيرة جداً'); } };
+  el.querySelector('#bk').onclick = () => { tab = 'shop'; draw(); };
+  el.querySelector('#go').onclick = async e => {
+    const btn = e.target, bank = pm.value === 'bank'; let pm_meta = null, phone = Common.phoneValue(el, 'ph');
+    try { pm_meta = Common.metaGet(meta, LG); } catch (er) { return msg(er.message); }
+    if (phone.replace(/\D/g, '').length < 8) return msg(T.invalid_phone);
+    btn.disabled = true;
+    const { data, error } = await sb.rpc('public_place_order', { p_slug: slug, p_name: el.querySelector('#nm').value.trim(), p_phone: phone, p_lines: items.map(x => ({ unit_id: x.u.id, qty: x.qty, addons: (x.adds || []).map(a => a.id), note: x.note || null })), p_pay_method: pm.value, p_claimed_amount: bank ? Number(el.querySelector('#am').value) : null, p_payer_name: bank ? (el.querySelector('#pn').value.trim() || null) : null, p_note: el.querySelector('#nt').value.trim() || null, p_receipt: bank ? rcpt : null, p_meta: pm_meta });
+    btn.disabled = false;
+    if (error || !data || !data.ok) return msg((data && data.error) || (error && error.message) || 'خطأ');
+    done = data; cart = {}; rcpt = null; meta = { type: 'takeaway' }; tab = 'done'; draw();
+  };
+}
+function showDone(el) {
+  const wa = waNum(done.phone || shop.phone);
+  el.innerHTML = `<div class="card" style="border-color:var(--ok);text-align:center"><div style="font-size:42px">✅</div><h2 class="ok">${T.sent}</h2><div class="total">${T.order} #${done.order_no}</div><p class="mut">${T.sent2}</p></div>
+   ${wa ? `<a target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('مرحباً، أرسلت طلباً من المتجر رقم #' + done.order_no)}"><button class="gold" style="width:100%">💬 ${T.wa}</button></a>` : ''}<button id="ag" style="width:100%;margin-top:8px">${T.again}</button>`;
+  el.querySelector('#ag').onclick = () => { tab = 'shop'; draw(); };
+}
+init();
+</script><a class="pbrand" href="https://absir.app" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
+<style>.pbrand{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px 26px;color:#6b7f93;font-size:13px}.pbrand b{color:#0b2239}</style>
+</body></html>

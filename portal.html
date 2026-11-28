@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<link rel="icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b2239"><title>أَبْصِر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="shop.css">
+<style>.tabs{display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.tabs button{flex:1}.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:var(--sh)}.pc .av{width:48px;height:48px;border-radius:14px;margin:0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px}
+.pc b{font-size:14px;line-height:1.3}.pc .pr{color:var(--pri);font-weight:800;font-size:17px}.pc select{min-height:38px;padding:4px 8px;font-size:14px}
+.cartbar{position:sticky;bottom:10px;margin-top:12px}.cartbar button{width:100%;box-shadow:0 8px 26px rgba(11,34,57,.35)}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;display:flex;gap:12px;align-items:center}.top .logo{width:46px;height:46px}.top b{font-size:19px;display:block}.top small{color:#b9cde0}
+.doc{font-family:'Cairo',Tahoma,sans-serif;color:#111;background:#fff}.doc .dh{display:flex;gap:12px;align-items:center;border-bottom:3px solid #c8a24a;padding-bottom:10px;margin-bottom:12px}.doc .dl{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#c8a24a,#e7c978);display:grid;place-items:center;font-weight:800;font-size:24px;color:#2b2208}.doc .dn{font-size:20px;font-weight:800}.doc .dt{font-size:16px;font-weight:700;color:#0b2239}.doc .ds{font-size:12px;color:#555}.doc .dsum{background:#f3f6f9;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:24px;flex-wrap:wrap}.doc .dtb{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}.doc .dtb th{background:#0b2239;color:#fff;padding:5px 7px;text-align:start}.doc .dtb td{border:1px solid #d5dde5;padding:4px 7px}.doc .inv{border:1px solid #d5dde5;border-radius:8px;padding:6px 8px;margin-bottom:8px;break-inside:avoid}.doc .isum{font-size:12.5px;text-align:end}.doc .dsec{margin:14px 0 6px;font-size:15px;border-inline-start:4px solid #c8a24a;padding-inline-start:8px}.doc .df{margin-top:14px;border-top:1px solid #ccc;padding-top:6px;text-align:center;font-size:11.5px;color:#666}
+@media print{#print{width:auto!important;font:12px/1.45 'Cairo',Tahoma,sans-serif}#print .dtb th,#print .dh,#print .dl,#print .dsum{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.qty{display:flex;align-items:center;gap:6px}.qty button{min-height:34px;width:34px;padding:0}.qty input{width:56px;min-height:34px;padding:2px;text-align:center}.pim{width:84px;height:84px;border-radius:16px;margin:0 auto;object-fit:cover;background:#eef2f6}#langsw{position:fixed;z-index:90;top:8px;inset-inline-end:8px;display:flex;gap:2px;background:rgba(11,34,57,.92);border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#langsw button{min-height:0;height:28px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#cfe0ee;font-weight:700;font-size:12px;box-shadow:none;width:auto}#langsw button.on{background:#e0bb6a;color:#0b2239}@media print{#langsw{display:none!important}}</style></head>
+<body><div class="main" style="max-width:680px;min-height:100vh" id="main"><div id="v" style="flex:1"></div><div id="ft"></div></div><div id="print"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="track.js"></script><script src="install.js"></script><script src="common.js"></script><script src="shopkit.js"></script><script src="assistant.js"></script>
+<script>
+'use strict';
+const C = window.APP_CONFIG, sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false } }); Shop.cacheRpc(sb);
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const [slug, ref] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+const L = { ar: { login: 'عرض حسابي', pw: 'كلمة السر', bal: 'رصيدك', owe: 'عليك', cr: 'لك', st: 'كشف الحساب', inv: 'مشترياتك', pays: 'دفعاتك', date: 'التاريخ', d: 'مدين', c: 'دائن', bad: 'تعذّر الدخول', out: 'خروج', paid: 'المدفوع', due: 'المتبقي', none: 'لا يوجد', missing: 'الرابط غير صحيح',
+  tab_acc: '📒 حسابي', tab_shop: '🛍️ تسوّق', tab_ord: '📦 طلباتي', search: 'ابحث عن صنف...', cat_all: 'الكل', add: 'أضف', cart: 'سلتي', view_cart: 'عرض السلة والطلب', total: 'الإجمالي التقريبي', price_note: 'السعر النهائي يُؤكَّد عند موافقة المحل',
+  pay_how: 'طريقة الدفع', pm_bank: 'حوالة بنكية / محفظة', pm_later: 'دفع لاحقاً (على الحساب)', pay_info: 'حوّل إلى:', claimed: 'المبلغ المحوَّل', payer: 'اسم المحوِّل (اختياري)', photo: 'صورة الحوالة (اختياري)', note: 'ملاحظة للمحل (اختياري)', send: 'إرسال الطلب',
+  sent: 'تم إرسال طلبك ✅', sent2: 'سيصلك الرد من المحل قريباً. تابع حالة الطلب من تبويب «طلباتي».', st_new: 'قيد المراجعة', st_approved: 'تمت الموافقة', st_rejected: 'مرفوض', order: 'طلب', empty: 'السلة فارغة', closed: 'الطلب الأونلاين غير مفعّل حالياً في هذا المحل، يمكنك تصفّح الأصناف والأسعار فقط.', back: 'رجوع', dev: 'طوّرنا نظامنا المالي لراحتكم', provider: 'مقدّم الخدمة', pic: 'اختر صورة', pdf: '📄 تحميل كشف حساب PDF', hint: 'اختر «حفظ كـ PDF» من نافذة الطباعة', desc: 'الصنف', qty: 'الكمية', unit: 'الوحدة', pr: 'السعر', tt: 'الإجمالي', gen: 'تاريخ الإصدار', balx: 'الرصيد', allinv: 'كل الفواتير بالتفصيل', ok_img: 'تم إرفاق الصورة ✓', refresh: 'تحديث' },
+  en: { login: 'View my account', pw: 'Password', bal: 'Your balance', owe: 'You owe', cr: 'Credit', st: 'Statement', inv: 'Your purchases', pays: 'Your payments', date: 'Date', d: 'Debit', c: 'Credit', bad: 'Sign-in failed', out: 'Sign out', paid: 'Paid', due: 'Due', none: 'None', missing: 'Invalid link',
+  tab_acc: '📒 Account', tab_shop: '🛍️ Shop', tab_ord: '📦 Orders', search: 'Search...', cat_all: 'All', add: 'Add', cart: 'My cart', view_cart: 'View cart & order', total: 'Estimated total', price_note: 'Final price is confirmed when the shop approves',
+  pay_how: 'Payment method', pm_bank: 'Bank / wallet transfer', pm_later: 'Pay later (on account)', pay_info: 'Transfer to:', claimed: 'Amount transferred', payer: 'Payer name (optional)', photo: 'Transfer photo (optional)', note: 'Note to shop (optional)', send: 'Send order',
+  sent: 'Order sent ✅', sent2: 'The shop will reply soon. Track it in “Orders”.', st_new: 'Under review', st_approved: 'Approved', st_rejected: 'Rejected', order: 'Order', empty: 'Cart is empty', closed: 'Online ordering is not enabled for this shop. You can browse items and prices only.', back: 'Back', dev: 'We upgraded our financial system for your convenience', provider: 'Service provider', pic: 'Choose photo', pdf: '📄 Download statement PDF', hint: 'Choose “Save as PDF” in the print window', desc: 'Item', qty: 'Qty', unit: 'Unit', pr: 'Price', tt: 'Total', gen: 'Generated', balx: 'Balance', allinv: 'All invoices in detail', ok_img: 'Photo attached ✓', refresh: 'Refresh' },
+  ms: { login: 'Lihat akaun saya', pw: 'Kata laluan', bal: 'Baki anda', owe: 'Anda berhutang', cr: 'Kredit', st: 'Penyata akaun', inv: 'Pembelian anda', pays: 'Bayaran anda', date: 'Tarikh', d: 'Debit', c: 'Kredit', bad: 'Log masuk gagal', out: 'Log keluar', paid: 'Dibayar', due: 'Baki', none: 'Tiada', missing: 'Pautan tidak sah',
+  tab_acc: '📒 Akaun saya', tab_shop: '🛍️ Beli-belah', tab_ord: '📦 Pesanan saya', search: 'Cari...', cat_all: 'Semua', add: 'Tambah', cart: 'Troli saya', view_cart: 'Lihat troli & pesan', total: 'Anggaran jumlah', price_note: 'Harga akhir disahkan apabila kedai meluluskan',
+  pay_how: 'Kaedah bayaran', pm_bank: 'Pindahan bank / dompet', pm_later: 'Bayar kemudian (atas akaun)', pay_info: 'Pindah ke:', claimed: 'Jumlah dipindahkan', payer: 'Nama pembayar (pilihan)', photo: 'Foto pindahan (pilihan)', note: 'Nota kepada kedai (pilihan)', send: 'Hantar pesanan',
+  sent: 'Pesanan dihantar ✅', sent2: 'Kedai akan membalas tidak lama lagi. Jejaki dalam “Pesanan”.', st_new: 'Dalam semakan', st_approved: 'Diluluskan', st_rejected: 'Ditolak', order: 'Pesanan', empty: 'Troli kosong', closed: 'Pesanan dalam talian tidak diaktifkan untuk kedai ini. Anda hanya boleh melihat item dan harga.', back: 'Kembali', dev: 'Kami telah menaik taraf sistem kewangan kami untuk kemudahan anda', provider: 'Pembekal perkhidmatan', pic: 'Pilih foto', pdf: '📄 Muat turun penyata PDF', hint: 'Pilih “Simpan sebagai PDF” dalam tetingkap cetak', desc: 'Item', qty: 'Kuantiti', unit: 'Unit', pr: 'Harga', tt: 'Jumlah', gen: 'Dijana', balx: 'Baki', allinv: 'Semua invois terperinci', ok_img: 'Foto dilampirkan ✓', refresh: 'Muat semula' } };
+Object.assign(L.ar, { extras: 'الإضافات', free: 'مجاني', knote: 'ملاحظة (اختياري)', addo: 'أضف للسلة', kg: 'كغ', deliv: 'رسوم التوصيل', back2: 'رجوع' });
+Object.assign(L.en, { extras: 'Extras', free: 'Free', knote: 'Note (optional)', addo: 'Add to cart', kg: 'kg', deliv: 'Delivery fee', back2: 'Back' });
+Object.assign(L.ms, { extras: 'Tambahan', free: 'Percuma', knote: 'Nota (pilihan)', addo: 'Tambah ke troli', kg: 'kg', deliv: 'Caj penghantaran', back2: 'Kembali' });
+const pr = x => x.price != null ? x.price : x.u.price; const isKg = u => /كيلو|كغ|kg|kilo/i.test(u.unit_name || ''); let meta = { type: '' };
+let lang = localStorage.getItem('lang') || 'ar', shop = null, cred = null, acct = null, cat = null, cart = {}, tab = 'acc', orders = null, rcpt = null, dlv = null; const t = k => (L[lang] || L.en)[k];
+const v = document.getElementById('v');
+const waNum = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = C.DEFAULT_COUNTRY_CODE + d.slice(1); return d; };
+const WA_SVG = '<svg viewBox="0 0 32 32" width="18" height="18" fill="#fff"><path d="M16.04 3C9.4 3 4 8.33 4 14.9c0 2.3.67 4.45 1.83 6.27L4 28l7.1-1.8a12.1 12.1 0 0 0 4.94 1.05C22.68 27.25 28 21.92 28 15.35S22.68 3 16.04 3zm0 22.2c-1.6 0-3.1-.43-4.4-1.2l-.32-.19-4.2 1.07 1.12-4.04-.2-.33a9.3 9.3 0 0 1-1.4-4.9c0-5.1 4.2-9.25 9.4-9.25s9.4 4.15 9.4 9.25-4.2 9.59-9.4 9.59zm5.2-6.9c-.28-.14-1.7-.83-1.95-.93-.27-.1-.46-.14-.65.14-.2.28-.74.93-.9 1.12-.17.2-.33.2-.62.07-.28-.14-1.2-.43-2.28-1.4-.85-.74-1.42-1.65-1.58-1.93-.17-.28 0-.43.12-.57.13-.13.28-.33.42-.5.14-.16.2-.28.28-.47.1-.2.05-.35-.02-.5-.07-.14-.65-1.55-.9-2.12-.23-.55-.47-.48-.65-.48h-.55c-.2 0-.5.07-.77.35-.27.28-1 .97-1 2.37s1.03 2.75 1.17 2.94c.14.2 2.02 3.05 4.9 4.28.68.3 1.22.47 1.64.6.7.2 1.32.18 1.82.1.55-.08 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.55-.33z"/></svg>';
+
+function langSwitch() {
+  let el = document.getElementById('langsw'); if (!el) { el = document.createElement('div'); el.id = 'langsw'; document.body.appendChild(el); }
+  el.innerHTML = ['ar', 'en', 'ms'].map(l => `<button data-lg="${l}" class="${l === lang ? 'on' : ''}">${l === 'ar' ? 'ع' : l === 'en' ? 'EN' : 'MY'}</button>`).join('');
+  el.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { setLang(b.dataset.lg, true); location.reload(); });
+}
+function foot() {
+  document.getElementById('ft').innerHTML = `<div class="foot"><div class="nm">${h(C.APP_TAGLINE)}</div><a class="wa" href="https://wa.me/${waNum(C.SUPPORT_WHATSAPP)}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span dir="ltr" style="unicode-bidi:isolate">${h(C.SUPPORT_WHATSAPP_SHOW)}</span></a></div>`;
+}
+function setLang(l, user) { if (user) localStorage.setItem('lang_user', '1'); lang = l; localStorage.setItem('lang', l); document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+function msg(m, k) { const b = document.getElementById('toast'), d = document.createElement('div'); d.className = k || 'e'; d.textContent = m; b.appendChild(d); setTimeout(() => d.remove(), 5000); }
+const money = n => { const d = (acct?.shop || cat?.shop || shop || {}).currency_decimals ?? 2; return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const avColor = n => { let x = 0; for (const c of String(n)) x = (x * 31 + c.charCodeAt(0)) % 360; return `hsl(${x} 45% 42%)`; };
+
+/* ===== شعار المحل + رأي العميل ===== */
+let LOGO_P = '';
+const logoUrl = () => LOGO_P ? `${C.SUPABASE_URL}/storage/v1/object/public/product-images/${encodeURI(LOGO_P)}` : '';
+const logoBox = (name) => logoUrl() ? `<img class="logo" src="${h(logoUrl())}" alt="" style="object-fit:contain;background:#fff;padding:3px;border-radius:12px">` : `<div class="logo">${h([...(name || 'أ')][0])}</div>`;
+async function loadLogo() { try { const { data } = await sb.rpc('public_shop_logo', { p_slug: slug }); LOGO_P = typeof data === 'string' ? data : ''; } catch { } }
+const FBX = {
+  ar: { t: '💬 رأيك يهمنا', nm: 'اسمك (اختياري)', ph: 'جوالك (اختياري)', ms: 'اكتب رأيك أو ملاحظتك…', to_shop: 'إلى المحل', to_pl: 'إلى إدارة أَبْصِر', send: 'إرسال', ok: 'وصلت رسالتك. شكراً لك ✅', short: 'اكتب رسالتك (3 أحرف على الأقل)' },
+  en: { t: '💬 Your feedback matters', nm: 'Your name (optional)', ph: 'Your phone (optional)', ms: 'Write your feedback…', to_shop: 'To the shop', to_pl: 'To Absir team', send: 'Send', ok: 'Your message was sent. Thank you ✅', short: 'Write your message (min 3 characters)' },
+  ms: { t: '💬 Maklum balas anda penting', nm: 'Nama anda (pilihan)', ph: 'Telefon anda (pilihan)', ms: 'Tulis maklum balas anda…', to_shop: 'Kepada kedai', to_pl: 'Kepada pasukan Absir', send: 'Hantar', ok: 'Mesej anda telah dihantar. Terima kasih ✅', short: 'Tulis mesej anda (minimum 3 aksara)' }
+};
+const fbt = k => (FBX[document.documentElement.lang] || FBX.en)[k];
+function fbHtml(pre) {
+  return `<details class="card" id="fbc" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">${fbt('t')}</summary>
+   <div class="row" style="margin-top:10px"><input id="fbn" maxlength="80" placeholder="${h(fbt('nm'))}" value="${h(pre || '')}"><input id="fbp" maxlength="30" inputmode="tel" dir="ltr" placeholder="${h(fbt('ph'))}"></div>
+   <div id="fbr" style="margin:6px 0"></div><textarea id="fbm" rows="3" maxlength="1000" placeholder="${h(fbt('ms'))}"></textarea>
+   <div class="row" style="margin-top:8px;align-items:center"><select id="fbto" style="flex:1"><option value="shop">${fbt('to_shop')}</option><option value="platform">${fbt('to_pl')}</option></select><button class="pri auto" id="fbs">${fbt('send')}</button></div></details>`;
+}
+function fbBind() {
+  const c = document.getElementById('fbc'); if (!c) return; let r = 0; const box = c.querySelector('#fbr');
+  const dr = () => { box.innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" style="width:auto;min-height:40px;padding:0 6px;font-size:24px;background:none;border:0;box-shadow:none;color:${i <= r ? '#e0a526' : '#9aa8b6'}">${i <= r ? '★' : '☆'}</button>`).join(''); box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { r = Number(b.dataset.r) === r ? 0 : Number(b.dataset.r); dr(); }); }; dr();
+  c.querySelector('#fbs').onclick = async () => {
+    const m = c.querySelector('#fbm').value.trim(); if (m.length < 3) return msg(fbt('short'));
+    const b = c.querySelector('#fbs'); b.disabled = true;
+    const { error } = await sb.rpc('public_submit_feedback', { p_slug: slug, p_name: c.querySelector('#fbn').value.trim() || null, p_phone: c.querySelector('#fbp').value.trim() || null, p_rating: r || null, p_message: m, p_to: c.querySelector('#fbto').value });
+    b.disabled = false; if (error) return msg(error.message);
+    c.querySelector('#fbm').value = ''; r = 0; dr(); c.open = false; msg(fbt('ok'), 'ok');
+  };
+}
+
+let NT = null;
+function header(name, sub) { return `<div class="top">${logoBox(name)}<div><b>${h(name)}</b><small>${h(sub || '')}</small></div><div class="sk-acts">${typeof cat !== 'undefined' && cat && cat.shop ? Shop.offersBtn(cat.shop) : ''}${NT ? NT.html() : ''}${Shop.installBtn()}</div></div>`; }
+
+async function init() {
+  foot();
+  if (!slug || !ref) { v.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
+  const { data } = await sb.rpc('portal_shop_info', { p_slug: slug });
+  if (!data) { v.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
+  shop = data; await loadLogo(); Shop.setup({ name: shop.name, logo: logoUrl() }); Assist.setSb(sb); if (!localStorage.getItem('lang_user')) setLang(shop.language || 'ar'); else setLang(lang); foot(); langSwitch();
+  if (ref === 'preview') return previewMode();
+  v.innerHTML = `<div class="card login" style="margin:5vh auto"><div class="splash">${logoBox(shop.name)}<b>${h(shop.name)}</b><small>${h(C.APP_TAGLINE)}</small></div><label>${t('pw')}</label><input id="pw" type="password" autocomplete="current-password"><button class="pri" id="go" style="width:100%;margin-top:14px">${t('login')}</button></div>`;
+  const go = async () => {
+    const pw = document.getElementById('pw').value;
+    let { data: r, error } = await sb.rpc('clinic_portal_login', { p_slug: slug, p_ref: ref, p_password: pw });
+    if (error) ({ data: r, error } = await sb.rpc('portal_login', { p_slug: slug, p_ref: ref, p_password: pw }));
+    if (error || !r || !r.ok) return msg((r && r.error) || t('bad'));
+    cred = pw; acct = r; await loadCat(); await loadDlv(); if (dlv && dlv.is_dlv) cat = null; if (cat) Shop.applyScale(cat.shop.font_scale);
+    NT = Shop.notifier({ key: slug + ':' + ref, icon: logoUrl() || 'icon-192.png', money, cur: acct.shop.currency_code, fetch: async () => { const { data: f } = await sb.rpc('portal_feed', { p_slug: slug, p_ref: ref, p_password: cred }); return f && f.ok ? f : null; } });
+    draw(); NT.start();
+  };
+  document.getElementById('go').onclick = go; document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function previewMode() {
+  const { data: d } = await sb.rpc('public_store_catalog', { p_slug: slug });
+  const today = new Date().toISOString().slice(0, 10);
+  cat = d && d.ok ? d : null; if (cat) { cat.shop.orders_enabled = false; Shop.applyScale(cat.shop.font_scale); }
+  const cur = (cat && cat.shop.currency_code) || shop.currency_code || 'ILS';
+  acct = { customer: { name: { ar: 'عميل تجريبي', en: 'Sample customer', ms: 'Pelanggan contoh' }[lang] || 'عميل تجريبي' }, shop: { name: shop.name, currency_code: cur, phone: cat && cat.shop.phone }, balance: 120,
+    invoices: [{ invoice_no: 1001, date: today, total: 120, paid: 0, due: 120, items: [{ name: lang === 'ar' ? 'صنف تجريبي' : 'Sample item', qty: 2, unit: lang === 'ar' ? 'قطعة' : 'pcs', total: 120 }] }], payments: [],
+    statement: [{ date: today, debit: 120, credit: 0, balance: 120 }] };
+  NT = Shop.notifier({ key: 'preview:' + slug, icon: logoUrl() || 'icon-192.png', money, cur, fetch: async () => ({ invoices: [{ invoice_no: 1001, date: today, total: 120, due: 120, at: new Date().toISOString() }], offers: (cat && cat.shop.offers) || [] }) });
+  draw(); v.insertAdjacentHTML('afterbegin', `<div class="card" style="background:#fff7e0;border-color:#e7c25f;text-align:center;font-weight:800">👁️ ${{ ar: 'هذه معاينة بيانات تجريبية — هكذا يرى عميلك صفحته', en: 'Preview with sample data — this is what your customer sees', ms: 'Pratonton dengan data contoh' }[lang] || ''}</div>`); NT.start();
+}
+async function loadCat() { const { data } = await sb.rpc('portal_catalog', { p_slug: slug, p_ref: ref, p_password: cred }); cat = data && data.ok ? data : null; }
+async function loadDlv() { try { const { data } = await sb.rpc('portal_dlv_orders', { p_slug: slug, p_ref: ref, p_password: cred }); dlv = data && data.ok ? data : null; } catch { dlv = null; } }
+const DT = (a, e, m) => ({ ar: a, en: e, ms: m || e }[lang] || a);
+function showDlvNew(el) {
+  const sv = k => { try { return localStorage.getItem('dl_' + slug + k) || ''; } catch { return ''; } };
+  el.innerHTML = `<div class="card"><h3 style="margin-top:0">🛵 ${DT('طلب توصيل جديد', 'New delivery request', 'Permintaan penghantaran')}</h3>
+   <label>${DT('المنطقة (لحساب الأجرة)', 'Area (for the fee)', 'Kawasan')}</label><input id="da" list="dl-a" autocomplete="off"><datalist id="dl-a">${((dlv && dlv.prices) || []).map(p => `<option value="${h(p.area)}">`).join('')}</datalist><div class="mut" id="dfp"></div>
+   <label>${DT('عنوان الاستلام *', 'Pick-up address *', 'Alamat ambil *')}</label><textarea id="df" rows="2">${h(sv('f'))}</textarea>
+   <label>${DT('عنوان التسليم *', 'Drop-off address *', 'Alamat hantar *')}</label><textarea id="dt" rows="2"></textarea>
+   <div class="mut" style="font-size:12px">${DT('يمكنك لصق رابط الموقع من الخرائط داخل العنوان أيضاً.', 'You can also paste a map link inside the address.', 'Anda boleh tampal pautan peta dalam alamat.')}</div>
+   <div class="row"><div><label>${DT('اسم المستلم', 'Recipient', 'Penerima')}</label><input id="dn"></div><div><label>${DT('هاتف المستلم *', 'Recipient phone *', 'Telefon *')}</label><input id="dp" dir="ltr" inputmode="tel"></div></div>
+   <label>${DT('مبلغ يحصّله الطيار من المستلم لصالحي (اختياري)', 'Amount the courier collects from the recipient for me (optional)', 'Jumlah dikutip untuk saya (pilihan)')}</label><input id="dg" type="number" min="0" step="any" inputmode="decimal">
+   <label>${DT('من يدفع أجرة التوصيل؟', 'Who pays the delivery fee?', 'Siapa bayar yuran?')}</label>
+   <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="dfo" value="recipient" checked style="width:auto;min-height:0"> ${DT('المستلم يدفعها للطيار', 'The recipient pays the courier', 'Penerima bayar kurier')}</label>
+   <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="dfo" value="account" style="width:auto;min-height:0"> ${DT('تُسجَّل على حسابي', 'Charge to my account', 'Cajkan ke akaun saya')}</label>
+   <label>${DT('ملاحظة', 'Note', 'Nota')}</label><input id="dno"><div id="dmsg"></div><button class="pri" id="dsend" style="width:100%;margin-top:12px">${DT('إرسال الطلب', 'Send request', 'Hantar')}</button></div>`;
+  const price = () => { const a = el.querySelector('#da').value.trim().toLowerCase(); const p = ((dlv && dlv.prices) || []).find(x => String(x.area).trim().toLowerCase() === a); el.querySelector('#dfp').textContent = p ? DT('الأجرة', 'Fee', 'Yuran') + ': ' + money(p.price) : (a ? DT('ستحدد الشركة الأجرة', 'The company will set the fee', 'Syarikat tetapkan yuran') : ''); };
+  el.querySelector('#da').oninput = price;
+  el.querySelector('#dsend').onclick = async e => {
+    const g = id => el.querySelector(id).value.trim(); e.target.disabled = true;
+    const { data } = await sb.rpc('portal_dlv_request', { p_slug: slug, p_ref: ref, p_password: cred, p_area: g('#da'), p_from: g('#df'), p_to: g('#dt'), p_recipient_name: g('#dn'), p_recipient_phone: g('#dp'), p_goods: Number(g('#dg')) || 0, p_fee_on: (el.querySelector('input[name=dfo]:checked') || {}).value, p_note: g('#dno') });
+    e.target.disabled = false;
+    if (!data || !data.ok) { el.querySelector('#dmsg').innerHTML = `<div class="bad" style="margin-top:8px">${h((data && data.error) || t('bad'))}</div>`; return; }
+    try { localStorage.setItem('dl_' + slug + 'f', g('#df')); } catch { }
+    await loadDlv(); tab = 'dord'; draw(); msg(DT('تم إرسال الطلب رقم ', 'Request sent #', 'Dihantar #') + data.order_no + (Number(data.fee) > 0 ? ' — ' + DT('الأجرة', 'fee', 'yuran') + ' ' + money(data.fee) : ' — ' + DT('الأجرة تحددها الشركة', 'the company sets the fee', 'yuran ditetapkan')), 'ok');
+  };
+}
+function showDlvOrders(el) {
+  const st = { new: DT('قيد الانتظار', 'Pending', 'Menunggu'), delivered: DT('تم التسليم', 'Delivered', 'Dihantar'), cancelled: DT('ملغي', 'Cancelled', 'Dibatalkan'), void: DT('ملغي', 'Cancelled', 'Dibatalkan') };
+  el.innerHTML = `<button id="rf" style="margin-bottom:10px">🔄 ${DT('تحديث','Refresh','Muat semula')}</button>` + (((dlv && dlv.orders) || []).map(o => `<div class="card"><div class="row"><b>#${o.order_no}</b><span class="tag ${o.status === 'delivered' ? 'ok' : (o.status === 'new' ? '' : 'bad')} auto">${st[o.status] || o.status}</span></div>
+    <div>${h(o.from)} → ${h(o.to)}</div><div class="mut">${o.courier ? '🛵 ' + h(o.courier) + ' · ' : ''}${DT('الأجرة', 'Fee', 'Yuran')}: ${Number(o.fee) > 0 ? money(o.fee) : DT('تحددها الشركة', 'set by the company', 'ditetapkan')}${Number(o.goods) ? ' · ' + money(o.goods) : ''}</div>
+    ${o.status === 'new' && !o.courier ? `<button class="bad" data-cn="${o.order_no}" style="margin-top:6px">${DT('إلغاء الطلب', 'Cancel', 'Batal')}</button>` : ''}</div>`).join('') || `<div class="card mut">${DT('لا توجد طلبات','No requests','Tiada permintaan')}</div>`);
+  el.querySelector('#rf').onclick = async () => { await loadDlv(); draw(); };
+  el.querySelectorAll('[data-cn]').forEach(b => b.onclick = async () => { if (!confirm(DT('إلغاء هذا الطلب؟', 'Cancel this request?', 'Batalkan?'))) return; const { data } = await sb.rpc('portal_dlv_cancel', { p_slug: slug, p_ref: ref, p_password: cred, p_order_no: Number(b.dataset.cn) }); await loadDlv(); draw(); msg(data && data.ok ? '✓' : ((data && data.error) || ''), data && data.ok ? 'ok' : 'bad'); });
+}
+async function loadOrders() { const { data } = await sb.rpc('portal_my_orders', { p_slug: slug, p_ref: ref, p_password: cred }); orders = data && data.ok ? data.orders : []; }
+function draw() {
+  const sub = acct.customer.name;
+  v.innerHTML = `${header(acct.shop.name, sub)}<div class="tabs"><button data-t="acc" class="${tab === 'acc' ? 'pri' : ''}">${t('tab_acc')}</button><button data-t="pay" class="${tab === 'pay' ? 'pri' : ''}">💳 ${DT('سداد دفعة', 'Pay', 'Bayar')}</button>${acct.clinic ? `<button data-t="appt" class="${tab === 'appt' ? 'pri' : ''}">${CT('📅 مواعيدي', '📅 Appointments', '📅 Temujanji')}</button><button data-t="vis" class="${tab === 'vis' ? 'pri' : ''}">${CT('🩺 زياراتي', '🩺 Visits', '🩺 Lawatan')}</button>` : ''}${dlv && dlv.is_dlv ? `<button data-t="dnew" class="${tab === 'dnew' ? 'pri' : ''}">🛵 ${DT('اطلب توصيل', 'Request delivery', 'Minta penghantaran')}</button><button data-t="dord" class="${tab === 'dord' ? 'pri' : ''}">${t('tab_ord')}</button>` : ''}${cat ? `<button data-t="shop" class="${tab === 'shop' || tab === 'cart' ? 'pri' : ''}">${t('tab_shop')}</button><button data-t="ord" class="${tab === 'ord' ? 'pri' : ''}">${t('tab_ord')}</button>` : ''}</div><div id="body"></div>`;
+  v.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => { tab = b.dataset.t; if (tab === 'ord') await loadOrders(); draw(); });
+  Shop.bindInstall(v); if (typeof cat !== 'undefined' && cat && cat.shop) Shop.bindOffers(v, cat.shop, C); if (NT) NT.bind(v); if (cat && (tab === 'acc' || tab === 'shop')) document.getElementById('body').insertAdjacentHTML('beforebegin', Shop.hero(cat.shop, C));
+  Assist.mount({ audience: 'customer', whatsapp: waNum((cat && cat.shop.phone) || C.SUPPORT_WHATSAPP) });
+  ({ acc: showAcc, pay: showPay, dnew: showDlvNew, dord: showDlvOrders, shop: showShop, cart: showCart, ord: showOrders, appt: showAppts, vis: showVisits }[tab] || showAcc)(document.getElementById('body'));
+  v.insertAdjacentHTML('beforeend', fbHtml(acct.customer.name)); fbBind();
+}
+
+/* ---- العيادة: مواعيدي وزياراتي ---- */
+const CT = (a, e, m) => ({ ar: a, en: e, ms: m || e }[lang] || a);
+const CST = { booked: ['محجوز', 'Booked', 'Ditempah'], arrived: ['وصلت', 'Arrived', 'Tiba'], done: ['تمت', 'Done', 'Selesai'], cancelled: ['ملغي', 'Cancelled', 'Dibatalkan'], no_show: ['لم تحضر', 'Missed', 'Tidak hadir'] };
+async function reloadClinic() { const { data: r } = await sb.rpc('clinic_portal_login', { p_slug: slug, p_ref: ref, p_password: cred }); if (r && r.ok && r.clinic) acct.clinic = r.clinic; }
+function showAppts(b) {
+  const c = acct.clinic; const up = (c.appts || []).filter(a => a.status === 'booked');
+  b.innerHTML = `${c.booking ? `<div class="card"><b>${CT('احجز موعداً', 'Book an appointment', 'Tempah temujanji')}</b><label>${CT('اليوم', 'Day', 'Hari')}</label><input type="date" id="cd" min="${new Date().toLocaleDateString('en-CA')}"><div id="cs" class="chips" style="margin-top:8px"></div><label>${CT('سبب الزيارة (اختياري)', 'Reason (optional)', 'Sebab (pilihan)')}</label><input id="cr" maxlength="120"><button class="pri" id="cb" style="width:100%;margin-top:10px" disabled>${CT('تأكيد الحجز', 'Confirm', 'Sahkan')}</button></div>` : ''}
+   <div class="card"><b>${CT('مواعيدي', 'My appointments', 'Temujanji saya')}</b>${(c.appts || []).map(a => `<div class="row" style="flex-wrap:nowrap;align-items:center;justify-content:space-between;margin-top:8px"><div><b dir="ltr">${h(a.day)} ${h(a.time)}</b>${a.reason ? `<div class="mut">${h(a.reason)}</div>` : ''}</div><div><span class="tag">${h(CT(...(CST[a.status] || [a.status, a.status, a.status])))}</span>${a.cancelable ? ` <button class="auto" data-cn="${a.id}">${CT('إلغاء', 'Cancel', 'Batal')}</button>` : ''}</div></div>`).join('') || `<div class="mut">${t('none')}</div>`}</div>`;
+  b.querySelectorAll('[data-cn]').forEach(x => x.onclick = async () => { if (!confirm(CT('إلغاء هذا الموعد؟', 'Cancel this appointment?', 'Batal temujanji?'))) return; const { data: r } = await sb.rpc('clinic_portal_cancel', { p_slug: slug, p_ref: ref, p_password: cred, p_id: x.dataset.cn }); if (!r || !r.ok) return msg((r && r.error) || t('bad')); await reloadClinic(); msg('✓', 'o'); draw(); });
+  const cd = b.querySelector('#cd'); if (!cd) return; let pick = null;
+  cd.onchange = async () => { pick = null; b.querySelector('#cb').disabled = true; const bx = b.querySelector('#cs'); bx.innerHTML = '…'; const { data: sl } = await sb.rpc('clinic_portal_slots', { p_slug: slug, p_date: cd.value }); bx.innerHTML = (sl && sl.length) ? sl.map(x => `<button type="button" class="chip" data-t2="${h(x.t)}">${h(x.label)}</button>`).join('') : `<span class="mut">${CT('لا توجد أوقات متاحة في هذا اليوم', 'No free times this day', 'Tiada masa kosong')}</span>`; bx.querySelectorAll('[data-t2]').forEach(y => y.onclick = () => { pick = y.dataset.t2; bx.querySelectorAll('.chip').forEach(z => z.classList.toggle('on', z === y)); b.querySelector('#cb').disabled = false; }); };
+  b.querySelector('#cb').onclick = async () => { if (!pick) return; const { data: r } = await sb.rpc('clinic_portal_book', { p_slug: slug, p_ref: ref, p_password: cred, p_starts: pick, p_reason: b.querySelector('#cr').value.trim() || null }); if (!r || !r.ok) return msg((r && r.error) || t('bad')); await reloadClinic(); msg(CT('تم حجز موعدك ✓', 'Booked ✓', 'Ditempah ✓'), 'o'); draw(); };
+}
+function showVisits(b) {
+  const vs = acct.clinic.visits || [];
+  b.innerHTML = vs.map(x => `<div class="card"><b dir="ltr">${h(x.date)}</b>${x.complaint ? `<div><b>${CT('الشكوى', 'Complaint', 'Aduan')}:</b> ${h(x.complaint)}</div>` : ''}${x.diagnosis ? `<div><b>${CT('التشخيص', 'Diagnosis', 'Diagnosis')}:</b> ${h(x.diagnosis)}</div>` : ''}${x.treatment ? `<div><b>${CT('العلاج', 'Treatment', 'Rawatan')}:</b> ${h(x.treatment)}</div>` : ''}${x.prescription ? `<div><b>℞</b> ${h(x.prescription)}</div>` : ''}${x.follow_up ? `<div class="mut">🔁 ${CT('موعد المراجعة', 'Follow-up', 'Susulan')}: ${h(x.follow_up)}</div>` : ''}</div>`).join('') || `<div class="card mut">${t('none')}</div>`;
+}
+function pdfStatement() {
+  const r = acct, m = money, b = Number(r.balance);
+  const inv = r.invoices.map(i => `<div class="inv"><div><b>#${i.invoice_no}</b> · ${i.date}</div><table class="dtb"><thead><tr><th>${t('desc')}</th><th>${t('qty')}</th><th>${t('unit')}</th><th>${t('pr')}</th><th>${t('tt')}</th></tr></thead><tbody>${i.items.map(x => `<tr><td>${h(x.name)}</td><td>${+x.qty}</td><td>${h(x.unit)}</td><td>${+x.qty ? m(Number(x.total) / Number(x.qty)) : ''}</td><td>${m(x.total)}</td></tr>`).join('')}</tbody></table><div class="isum">${t('tt')}: <b>${m(i.total)}</b> · ${t('paid')}: ${m(i.paid)} · ${t('due')}: <b>${m(i.due)}</b></div></div>`).join('');
+  const html = `<div class="doc"><div class="dh">${logoUrl() ? `<img class="dl" src="${h(logoUrl())}" alt="" style="object-fit:contain">` : `<div class="dl">${h([...r.shop.name][0])}</div>`}<div style="flex:1"><div class="dn">${h(r.shop.name)}</div><div class="dt">${t('st')}: ${h(r.customer.name)}</div></div><div class="ds">${t('gen')}<br>${new Date().toLocaleString()}</div></div>
+   <div class="dsum"><div>${t('balx')}: <b>${m(Math.abs(b))} ${h(r.shop.currency_code)} ${b > 0 ? t('owe') : (b < 0 ? t('cr') : '')}</b></div></div>
+   <table class="dtb"><thead><tr><th>${t('date')}</th><th>${t('d')}</th><th>${t('c')}</th><th>${t('balx')}</th></tr></thead><tbody>${r.statement.map(s => `<tr><td>${s.date}</td><td>${Number(s.debit) ? m(s.debit) : ''}</td><td>${Number(s.credit) ? m(s.credit) : ''}</td><td>${m(s.balance)}</td></tr>`).join('')}</tbody></table>
+   <h3 class="dsec">${t('allinv')}</h3>${inv || `<div class="mut">${t('none')}</div>`}<div class="df">${h(C.APP_TAGLINE)} · <span dir="ltr">${h(C.SUPPORT_WHATSAPP_SHOW)}</span></div></div>`;
+  const pr = document.getElementById('print'); pr.innerHTML = html;
+  const st = document.createElement('style'); st.textContent = '@page{size:A4;margin:12mm}'; document.head.appendChild(st);
+  const done = () => { pr.innerHTML = ''; st.remove(); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
+  msg(t('hint'), 'ok'); setTimeout(() => window.print(), 400);
+}
+function showAcc(el) {
+  const r = acct, m = money, b = Number(r.balance);
+  el.innerHTML = `<div class="card"><div class="mut">${t('bal')}</div><div class="total ${b > 0 ? 'bad' : 'ok'}">${m(Math.abs(b))} ${h(r.shop.currency_code)} <small>${b > 0 ? t('owe') : (b < 0 ? t('cr') : '')}</small></div></div>
+   <div class="card"><h3>${t('inv')}</h3>${r.invoices.map(i => `<details style="margin-bottom:8px"><summary>#${i.invoice_no} · ${i.date} · <b>${m(i.total)}</b></summary><div class="tw"><table><thead><tr><th>${DT('الصنف', 'Item', 'Item')}</th><th>${DT('الكمية', 'Qty', 'Kuantiti')}</th><th>${DT('السعر', 'Price', 'Harga')}</th><th>${DT('الإجمالي', 'Total', 'Jumlah')}</th></tr></thead>${i.items.map(x => `<tr><td>${h(x.name)}</td><td>${+x.qty} ${h(x.unit)}</td><td>${m(x.price)}</td><td>${m(x.total)}</td></tr>`).join('')}</table></div><div class="mut">${t('paid')}: ${m(i.paid)} · ${t('due')}: ${m(i.due)}</div></details>`).join('') || `<span class="mut">${t('none')}</span>`}</div>
+   <div class="card"><h3>${t('pays')}</h3>${r.payments.map(p => `<div>${p.date} · <b class="ok">${m(p.amount)}</b></div>`).join('') || `<span class="mut">${t('none')}</span>`}</div>
+   <div class="card tw"><h3>${t('st')}</h3><table><tr><th>${t('date')}</th><th>${t('d')}</th><th>${t('c')}</th><th>${t('bal')}</th></tr>${r.statement.map(s => `<tr><td>${s.date}</td><td>${Number(s.debit) ? m(s.debit) : ''}</td><td class="ok">${Number(s.credit) ? m(s.credit) : ''}</td><td>${m(s.balance)}</td></tr>`).join('')}</table></div>
+   <div class="row"><button class="gold" id="payb">💳 ${DT('سداد دفعة', 'Pay a payment', 'Bayar')}</button><button class="gold" id="pdf">${t('pdf')}</button><button class="auto" id="out">${t('out')}</button></div>`;
+  document.getElementById('payb').onclick = () => { tab = 'pay'; draw(); };
+  document.getElementById('pdf').onclick = pdfStatement; document.getElementById('out').onclick = () => location.reload();
+}
+const cartCount = () => Object.values(cart).reduce((a, x) => a + x.qty, 0);
+function showShop(el) {
+  const sel = {}; const open = cat.shop.orders_enabled;
+  el.innerHTML = `${open ? '' : `<div class="card mut">${t('closed')}</div>`}<input id="sq" placeholder="${t('search')}" style="margin-bottom:10px"><div id="cch" class="chips"></div><div class="cgrid" id="g"></div>${open ? `<div class="cartbar" id="cb"></div>` : ''}`;
+  const g = el.querySelector('#g');
+  const paint = () => {
+    const s = el.querySelector('#sq').value.trim().toLowerCase();
+    g.innerHTML = cat.products.filter(p => s ? p.name.toLowerCase().includes(s) : (!window.__cf || p.cat === window.__cf)).map(p => `<div class="pc ${p.status === 'unavailable' ? 'un' : ''}">${p.image?`<img class="pim" loading="lazy" src="${p.image.startsWith('/')?p.image:C.SUPABASE_URL+'/storage/v1/object/public/product-images/'+encodeURI(p.image)}" alt="">`:`<div class="av" style="background:${avColor(p.name)}">${h(Common.emojiFor(p.name) || [...p.name][0])}</div>`}<b>${h(p.name)}</b>
+      ${p.units.length > 1 ? `<select data-u="${p.id}">${p.units.map(u => `<option value="${u.id}" ${(sel[p.id] || p.units[0].id) === u.id ? 'selected' : ''}>${h(u.unit_name)} — ${money(u.price)}</option>`).join('')}</select>` : `<span class="mut">${h(p.units[0].unit_name)}</span>`}
+      <span class="pr" id="pr-${p.id}">${money((p.units.find(u => u.id === (sel[p.id] || p.units[0].id)) || p.units[0]).price)} ${h(cat.shop.currency_code)}</span>${open && cat.shop.business_type === 'produce' && isKg(p.units.find(u => u.id === (sel[p.id] || p.units[0].id)) || p.units[0]) ? `<select data-w="${p.id}">${[0.25, 0.5, 1, 2, 3, 5].map(x => `<option value="${x}" ${x === 1 ? 'selected' : ''}>${x} ${t('kg')}</option>`).join('')}</select>` : ''}${p.status === 'unavailable' ? `<div class="sk-un">${Shop.s('unavail')}</div>` : (open ? `<button class="pri" data-a="${p.id}">＋ ${t('add')}</button>` : '')}</div>`).join('');
+    g.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { sel[e.dataset.u] = e.value; paint(); });
+    g.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const p = cat.products.find(x => x.id === b.dataset.a); const u = p.units.find(x => x.id === (sel[p.id] || p.units[0].id)); const ws = g.querySelector(`[data-w="${p.id}"]`); const q0 = ws ? Number(ws.value) : 1; if (p.addons && p.addons.length) return addonSheet(p, u, q0, bar); addLine(p, u, q0, [], ''); bar(); msg('✓ ' + p.name, 'ok'); });
+  };
+  const bar = () => { const cb = el.querySelector('#cb'); if (!cb) return; cb.innerHTML = cartCount() ? `<button class="gold" id="vc">🛒 ${t('view_cart')} (${cartCount()})</button>` : ''; const vc = cb.querySelector('#vc'); if (vc) vc.onclick = () => { tab = 'cart'; draw(); }; };
+  const drawChips = () => { const cs = (cat.shop.categories || []); const box = el.querySelector('#cch'); if (!cs.length) { box.innerHTML = ''; return; } if (window.__cf && !cs.find(c => c.id === window.__cf)) window.__cf = '';
+    box.innerHTML = `<button type="button" class="chip ${!window.__cf ? 'on' : ''}" data-c="">${t('cat_all')}</button>` + cs.map(c => `<button type="button" class="chip ${window.__cf === c.id ? 'on' : ''}" data-c="${c.id}">${h(c.name)}</button>`).join('');
+    box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { window.__cf = b.dataset.c; drawChips(); paint(); }); };
+  el.querySelector('#sq').oninput = paint; drawChips(); paint(); bar();
+}
+function addLine(p, u, qty, adds, note) {
+  const k = u.id + '|' + adds.map(a => a.id).sort().join(',') + '|' + note; const price = Number(u.price) + adds.reduce((a, x) => a + Number(x.price), 0);
+  cart[k] = cart[k] ? { ...cart[k], qty: Math.round((cart[k].qty + qty) * 10000) / 10000 } : { p, u, qty, price, adds, note, k };
+}
+function addonSheet(p, u, q0, bar) {
+  const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:1500;background:rgba(8,20,34,.55);display:flex;align-items:flex-end;justify-content:center';
+  const sel = new Set(); let qty = 1;
+  ov.innerHTML = `<div style="background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;padding:16px;max-height:88vh;overflow:auto"><h3>${h(p.name)}</h3><div class="mut">${money(u.price)} ${h(cat.shop.currency_code)}</div>
+   <div>${p.addons.map(a => `<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-ad="${a.id}" style="width:20px;min-height:0;height:20px"><span style="flex:1">${a.kind === 'remove' ? '− ' : '+ '}${h(a.name)}</span><b>${Number(a.price) > 0 ? '+' + money(a.price) : t('free')}</b></label>`).join('')}</div>
+   <label>${t('knote')}</label><input id="kn" maxlength="120"><div class="row" style="align-items:center;margin-top:10px"><button class="auto" id="mn">−</button><b id="qv" style="min-width:30px;text-align:center">1</b><button class="auto" id="pl">＋</button></div>
+   <div class="row" style="margin-top:12px"><button class="gold" id="ok"></button><button class="auto" id="cx">${t('back2')}</button></div></div>`;
+  document.body.appendChild(ov); const $ = x => ov.querySelector(x);
+  const sum = () => p.addons.filter(a => sel.has(a.id)).reduce((a, x) => a + Number(x.price), 0);
+  const draw = () => { $('#qv').textContent = qty; $('#ok').textContent = `${t('addo')} · ${money((Number(u.price) + sum()) * qty)} ${cat.shop.currency_code}`; };
+  ov.querySelectorAll('[data-ad]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.ad) : sel.delete(c.dataset.ad); draw(); });
+  $('#mn').onclick = () => { if (qty > 1) qty--; draw(); }; $('#pl').onclick = () => { qty++; draw(); }; $('#cx').onclick = () => ov.remove(); draw();
+  $('#ok').onclick = () => { addLine(p, u, qty, p.addons.filter(a => sel.has(a.id)), $('#kn').value.trim()); ov.remove(); bar(); msg('✓ ' + p.name, 'ok'); };
+}
+async function photo(file) {
+  const bmp = await createImageBitmap(file); let r = Math.min(1, 1200 / Math.max(bmp.width, bmp.height)); let q = 0.7, out = '';
+  for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 800000) return out; q -= 0.1; r *= 0.8; }
+  throw new Error('big');
+}
+
+let pays = null, payImg = null;
+async function loadPays() { const { data } = await sb.rpc('portal_my_payments', { p_slug: slug, p_ref: ref, p_password: cred }); pays = data && data.ok ? data.payments : []; }
+async function showPay(el) {
+  if (!pays) await loadPays();
+  const info = (cat && cat.shop && cat.shop.payment_info) || '', today = new Date().toISOString().slice(0, 10);
+  const ST = { new: DT('بانتظار تأكيد المتجر', 'Waiting for the shop', 'Menunggu kedai'), confirmed: DT('✓ تم التأكيد', '✓ Confirmed', '✓ Disahkan'), rejected: DT('✗ مرفوضة', '✗ Rejected', '✗ Ditolak') };
+  payImg = null;
+  el.innerHTML = `<div class="card"><h3>💳 ${DT('سداد دفعة', 'Pay a payment', 'Bayar')}</h3>
+   <p class="mut">${DT('حوّل المبلغ إلى حساب المتجر من بنكك، ثم أبلغنا هنا. يصل التنبيه للمتجر فوراً، وعند التأكد من وصول الحوالة تُسجَّل في حسابك.', 'Transfer the amount to the shop bank account, then tell us here. The shop is notified and will confirm once it arrives.', 'Pindahkan wang ke akaun kedai, kemudian maklumkan di sini.')}</p>
+   ${info ? `<div class="card" style="margin:8px 0">🏦 ${h(info)}</div>` : ''}
+   <label>${DT('المبلغ المحوَّل', 'Amount sent', 'Jumlah')}</label><input id="pa" type="number" min="0" step="any" inputmode="decimal">
+   <label>${DT('البنك الذي حوّلت منه / إليه', 'Bank', 'Bank')}</label><input id="pb" maxlength="80">
+   <label>${DT('اسم صاحب الحوالة', 'Name of sender', 'Nama pengirim')}</label><input id="pp" maxlength="80" value="${h(acct.customer.name || '')}">
+   <label>${DT('تاريخ الحوالة', 'Transfer date', 'Tarikh')}</label><input id="pd" type="date" value="${today}" max="${today}">
+   <label>${DT('رقم العملية (اختياري)', 'Reference no. (optional)', 'No. rujukan (pilihan)')}</label><input id="pr" maxlength="60" dir="ltr">
+   <label>${DT('صورة إشعار الحوالة (اختياري)', 'Transfer receipt photo (optional)', 'Foto resit (pilihan)')} <span id="pok" class="ok"></span></label><input id="pi" type="file" accept="image/*">
+   <label>${DT('ملاحظة', 'Note', 'Nota')}</label><input id="pn" maxlength="300">
+   <button class="gold" id="gp" style="margin-top:12px;width:100%">${DT('إرسال إبلاغ الدفع', 'Send payment notice', 'Hantar')}</button></div>
+   <div class="card"><h3>${DT('إبلاغاتي السابقة', 'My previous notices', 'Notis terdahulu')}</h3>${(pays || []).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--line,#eee)"><b>${money(x.amount)}</b> · ${h(x.bank)} · <span dir="ltr">${String(x.paid_on).slice(0, 10)}</span><br><small class="${x.status === 'confirmed' ? 'ok' : x.status === 'rejected' ? 'bad' : 'mut'}">${ST[x.status] || ''}${x.status === 'rejected' && x.reject_reason ? ' — ' + h(x.reject_reason) : ''}</small></div>`).join('') || `<span class="mut">${t('none')}</span>`}</div>`;
+  el.querySelector('#pi').onchange = async e => { if (!e.target.files[0]) return; try { payImg = await photo(e.target.files[0]); el.querySelector('#pok').textContent = '✓'; } catch { payImg = null; msg(DT('الصورة كبيرة جداً', 'Image too large', 'Imej terlalu besar')); } };
+  el.querySelector('#gp').onclick = async e => {
+    const btn = e.target, amt = Number(el.querySelector('#pa').value);
+    if (!(amt > 0)) return msg(DT('اكتب المبلغ', 'Enter the amount', 'Masukkan jumlah'));
+    if (el.querySelector('#pb').value.trim().length < 2) return msg(DT('اكتب اسم البنك', 'Enter the bank', 'Masukkan bank'));
+    if (el.querySelector('#pp').value.trim().length < 2) return msg(DT('اكتب اسم صاحب الحوالة', 'Enter sender name', 'Masukkan nama'));
+    btn.disabled = true;
+    try {
+      const { data, error } = await sb.rpc('portal_report_payment', { p_slug: slug, p_ref: ref, p_password: cred, p_amount: amt, p_bank: el.querySelector('#pb').value.trim(), p_payer: el.querySelector('#pp').value.trim(), p_paid_on: el.querySelector('#pd').value || null, p_reference: el.querySelector('#pr').value.trim() || null, p_note: el.querySelector('#pn').value.trim() || null, p_receipt: payImg });
+      if (error || !data || !data.ok) { btn.disabled = false; return msg((data && data.error) || DT('تعذّر الإرسال، حاول لاحقاً', 'Could not send, try later', 'Gagal')); }
+      pays = null; await loadPays(); msg(DT('✓ تم إرسال الإبلاغ للمتجر، وسيؤكّده عند وصول الحوالة', '✓ Sent to the shop, it will confirm once received', '✓ Dihantar'), 'ok'); draw();
+    } catch { btn.disabled = false; msg(DT('تعذّر الإرسال، تحقق من الإنترنت', 'Could not send, check internet', 'Gagal')); }
+  };
+}
+function showCart(el) {
+  const items = Object.values(cart); const T = cat.shop;
+  if (!items.length) { el.innerHTML = `<div class="card mut">${DT('لا توجد طلبات','No requests','Tiada permintaan')}</div><button id="bk">${t('back')}</button>`; el.querySelector('#bk').onclick = () => { tab = 'shop'; draw(); }; return; }
+  const rest = T.business_type === 'restaurant'; if (!meta.type) meta.type = rest ? 'takeaway' : 'delivery';
+  const fee = () => (meta.type === 'delivery' && !T.delivery_included) ? Number(T.delivery_fee) || 0 : 0;
+  const mopt = { lang, types: rest ? ['dine_in', 'takeaway', 'delivery'] : ['delivery'], shop: !rest, pickup: true, allowNone: false, delivery_fee: T.delivery_fee, delivery_included: T.delivery_included, money, toast: m => msg(m), redraw: () => draw() };
+  const sub = () => items.reduce((a, x) => a + Math.round(x.qty * pr(x) * 1e6) / 1e6, 0);
+  const tot = () => { const s = sub(); return ((T.tax_rate > 0 && !T.prices_include_tax) ? s + s * T.tax_rate : s) + fee(); };
+  el.innerHTML = `<div class="card"><h3>${t('cart')}</h3><table>${items.map(x => `<tr><td>${h(x.p.name)}<br><small class="mut">${h(x.u.unit_name)} · ${DT('السعر', 'Price', 'Harga')}: ${money(pr(x))}</small>${(x.adds && x.adds.length) || x.note ? `<br><small class="mut">${(x.adds || []).map(a => (a.kind === 'remove' ? '− ' : '+ ') + h(a.name)).join('، ')}${x.note ? ' 📝 ' + h(x.note) : ''}</small>` : ''}</td><td><div class="qty"><button data-m="${x.k}">−</button><input type="number" min="0" step="any" value="${x.qty}" data-q="${x.k}" inputmode="decimal"><button data-p="${x.k}">＋</button></div></td><td><b>${money(x.qty * pr(x))}</b></td></tr>`).join('')}</table>
+   <div id="omt"></div>${fee() ? `<div class="mut">🛵 ${t('deliv')}: ${money(fee())}</div>` : ''}<div class="total" id="tt">${money(tot())} ${h(T.currency_code)}</div><div class="mut" style="font-size:13px">${t('price_note')}</div></div>
+   <div class="card"><label>${t('pay_how')}</label><select id="pm"><option value="bank">${t('pm_bank')}</option><option value="later">${t('pm_later')}</option></select>
+   <div id="bk2">${T.payment_info ? `<div class="mut" style="margin-top:8px">${t('pay_info')}</div><pre style="white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:12px;padding:10px">${h(T.payment_info)}</pre>` : ''}
+   <label>${t('claimed')}</label><input id="am" type="number" min="0" step="any" value="${Math.round(tot() * 100) / 100}" inputmode="decimal"><label>${t('payer')}</label><input id="pn"><label>${t('photo')} <span id="ok" class="ok"></span></label><input id="pf" type="file" accept="image/*"></div>
+   <label>${t('note')}</label><input id="nt"></div>
+   <div class="row"><button class="gold" id="go">${t('send')}</button><button class="auto" id="bk">${t('back')}</button></div>`;
+  const refresh = () => { draw(); };
+  const omt = el.querySelector('#omt'); omt.innerHTML = Common.metaHtml(meta, mopt); Common.metaBind(omt, meta, mopt);
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const x = cart[b.dataset.m]; x.qty = Math.max(0, x.qty - 1); if (x.qty === 0) delete cart[b.dataset.m]; refresh(); });
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { cart[b.dataset.p].qty += 1; refresh(); });
+  el.querySelectorAll('[data-q]').forEach(i => i.onchange = () => { const n = Number(i.value); if (n > 0) cart[i.dataset.q].qty = n; else delete cart[i.dataset.q]; refresh(); });
+  const pm = el.querySelector('#pm'); pm.onchange = () => { el.querySelector('#bk2').style.display = pm.value === 'bank' ? '' : 'none'; };
+  el.querySelector('#pf').onchange = async e => { if (!e.target.files[0]) return; try { rcpt = await photo(e.target.files[0]); el.querySelector('#ok').textContent = t('ok_img'); } catch { msg('الصورة كبيرة جداً'); } };
+  el.querySelector('#bk').onclick = () => { tab = 'shop'; draw(); };
+  el.querySelector('#go').onclick = async e => {
+    const btn = e.target; let pm_meta = null; try { pm_meta = Common.metaGet(meta, lang); } catch (er) { return msg(er.message); } btn.disabled = true;
+    const bank = pm.value === 'bank';
+    const { data, error } = await sb.rpc('portal_place_order', { p_slug: slug, p_ref: ref, p_password: cred, p_lines: items.map(x => ({ unit_id: x.u.id, qty: x.qty, addons: (x.adds || []).map(a => a.id), note: x.note || null })), p_pay_method: pm.value, p_claimed_amount: bank ? Number(el.querySelector('#am').value) : null, p_payer_name: bank ? (el.querySelector('#pn').value.trim() || null) : null, p_note: el.querySelector('#nt').value.trim() || null, p_receipt: bank ? rcpt : null, p_meta: pm_meta });
+    btn.disabled = false;
+    if (error || !data || !data.ok) return msg((data && data.error) || (error && error.message) || 'خطأ');
+    cart = {}; rcpt = null; meta = { type: 'takeaway' }; tab = 'ord'; await loadOrders(); draw(); msg(t('sent'), 'ok');
+    const top = document.getElementById('body'); top.insertAdjacentHTML('afterbegin', `<div class="card" style="border-color:var(--ok)"><b class="ok">${t('sent')} #${data.order_no}</b><div class="mut">${t('sent2')}</div></div>`);
+  };
+}
+function showOrders(el) {
+  const cls = { new: '', approved: 'ok', rejected: 'bad' };
+  el.innerHTML = `<button id="rf" style="margin-bottom:10px">🔄 ${DT('تحديث','Refresh','Muat semula')}</button>` + ((orders || []).map(o => `<div class="card"><div class="row"><b>${t('order')} #${o.order_no}</b><span class="tag ${cls[o.status]} auto">${t('st_' + o.status)}</span></div><div class="mut">${new Date(o.created_at).toLocaleString()}</div><div class="total" style="font-size:20px">${money(o.total)} ${h(acct.shop.currency_code)}</div>${o.reject_reason ? `<div class="bad">${h(o.reject_reason)}</div>` : ''}</div>`).join('') || `<div class="card mut">${t('none')}</div>`);
+  el.querySelector('#rf').onclick = async () => { await loadOrders(); draw(); };
+}
+init();
+</script><a class="pbrand" href="https://absir.app" target="_blank" rel="noopener" style="text-decoration:none"><img src="logo.svg" alt="" width="34" height="34"><span>مدعوم من <b>أَبْصِر</b> للمحاسبة · Powered by Absir · absir.app</span></a>
+<style>.pbrand{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px 26px;color:#6b7f93;font-size:13px}.pbrand b{color:#0b2239}</style>
+</body></html>

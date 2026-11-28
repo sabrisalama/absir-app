@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشروط والخصوصية — برنامج أَبْصِر للمحاسبة</title>
+<meta name="theme-color" content="#0b2239">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f8fb;--fg:#14212e;--mut:#5a6b7b;--card:#fff;--line:#dbe3ec;--acc:#0f7c6e;--gold:#b7852b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141b;--fg:#e8eef4;--mut:#9fb0c0;--card:#15202b;--line:#26364a;--acc:#3ccfb8;--gold:#e0b25a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d141b;--fg:#e8eef4;--mut:#9fb0c0;--card:#15202b;--line:#26364a;--acc:#3ccfb8;--gold:#e0b25a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.85 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+header a.home{color:var(--acc);text-decoration:none;font-weight:700}
+.sp{flex:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:42px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+h1{font-size:1.5rem;margin:0 0 4px;text-wrap:balance}
+h2{font-size:1.1rem;margin:22px 0 4px;color:var(--gold)}
+p{margin:6px 0}
+ul{margin:6px 0;padding-inline-start:22px}
+.mut{color:var(--mut);font-size:.92rem}
+.wa{display:inline-block;margin-top:6px;color:var(--acc);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="home" href="./">← <span id="back"></span></a><span class="sp"></span><button data-l="ar">ع</button><button data-l="en">EN</button></header>
+<div class="tabs"><button id="t1"></button><button id="t2"></button></div>
+<div class="card" id="doc"></div>
+</div>
+<script src="config.js"></script><script src="track.js"></script>
+<script>
+(function () {
+  const C = window.APP_CONFIG; let LANG = 'ar', TAB = location.hash === '#privacy' ? 'p' : 't';
+  try { const l = localStorage.getItem('lang'); if (l === 'en') LANG = 'en'; } catch (e) { }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wa = () => { const n = String(C.SUPPORT_WHATSAPP || '').replace(/\D/g, ''); return n ? `<a class="wa" dir="ltr" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp ${esc(C.SUPPORT_WHATSAPP_SHOW || '+' + n)}</a>` : ''; };
+  const D = {
+    ar: {
+      back: 'العودة للبرنامج', t1: 'شروط الاستخدام', t2: 'سياسة الخصوصية', upd: 'آخر تحديث: نوفمبر 2026',
+      t: [
+        ['١. الخدمة', 'برنامج أَبْصِر للمحاسبة خدمة على الإنترنت تشمل المحاسبة ونقطة البيع والمخازن وغيرها من الأدوات، ويُستخدم من المتصفح أو كتطبيق على الجهاز. باستخدامك البرنامج أو تسجيلك فيه فأنت توافق على هذه الشروط.'],
+        ['٢. الحساب والمسؤولية', 'أنت مسؤول عن صحة بيانات التسجيل وعن سرّية كلمة السر، وعن كل ما يجري من حسابك وحسابات موظفيك. أبلغنا فوراً إن شككت بدخول غير مصرّح به. يُربط الحساب بجهاز أو أكثر بحسب إعدادات الخطة لحماية بياناتك.'],
+        ['٣. التجربة والاشتراك', 'قد تبدأ بفترة تجريبية معلنة داخل البرنامج. بعدها يلزم اشتراك سنوي بالسعر المعلن لدولتك وقت الطلب. الأسعار قابلة للتغيير للطلبات الجديدة فقط، ولا تتغير على اشتراك قائم قبل تجديده. عند انتهاء الاشتراك يتحول الحساب لوضع القراءة أو يُوقف بحسب إعدادات الخدمة، وتبقى بياناتك محفوظة وفق البند السادس.'],
+        ['٤. الدفع والاسترداد', 'يُفعَّل الاشتراك بعد مراجعة الدفعة من الإدارة. لأن لديك فترة تجريبية كاملة قبل الدفع، لا تُسترد الاشتراكات بعد تفعيلها إلا بقرار من الإدارة في حالات خاصة كخلل فني جوهري لم نعالجه. اطلب أي استفسار عن الفواتير من الدعم.'],
+        ['٥. الاستخدام المقبول', 'يُمنع استخدام البرنامج لأي نشاط مخالف للقانون، أو لمحاولة اختراق الخدمة أو تعطيلها أو الوصول لبيانات مشتركين آخرين، أو لمشاركة حسابك مع أطراف لا تتبع محلك على نحو يتجاوز حدود خطتك. نحتفظ بحق إيقاف الحساب عند المخالفة بعد التنبيه متى أمكن.'],
+        ['٦. بياناتك ملكك', 'كل البيانات التي تدخلها (الأصناف، العملاء، الفواتير، القيود) ملك لك. تستطيع تنزيل نسخة كاملة منها في أي وقت من صفحة «النسخ الاحتياطي والاستيراد». لا نبيع بياناتك ولا نستخدمها لغير تشغيل الخدمة وتحسينها ودعمك. بيانات المحاسبة لا تُحذف من البرنامج؛ الإلغاء يكون بقيد عكسي يحفظ الأثر.'],
+        ['٧. التوفر والعمل بدون إنترنت', 'نسعى لأن تعمل الخدمة باستمرار لكننا لا نضمن عملاً بلا انقطاع. بعض العمليات تُحفظ على جهازك عند انقطاع الإنترنت وتُرسل عند العودة، وبعضها يحتاج اتصالاً. جدولة الصيانة والتحديثات قد تسبب توقفاً قصيراً، وسنحاول ألا يوقف عملك.'],
+        ['٨. المحاسبة والضرائب', 'البرنامج أداة مساعدة. أنت المسؤول عن صحة قيودك ومدخلاتك وعن التزامك بالقوانين المحاسبية والضريبية في دولتك. لا يُعد البرنامج ولا أي نصيحة مالية فيه استشارة قانونية أو ضريبية رسمية.'],
+        ['٩. حدود المسؤولية', 'لا نتحمل خسائر غير مباشرة ناتجة عن سوء الاستخدام أو توقف الخدمة خارج إرادتنا، وتقتصر مسؤوليتنا في أي حال على قيمة اشتراكك الحالي، بالقدر الذي يسمح به القانون.'],
+        ['١٠. إنهاء الحساب', 'تستطيع طلب حذف حسابك من داخل البرنامج. تفاصيل ما يحدث لبياناتك في سياسة الخصوصية.'],
+        ['١١. التعديل والتواصل', 'قد نحدّث هذه الشروط، وتاريخ آخر تحديث أعلاه. استمرارك بعد التحديث يعني موافقتك. للاستفسار تواصل مع الدعم:']
+      ],
+      p: [
+        ['١. ما الذي نجمعه', 'بيانات التسجيل: الاسم والبريد الإلكتروني ورقم الهاتف واسم المحل والعملة. بيانات عملك التي تدخلها أنت. بيانات أمان وتشغيل: الجهاز والمتصفح والدولة التقريبية وآخر ظهور، لحماية الحساب ومنع المشاركة غير المصرّحة وتشخيص الأعطال.'],
+        ['٢. لماذا', 'لتشغيل البرنامج، وحماية حسابك، ودعمك فنياً، ومعالجة الاشتراكات والدفعات، وتحسين الخدمة. لا نبيع بياناتك ولا نشاركها للإعلان.'],
+        ['٣. أين تُخزَّن', 'تُخزَّن البيانات لدى مزوّدي استضافة سحابية موثوقين (قاعدة البيانات والتخزين والمصادقة، ونشر الموقع). تنتقل عبر اتصال مشفّر. كل محل يرى بياناته فقط، ويعزل النظام بيانات المحلات عن بعضها.'],
+        ['٤. من يصل إلى بياناتك', 'أنت وموظفوك بحسب الصلاحيات التي تحددها. فريق الدعم لدينا لا يدخل محلك إلا عند طلب الدعم ولسبب مسجّل، ويمكنك إيقاف «السماح بالدعم الفني» من إعدادات محلك. تُسجَّل عمليات الإدارة في سجل. ولا نشارك بياناتك مع جهات أخرى إلا إن أُلزمنا قانوناً.'],
+        ['٥. المحلات الإلكترونية وزبائنك', 'ما يطلبه زبائنك من متجرك الإلكتروني يصل إليك أنت وحدك، وأنت المسؤول عن التعامل معه.'],
+        ['٦. حفظ البيانات والحذف', 'تُحفظ بياناتك طوال اشتراكك. عند طلب حذف الحساب: يُحفظ مؤرشفاً نحو 4 أشهر، ثم تُحذف الصور والملفات ويبقى النص المحاسبي سنة، ثم تُمسح كل بيانات الحساب نهائياً. تستطيع قبل ذلك تنزيل نسخة كاملة منها.'],
+        ['٧. حقوقك', 'تستطيع الاطلاع على بياناتك وتعديلها وتنزيلها وطلب حذفها. للمساعدة تواصل معنا.'],
+        ['٨. ملفات الارتباط والتخزين المحلي', 'نستخدم التخزين المحلي في متصفحك لحفظ جلسة الدخول واللغة والبيانات اللازمة للعمل بدون إنترنت. لا نستخدم ملفات تتبّع إعلانية.'],
+        ['٩. التواصل', 'لأي استفسار عن الخصوصية أو بياناتك:']
+      ]
+    },
+    en: {
+      back: 'Back to the app', t1: 'Terms of use', t2: 'Privacy policy', upd: 'Last updated: November 2026',
+      t: [
+        ['1. The service', 'Absir Accounting is an online service for accounting, point of sale, inventory and related tools, used in a browser or as an installed app. By signing up or using it you accept these terms.'],
+        ['2. Account and responsibility', 'You are responsible for the accuracy of your sign-up details, the secrecy of your password and everything done from your account and your staff accounts. Tell us at once if you suspect unauthorised access. Accounts may be bound to one or more devices, depending on the plan, to protect your data.'],
+        ['3. Trial and subscription', 'You may start with a trial period shown in the app. After that a yearly subscription is required at the price shown for your country when you order. Prices may change for new orders only; an existing subscription keeps its price until renewal. When a subscription ends, the account becomes read-only or is paused as the service is configured, and your data is kept as set out in section 6.'],
+        ['4. Payment and refunds', 'A subscription is activated after management reviews the payment. Because you have a full trial before paying, subscriptions are not refunded once activated, except at management\'s decision in special cases such as a serious technical fault we failed to fix. Ask support about any invoice.'],
+        ['5. Acceptable use', 'You must not use the service for anything unlawful, to attack or disrupt it, to reach other customers\' data, or to share your account with people outside your business beyond what your plan allows. We may suspend an account that breaks these rules, with notice where possible.'],
+        ['6. Your data is yours', 'All data you enter (items, customers, invoices, entries) belongs to you. You can download a full copy any time from "Backup & import". We do not sell your data or use it for anything other than running, improving and supporting the service. Accounting records are never deleted in the app; a cancellation is made with a reversing entry that keeps the trail.'],
+        ['7. Availability and offline work', 'We aim to keep the service running but cannot promise it will never be interrupted. Some actions are saved on your device while you are offline and sent when you are back online; others need a connection. Maintenance and updates may cause short interruptions; we try not to stop your work.'],
+        ['8. Accounting and tax', 'The software is a tool. You are responsible for the correctness of your entries and for complying with the accounting and tax laws of your country. Neither the software nor any financial hint in it is official legal or tax advice.'],
+        ['9. Limit of liability', 'We are not liable for indirect losses caused by misuse or by outages beyond our control. Our liability is in any case limited to your current subscription fee, to the extent the law allows.'],
+        ['10. Ending your account', 'You can ask to delete your account from inside the app. What happens to your data is described in the privacy policy.'],
+        ['11. Changes and contact', 'We may update these terms; the date above shows the last update. Continuing to use the service means you accept them. To ask us anything, contact support:']
+      ],
+      p: [
+        ['1. What we collect', 'Sign-up details: name, email, phone number, shop name and currency. The business data you enter. Security and operating data: device, browser, approximate country and last activity, to protect the account, prevent unauthorised sharing and diagnose faults.'],
+        ['2. Why', 'To run the app, protect your account, support you, process subscriptions and payments, and improve the service. We do not sell your data or share it for advertising.'],
+        ['3. Where it is stored', 'Data is stored with trusted cloud providers (database, file storage, authentication and site hosting) and travels over encrypted connections. Each shop sees only its own data; the system isolates shops from one another.'],
+        ['4. Who can see your data', 'You and your staff, within the permissions you set. Our support team enters your shop only when support is requested and for a recorded reason; you can switch off "allow technical support" in your shop settings. Management actions are logged. We do not share your data with anyone else unless the law requires it.'],
+        ['5. Online stores and your customers', 'Orders your customers place in your online store reach you alone, and you are responsible for handling them.'],
+        ['6. Retention and deletion', 'Your data is kept for as long as you subscribe. When you ask to delete your account it is kept archived for about 4 months, then images and files are removed and the accounting text is kept for one year, then all account data is erased permanently. Before that you can download a full copy.'],
+        ['7. Your rights', 'You can view, correct, download and ask to delete your data. Contact us for help.'],
+        ['8. Cookies and local storage', 'We use your browser\'s local storage to keep your session, language and the data needed to work offline. We do not use advertising trackers.'],
+        ['9. Contact', 'For any question about privacy or your data:']
+      ]
+    }
+  };
+  function draw() {
+    const d = D[LANG]; document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('back').textContent = d.back; const b1 = document.getElementById('t1'), b2 = document.getElementById('t2');
+    b1.textContent = d.t1; b2.textContent = d.t2; b1.className = TAB === 't' ? 'on' : ''; b2.className = TAB === 'p' ? 'on' : '';
+    const secs = TAB === 't' ? d.t : d.p;
+    document.getElementById('doc').innerHTML = `<h1>${esc(TAB === 't' ? d.t1 : d.t2)}</h1><div class="mut">${esc(C.APP_NAME || '')} · ${esc(d.upd)}</div>` + secs.map(s => `<h2>${esc(s[0])}</h2><p>${esc(s[1])}</p>`).join('') + `<p>${wa()}</p>`;
+    document.title = (TAB === 't' ? d.t1 : d.t2) + ' — ' + (C.APP_NAME || '');
+    document.querySelectorAll('[data-l]').forEach(x => x.style.fontWeight = x.dataset.l === LANG ? '800' : '400');
+  }
+  document.getElementById('t1').onclick = () => { TAB = 't'; try { history.replaceState(null, '', '#terms'); } catch (e) { } draw(); };
+  document.getElementById('t2').onclick = () => { TAB = 'p'; try { history.replaceState(null, '', '#privacy'); } catch (e) { } draw(); };
+  document.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { LANG = x.dataset.l; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>
