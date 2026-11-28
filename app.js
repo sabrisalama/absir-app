@@ -1302,6 +1302,7 @@ async function viewInvoices(v) {
   v.querySelectorAll('[data-id]').forEach(r => r.onclick = async () => {
     const inv = r.dataset.id.startsWith('P:') ? (pend.find(x => 'P:' + x.ref === r.dataset.id) || {}).inv : await q(invDetailQ(r.dataset.id));
     if (typeof FX !== 'undefined' && FX.hasFx() && inv && !inv.pending && navigator.onLine) { const q0 = S.quiet; S.quiet = true; try { const d = await rpc('fx_doc', { p_source: inv.id }); inv.fxInfo = (d || []).map(x => ({ c: x.code, fx: Number(x.fx), rate: Math.round(Number(x.base) / Number(x.fx) * 10000) / 10000, change: 0 })); } catch { } S.quiet = q0; }
+    try { await BOSTA.load(); } catch { }
     showSaleInvoice(inv, () => viewInvoices(v));
   });
 }
@@ -1310,8 +1311,9 @@ function showSaleInvoice(inv, onChange) {
     const m = modal(`<h2>#${inv.invoice_no} ${inv.status === 'void' ? `<span class="tag bad">${t('void_s')}</span>` : ''}</h2><div class="mut">${h(PP.dt(inv.invoice_date, inv.created_at))} ${PP.partyLink(inv.party_id, inv.parties?.name)}</div>
      <div class="tw"><table><thead><tr><th>${t('name')}</th><th>${t('qty')}</th><th>${t('price')}</th><th>${t('total')}</th></tr></thead>${inv.sales_invoice_lines.map(l => `<tr><td>${h(l.products.name)}</td><td>${+l.qty} ${h(l.unit_name)}</td><td>${money(l.unit_price)}</td><td>${money(l.line_total)}</td></tr>`).join('')}</table></div>
      <div class="total">${money(inv.total)} ${h(cur())}</div>${(inv.fxInfo || []).map(x => `<div class="mut">💱 ${tr('دفع الزبون', 'Customer paid')} <b>${x.c} ${Number(x.fx).toFixed(2)}</b> ${tr('بسعر', 'at')} ${x.rate}${x.change ? ` · ${tr('الباقي له', 'change')} ${money(x.change)} ${h(cur())}` : ''}</div>`).join('')}${(inv.sales_payments || []).map(p => `<div class="mut">${h(p.payment_accounts?.name)}: ${money(p.amount)} ${h(p.person_name || '')} ${p.receipt_path ? `<a href="#" data-img="${h(p.receipt_path)}">📎</a>` : ''}</div>`).join('')}
-     <div class="row" style="margin-top:12px"><button id="pr">🖨 ${t('print')}</button>${inv.parties?.phone ? `<a class="auto" target="_blank" rel="noopener" href="${waLink(inv.parties.phone, invoiceText(inv))}"><button>${t('whatsapp')}</button></a>` : ''}${canVoid ? `<button id="vd" class="bad">${t('void')}</button>` : ''}<button id="cx">${t('close')}</button></div>`);
+     <div class="row" style="margin-top:12px"><button id="pr">🖨 ${t('print')}</button>${(!inv.pending && inv.status === 'posted' && window.BOSTA && BOSTA.on) ? `<button id="bs">🚚 ${tr('شحن بوسطة', 'Ship with Bosta')}</button>` : ''}${inv.parties?.phone ? `<a class="auto" target="_blank" rel="noopener" href="${waLink(inv.parties.phone, invoiceText(inv))}"><button>${t('whatsapp')}</button></a>` : ''}${canVoid ? `<button id="vd" class="bad">${t('void')}</button>` : ''}<button id="cx">${t('close')}</button></div>`);
     m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pr').onclick = () => printInvoice(inv);
+    { const bs = m.querySelector('#bs'); if (bs) bs.onclick = () => BOSTA.dialog(inv); }
     m.querySelectorAll('[data-img]').forEach(a => a.onclick = async e => { e.preventDefault(); const { data, error } = await sb.storage.from('receipts').createSignedUrl(a.dataset.img, 120); if (error) return toast(error.message, true); window.open(data.signedUrl, '_blank', 'noopener'); });
     const vd = m.querySelector('#vd'); if (vd) vd.onclick = async () => { const why = prompt(t('reason')); if (!why) return; try { await rpc('void_sale', { p_invoice: inv.id, p_reason: why }); m.remove(); S.products = null; S.parties = null; (onChange || render)(); } catch {} };
   PP.bindLinks(m);
@@ -1628,6 +1630,7 @@ async function viewSettings(v) {
   };
   if (['owner', 'manager'].includes(role())) EX.logoCard(v);
   PP.settingsExtra(v);
+  try { if (role() === 'owner') await BOSTA.settings(v); } catch { }
 }
 
 /* ---------- المستخدمون (صاحب المحل) ---------- */
@@ -2221,4 +2224,60 @@ langSwitch();
   window.NoticeBar = { refresh: poll };
   poll(); timer = setInterval(poll, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+})();
+
+/* ---------- ربط بوسطة (كل متجر بمفتاحه الخاص؛ المفتاح لا يعود للمتصفح) ---------- */
+const BOSTA = (() => {
+  const call = async body => {
+    const { data, error } = await sb.functions.invoke('bosta', { body });
+    if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch { } throw new Error(m); }
+    return data;
+  };
+  const st = { on: false, loaded: 0 };
+  const load = async () => { if (Date.now() - st.loaded < 60000) return; try { st.on = !!(await rpc('bosta_status')); st.loaded = Date.now(); } catch { st.on = false; } };
+  const settings = async v => {
+    await load();
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h3 style="margin-top:0">🚚 ${tr('الشحن عبر بوسطة (مصر)', 'Shipping with Bosta (Egypt)')}</h3>
+     <p class="mut" style="margin:0 0 8px">${tr('افتح حساباً خاصاً بمحلك عند بوسطة، وانسخ مفتاح API من لوحة حسابهم ثم الصقه هنا. الشحنات والتحصيل يذهبان لحسابك أنت مباشرة. المفتاح يُحفظ على السيرفر فقط ولا يظهر لأحد بعد الحفظ.', 'Open your own Bosta account, copy the API key from their dashboard and paste it here. Shipments and cash collection go to your own account. The key is stored on the server only and is never shown again.')}</p>
+     <div>${st.on ? '✅ ' + tr('الحساب مرتبط', 'Connected') : '⚪ ' + tr('غير مرتبط', 'Not connected')}</div>
+     <label>${tr('مفتاح API الخاص بك', 'Your API key')}</label><input id="bk" type="password" autocomplete="off" dir="ltr" placeholder="${st.on ? '••••••••' : ''}">
+     <div class="row" style="margin-top:8px"><button id="bsv" class="pri">${tr('حفظ المفتاح واختبار الاتصال', 'Save key & test')}</button>${st.on ? `<button id="brm" class="bad">${tr('فصل الحساب', 'Disconnect')}</button>` : ''}</div>`;
+    v.appendChild(c);
+    c.querySelector('#bsv').onclick = async () => {
+      const k = c.querySelector('#bk').value.trim(); if (!k) return toast(tr('الصق المفتاح أولاً', 'Paste the key first'), true);
+      try {
+        await rpc('bosta_save_key', { p_key: k }); c.querySelector('#bk').value = ''; st.loaded = 0;
+        try { await call({ action: 'test' }); toast('✓ ' + tr('تم الربط والاتصال سليم', 'Connected and working')); }
+        catch { toast(tr('تم حفظ المفتاح لكن بوسطة لم تقبله. تأكد من نسخه كاملاً.', 'Key saved but Bosta did not accept it. Check you copied it fully.'), true); }
+        await load(); S.route = 'settings'; render();
+      } catch { }
+    };
+    const rm = c.querySelector('#brm');
+    if (rm) rm.onclick = async () => { if (!confirm(tr('فصل حساب بوسطة؟ الشحنات السابقة تبقى محفوظة.', 'Disconnect Bosta? Past shipments stay recorded.'))) return; try { await rpc('bosta_remove_key'); st.loaded = 0; await load(); S.route = 'settings'; render(); } catch { } };
+  };
+  const dialog = async inv => {
+    let rows = []; try { rows = await q(sb.from('bosta_shipments').select('id,tracking_no,status,cod,created_at,last_error').eq('invoice_id', inv.id).order('created_at', { ascending: false })); } catch { }
+    const p = inv.parties || {};
+    const m = modal(`<h2>🚚 ${tr('شحن عبر بوسطة', 'Ship with Bosta')} #${inv.invoice_no}</h2>
+     ${rows.length ? `<div class="card">${rows.map(r => `<div class="row"><div><b dir="ltr">${h(r.tracking_no || '—')}</b> <span class="tag ${r.status === 'failed' ? 'bad' : 'ok'}">${h(r.status)}</span>${r.last_error ? `<div class="mut" style="font-size:12px">${h(r.last_error)}</div>` : ''}</div>${r.tracking_no ? `<button class="auto" data-rf="${r.id}">🔄</button>` : ''}</div>`).join('')}</div>` : ''}
+     <label>${tr('اسم المستلم', 'Receiver name')}</label><input id="bn" value="${h(p.name || '')}" maxlength="80">
+     <label>${tr('هاتف المستلم', 'Receiver phone')}</label><input id="bp" dir="ltr" value="${h(p.phone || '')}" maxlength="20" inputmode="tel">
+     <label>${tr('المدينة (رمز بوسطة مثل EG-01)', 'City (Bosta code e.g. EG-01)')}</label><input id="bc" dir="ltr" value="EG-01" maxlength="20">
+     <label>${tr('العنوان بالتفصيل', 'Full address')}</label><input id="ba" value="${h(inv.address || '')}" maxlength="250">
+     <label>${tr('المبلغ المطلوب تحصيله عند الاستلام', 'Cash to collect on delivery')}</label><input id="bd" type="number" min="0" step="any" inputmode="decimal" value="${Number(inv.due_amount) || 0}">
+     <label>${tr('ملاحظات', 'Notes')}</label><input id="bt" maxlength="250">
+     <div class="row" style="margin-top:12px"><button id="bgo" class="pri">${tr('إنشاء الشحنة', 'Create shipment')}</button><button id="bcx">${t('close')}</button></div>`);
+    m.querySelector('#bcx').onclick = () => m.remove();
+    m.querySelectorAll('[data-rf]').forEach(b => b.onclick = async () => { try { const r = await call({ action: 'refresh', id: b.dataset.rf }); toast('✓ ' + r.status); m.remove(); dialog(inv); } catch (e) { toast(e.message, true); } });
+    m.querySelector('#bgo').onclick = async ev => {
+      const b = ev.currentTarget; b.disabled = true;
+      try {
+        const r = await call({ action: 'create', invoice_id: inv.id, name: val(m, '#bn'), phone: val(m, '#bp'), city: val(m, '#bc'), address: val(m, '#ba'), cod: Number(val(m, '#bd')) || 0, notes: val(m, '#bt') });
+        toast('✓ ' + tr('تم إنشاء الشحنة', 'Shipment created') + (r.tracking ? ' · ' + r.tracking : '')); m.remove();
+      } catch (e) { toast(e.message, true); b.disabled = false; }
+    };
+  };
+  const o = { settings, dialog, load }; Object.defineProperty(o, 'on', { get: () => st.on });
+  window.BOSTA = o; return o;
 })();
