@@ -1175,18 +1175,42 @@ async function viewProducts(v) {
   let draw = () => {
     const s = val(v, '#ps').toLowerCase(); const cf = val(v, '#pcat'); const list = S.products.filter(p => (!cf || (cf === '_none' ? !p.category_id : p.category_id === cf)) && (!s || p.name.toLowerCase().includes(s) || p.product_units.some(u => u.barcode === s)));
     v.querySelector('#pl').innerHTML = list.map(p => `<tr><td><div style="display:flex;gap:10px;align-items:center">${p.image_path ? `<img class="pim sm" loading="lazy" src="${h(imgUrl(p.image_path))}" alt="">` : (Common.emojiFor(p.name) ? `<span class="av0">${Common.emojiFor(p.name)}</span>` : '')}<div>${h(p.name)}<br><small class="mut" dir="ltr">${h((p.product_units.find(u => u.is_base) || {}).barcode || '')}</small>${p.category_id && EX.catName(p.category_id) ? `<br><small class="tag">🗂 ${h(EX.catName(p.category_id))}</small>` : ''}</div></div></td><td class="${Number(p.qty_on_hand) <= 0 ? 'bad' : ''}">${h(stockText(p))}</td><td>${p.product_units.filter(u => u.is_active).map(u => `${h(u.unit_name)}: ${money(u.sale_price)}`).join('<br>')}</td>
-      <td>${Number(p.min_qty_alert) > 0 && p.qty_on_hand <= p.min_qty_alert ? `<span class="tag bad">${t('low')}</span>` : ''}</td><td><div class="row" style="flex-wrap:nowrap"><button class="auto" data-lb="${p.id}" title="${t('labels')}" style="min-height:34px;padding:2px 10px">🏷</button>${canEdit ? `<button class="auto" data-ct="${p.id}" title="${h(tr('الفئة', 'Category'))}" style="min-height:34px;padding:2px 10px">🗂</button>` : ''}${canEdit ? `<button class="auto" data-im="${p.id}" title="${t('img')}" style="min-height:34px;padding:2px 10px">📷</button>` : ''}${canEdit && bizType() === 'restaurant' ? `<button class="auto" data-ao="${p.id}" title="${t('addons_manage')}" style="min-height:34px;padding:2px 10px">🍔</button>` : ''}</div></td></tr>`).join('') || `<tr><td colspan="5" class="mut">${t('none')}</td></tr>`;
+      <td>${Number(p.min_qty_alert) > 0 && p.qty_on_hand <= p.min_qty_alert ? `<span class="tag bad">${t('low')}</span>` : ''}</td><td><div class="row" style="flex-wrap:nowrap"><button class="auto" data-lb="${p.id}" title="${t('labels')}" style="min-height:34px;padding:2px 10px">🏷</button>${canEdit && MX.can('products') ? `<button class="auto" data-ed="${p.id}" title="${h(tr('تعديل', 'Edit'))}" style="min-height:34px;padding:2px 10px">✏️</button>` : ''}${canEdit ? `<button class="auto" data-ct="${p.id}" title="${h(tr('الفئة', 'Category'))}" style="min-height:34px;padding:2px 10px">🗂</button>` : ''}${canEdit ? `<button class="auto" data-im="${p.id}" title="${t('img')}" style="min-height:34px;padding:2px 10px">📷</button>` : ''}${canEdit && bizType() === 'restaurant' ? `<button class="auto" data-ao="${p.id}" title="${t('addons_manage')}" style="min-height:34px;padding:2px 10px">🍔</button>` : ''}</div></td></tr>`).join('') || `<tr><td colspan="5" class="mut">${t('none')}</td></tr>`;
   };
   v.innerHTML = `<h2>${t('products')}</h2><div class="row"><input id="ps" placeholder="${t('search')}">${canEdit && MX.can('products') ? `<button class="pri auto" id="np">+ ${t('add')}</button>` : ''}${canEdit && MB.showVariants() ? `<button class="auto" id="vr">👕 ${h(tr('موديل بمقاسات/ألوان', 'Sizes & colors'))}</button><button class="auto" id="vm">📊</button>` : ''}</div>
    <div class="row" style="margin-top:8px"><select id="pcat" style="flex:1;min-width:120px"><option value="">${h(tr('كل الفئات', 'All categories'))}</option>${(S.cats || []).map(c => `<option value="${c.id}">${h(c.name)}</option>`).join('')}<option value="_none">${h(tr('بدون فئة', 'No category'))}</option></select>${canEdit ? `<button class="auto" id="cm">🗂 ${h(tr('الفئات', 'Categories'))}</button>` : ''}<button id="ex">⬇ ${t('export')}</button><button id="lm">🏷 ${t('labels_many')}</button></div>
    <div class="card tw" style="margin-top:10px"><table><tr><th>${t('name')}</th><th>${t('stock')}</th><th>${t('price')}</th><th></th><th></th></tr><tbody id="pl"></tbody></table></div>`;
-  const draw0 = draw; draw = () => { draw0(); v.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => labelPrint(S.products.find(x => x.id === b.dataset.lb))); v.querySelectorAll('[data-im]').forEach(b => b.onclick = () => imageModal(S.products.find(x => x.id === b.dataset.im))); v.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => addonsManager(S.products.find(x => x.id === b.dataset.ao))); v.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => EX.pickCategory(S.products.find(x => x.id === b.dataset.ct), draw)); };
+  const draw0 = draw; draw = () => { draw0(); v.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => labelPrint(S.products.find(x => x.id === b.dataset.lb))); v.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => productEdit(S.products.find(x => x.id === b.dataset.ed))); v.querySelectorAll('[data-im]').forEach(b => b.onclick = () => imageModal(S.products.find(x => x.id === b.dataset.im))); v.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => addonsManager(S.products.find(x => x.id === b.dataset.ao))); v.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => EX.pickCategory(S.products.find(x => x.id === b.dataset.ct), draw)); };
   v.querySelector('#ps').oninput = draw; v.querySelector('#pcat').onchange = draw; draw();
   const cm = v.querySelector('#cm'); if (cm) cm.onclick = () => EX.catsManager(() => viewProducts(v));
   v.querySelector('#lm').onclick = () => labelsMany();
   v.querySelector('#ex').onclick = () => downloadCSV('products', [[t('name'), t('barcode'), t('unit'), t('stock'), t('sale_price'), t('wholesale')], ...S.products.map(p => { const u = p.product_units.find(x => x.is_base) || p.product_units[0] || {}; return [p.name, u.barcode, p.base_unit, p.qty_on_hand, u.sale_price, u.wholesale_price]; })]);
   const np = v.querySelector('#np'); if (np) np.onclick = async () => { await EX.loadCats(); productForm(); };
   const vr = v.querySelector('#vr'); if (vr) { vr.onclick = () => MB.variantForm(() => viewProducts(v)); v.querySelector('#vm').onclick = () => MB.variantMatrix(); }
+}
+function productEdit(p) {
+  if (!p) return; if (isOff()) return toast(tr('تعديل الصنف يحتاج إنترنت', 'Editing an item needs internet'), true);
+  const us = p.product_units.filter(u => u.is_active || u.is_base);
+  const m = modal(`<h2>✏️ ${tr('تعديل صنف', 'Edit item')}</h2><label>${t('name')}</label><input id="n" value="${h(p.name)}">
+   ${us.map((u, i) => `<div class="card" style="padding:8px;margin-top:8px"><b>${h(u.unit_name)}</b>${u.is_base ? ` <small class="mut">(${tr('الوحدة الأساسية', 'base unit')})</small>` : ` <small class="mut">×${+u.factor}</small>`}
+    <div class="row"><div><label>${t('sale_price')}</label><input type="number" min="0" step="any" inputmode="decimal" data-sp="${i}" value="${u.sale_price ?? ''}"></div><div><label>${t('wholesale')}</label><input type="number" min="0" step="any" inputmode="decimal" data-wp="${i}" value="${u.wholesale_price ?? ''}"></div></div>
+    <label>${t('barcode')}</label><input data-bc="${i}" dir="ltr" value="${h(u.barcode || '')}"></div>`).join('')}
+   <label style="margin-top:8px">${tr('تنبيه عند نقص الكمية إلى', 'Low-stock alert at')}</label><input id="ma" type="number" min="0" step="any" inputmode="decimal" value="${Number(p.min_qty_alert) || 0}">
+   <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="ac" style="width:auto;min-height:0" ${p.is_active !== false ? 'checked' : ''}> ${t('active')}</label>
+   <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
+  m.querySelector('#cx').onclick = () => m.remove();
+  m.querySelector('#sv').onclick = async e => {
+    const name = val(m, '#n').trim(); if (name.length < 1) return toast(tr('اكتب اسم الصنف', 'Enter the item name'), true);
+    e.target.disabled = true;
+    try {
+      await rpc('update_product', { p_id: p.id, p_name: name, p_min_alert: Number(val(m, '#ma')) || 0, p_is_active: m.querySelector('#ac').checked });
+      for (let i = 0; i < us.length; i++) {
+        const u = us[i], sp = val(m, `[data-sp="${i}"]`), wp = val(m, `[data-wp="${i}"]`), bc = val(m, `[data-bc="${i}"]`).trim();
+        await rpc('set_product_unit', { p_product: p.id, p_unit_name: u.unit_name, p_factor: u.is_base ? 1 : Number(u.factor), p_barcode: bc || null, p_sale_price: sp === '' ? 0 : Number(sp), p_wholesale_price: wp === '' ? null : Number(wp), p_active: true });
+      }
+      m.remove(); toast('✓'); S.products = null; viewProducts($app.querySelector('#view'));
+    } catch { e.target.disabled = false; }
+  };
 }
 function productForm() {
   const m = modal(`<h2>${t('add')} ${t('products')}</h2><label>${t('name')}</label><input id="n">
