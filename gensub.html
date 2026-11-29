@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#a15c00">
+<meta name="robots" content="noindex,nofollow">
+<title>كشف حساب الكهرباء</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+ body{font-family:'Cairo',Tahoma,sans-serif}
+ .top{background:linear-gradient(135deg,#a15c00,#d98a1c);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+ .top b{font-size:18px;display:block}.top small{opacity:.9}
+ .bal{font-size:30px;font-weight:800;margin:6px 0}
+ .due{color:#c0392b}.okc{color:#1e8449}
+ .it{background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:10px 12px;margin-top:8px}
+ .it .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
+ .it small{color:#777;display:block;margin-top:3px;line-height:1.5}
+ .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
+</style></head>
+<body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
+<div class="ft">كشف للقراءة فقط · أَبْصِر</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+(async function () {
+  const v = document.getElementById('v'), C = window.APP_CONFIG;
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const token = (location.hash || '').replace(/^#\/?/, '').trim();
+  const bad = msg => { v.innerHTML = '<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">🔒</div><b>' + h(msg) + '</b><p class="mut">تأكد من الرابط الذي وصلك من صاحب المولد، أو اطلب منه رابطاً جديداً.</p></div>'; };
+  if (!/^[a-f0-9]{64}$/.test(token)) return bad('الرابط غير صحيح');
+  let d;
+  try { const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }); const r = await sb.rpc('gen_portal_view', { p_token: token }); d = r.data; if (r.error) throw r.error; } catch (e) { return bad('تعذّر تحميل الكشف. تحقق من الإنترنت وحاول مرة أخرى'); }
+  if (!d || !d.ok) return bad('الرابط غير صحيح أو انتهى');
+  const dec = Number.isFinite(+d.shop.decimals) ? +d.shop.decimals : 2, cur = d.shop.currency || '';
+  const money = x => Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + h(cur);
+  const n2 = x => Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const day = s => String(s || '').slice(0, 10);
+  const bal = Number(d.balance || 0);
+  const balTxt = bal > 0.004 ? '<span class="due">عليك ' + money(bal) + '</span>' : bal < -0.004 ? '<span class="okc">لك رصيد ' + money(-bal) + '</span>' : '<span class="okc">لا يوجد مبلغ مستحق ✓</span>';
+  const wa = d.shop.phone ? '<a href="https://wa.me/' + String(d.shop.phone).replace(/\D/g, '') + '" target="_blank" rel="noopener"><button style="width:100%;margin-top:10px">💬 تواصل مع ' + h(d.shop.name) + '</button></a>' : '';
+  const items = (d.items || []).map(i => i.type === 'invoice'
+    ? '<div class="it"><div class="r"><b>🧾 فاتورة #' + h(i.no) + '</b><span>' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small><small>' +
+      (i.prev != null ? 'القراءة ' + n2(i.prev) + ' ← ' + n2(i.curr) + ' = ' + n2(i.kwh) + ' ك.و × ' + n2(i.price) + ' = ' + money(i.usage) : 'مبلغ ثابت ' + money(i.usage)) +
+      (Number(i.topup) ? ' · تكملة للحد الأدنى ' + money(i.topup) : '') + (i.fees || []).map(f => ' · ' + h(f.name) + ' ' + money(f.amount)).join('') +
+      (Number(i.entry_fee) ? ' · رسم اشتراك ' + money(i.entry_fee) : '') + (Number(i.charges) ? ' · رسوم/تسويات ' + money(i.charges) : '') + '</small></div>'
+    : '<div class="it"><div class="r"><b>💵 دفعة #' + h(i.no) + '</b><span class="okc">' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small></div>').join('');
+  v.innerHTML = '<div class="top"><small>' + h(d.shop.name) + '</small><b>' + h(d.sub.name) + '</b><small>' + (d.sub.meter_no ? 'عداد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? h(d.sub.address) : '') + '</small><div class="bal">' + balTxt + '</div>' +
+    (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>' + wa +
+    '<h3 style="margin:16px 0 4px">الحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
+  document.title = 'كشف حساب ' + d.sub.name;
+})();
+</script></body></html>
