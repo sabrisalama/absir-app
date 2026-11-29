@@ -85,8 +85,37 @@ function fbBind() {
 let NT = null;
 function header(name, sub) { return `<div class="top">${logoBox(name)}<div><b>${h(name)}</b><small>${h(sub || '')}</small></div><div class="sk-acts">${typeof cat !== 'undefined' && cat && cat.shop ? Shop.offersBtn(cat.shop) : ''}${NT ? NT.html() : ''}${Shop.installBtn()}</div></div>`; }
 
+
+/* ===== تجربة صفحة العميل ببيانات وهمية: portal.html#demo/x — لا اتصال بالخادم ولا شيء يُحفظ ===== */
+async function demoMode() {
+  const today = new Date().toISOString().slice(0, 10), cur = 'EGP';
+  const PR = [['شاي الأصيل', 'مشروبات', 45], ['قهوة تركية', 'مشروبات', 80], ['أرز مصري 1 كغ', 'بقالة', 38], ['سكر 1 كغ', 'بقالة', 30], ['زيت عباد الشمس', 'بقالة', 95], ['جبنة بيضاء', 'ألبان', 60], ['لبن 1 لتر', 'ألبان', 32], ['شيبسي', 'سناكس', 10]];
+  const cats = [{ id: 'c1', name: 'مشروبات' }, { id: 'c2', name: 'بقالة' }, { id: 'c3', name: 'ألبان' }, { id: 'c4', name: 'سناكس' }];
+  const cid = n => ({ 'مشروبات': 'c1', 'بقالة': 'c2', 'ألبان': 'c3', 'سناكس': 'c4' }[n]);
+  let orders = [], pays = [{ amount: 200, bank: 'انستا باي', paid_on: today, status: 'confirmed' }], n = 1000;
+  const fake = async (name, a) => {
+    a = a || {}; const ok = d => ({ data: Object.assign({ ok: true }, d), error: null });
+    if (name === 'portal_my_orders') return ok({ orders });
+    if (name === 'portal_my_payments') return ok({ payments: pays });
+    if (name === 'portal_report_payment') { pays.unshift({ amount: a.p_amount, bank: a.p_bank, paid_on: a.p_paid_on || today, status: 'new' }); return ok({}); }
+    if (name === 'portal_place_order') { n++; const tot = (a.p_lines || []).reduce((s, l) => { const p = PR.find((x, i) => 'p' + i + 'u' === l.unit_id); return s + (p ? p[2] * l.qty : 0); }, 0); orders.unshift({ order_no: n, status: 'new', created_at: new Date().toISOString(), total: tot, lines: [] }); return ok({ order_no: n }); }
+    if (name === 'portal_feed') return ok({ invoices: [], offers: [] });
+    if (name === 'public_submit_feedback') return ok({});
+    return { data: null, error: null };
+  };
+  sb.rpc = fake;
+  shop = { name: 'سوبر ماركت النور (تجربة)', language: 'ar', currency_code: cur }; await Promise.resolve(); setLang('ar');
+  cat = { ok: true, shop: { name: shop.name, currency_code: cur, currency_decimals: 2, orders_enabled: true, business_type: 'supermarket', phone: '', payment_info: 'حوّل إلى انستا باي: demo@instapay (حساب تجريبي)', categories: cats, offers: [], font_scale: 1 }, products: PR.map((p, i) => ({ id: 'p' + i, name: p[0], cat: cid(p[1]), image: null, status: 'available', units: [{ id: 'p' + i + 'u', unit_name: 'قطعة', price: p[2], factor: 1 }], addons: [] })) };
+  Shop.applyScale(1);
+  acct = { customer: { name: 'عميل تجريبي' }, shop: { name: shop.name, currency_code: cur, phone: '' }, balance: 520,
+    invoices: [{ invoice_no: 1001, date: today, total: 720, paid: 200, due: 520, items: [{ name: 'أرز مصري 1 كغ', qty: 10, unit: 'قطعة', total: 380 }, { name: 'زيت عباد الشمس', qty: 2, unit: 'قطعة', total: 190 }, { name: 'سكر 1 كغ', qty: 5, unit: 'قطعة', total: 150 }] }],
+    payments: [{ date: today, amount: 200 }], statement: [{ date: today, debit: 720, credit: 0, balance: 720 }, { date: today, debit: 0, credit: 200, balance: 520 }] };
+  NT = Shop.notifier({ key: 'demo', icon: 'icon-192.png', money, cur, fetch: async () => ({ invoices: [], offers: [] }) });
+  draw(); v.insertAdjacentHTML('afterbegin', `<div class="card" style="background:#fff7e0;border-color:#e7c25f;text-align:center;font-weight:800">🧪 تجربة ببيانات وهمية — تسوّق، اطلب، وأبلغ عن دفعة بحرية، لا شيء يُحفظ ولا يُرسل لأحد</div>`); NT.start();
+}
 async function init() {
   foot();
+  if (slug === 'demo') { v.innerHTML = ''; langSwitch(); return demoMode(); }
   if (!slug || !ref) { v.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
   const { data } = await sb.rpc('portal_shop_info', { p_slug: slug });
   if (!data) { v.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
