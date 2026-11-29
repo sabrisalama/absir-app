@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b2239">
+<meta name="robots" content="noindex">
+<title>الشكاوى والدعم — أَبْصِر</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Cairo',Tahoma,sans-serif;background:#0b2239;color:#0b2239;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;align-items:center;gap:10px;color:#fff;margin:6px 0 14px}.top img{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px}.top b{font-size:20px}.top small{display:block;opacity:.75;font-weight:400}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+h2{margin:0 0 4px;font-size:19px}p{margin:0 0 10px;color:#51647a;line-height:1.7}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #d6dee8;border-radius:12px;background:#fff;color:#0b2239}
+textarea{min-height:120px;resize:vertical}input:focus,textarea:focus{outline:none;border-color:#c8a24a}
+button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:13px;width:100%;margin-top:14px;cursor:pointer;background:linear-gradient(135deg,#e2b84d,#c8a24a);color:#2b2208}
+button.sec{background:#eef2f7;color:#0b2239}button:disabled{opacity:.6}
+.ok{background:#ecfdf3;border:1.5px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}.ok .code{font-size:26px;font-weight:800;letter-spacing:3px;direction:ltr;text-align:center;margin:6px 0}
+.err{color:#b42318;margin-top:8px;font-weight:700}.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#eef2f7}
+.reply{background:#f6f8fb;border-radius:12px;padding:10px;margin-top:8px;white-space:pre-wrap}
+a{color:#0b2239}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><a href="https://absir.app/about" style="display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none"><img src="logo.svg" alt=""><span><b>أَبْصِر</b><small>الشكاوى والدعم الفني</small></span></a></div>
+
+  <div class="card" id="fc">
+    <h2>📝 اكتب شكواك أو مشكلتك</h2>
+    <p>اكتب بياناتك ومشكلتك وبنتابعها ونرد عليك. بتاخذ رقم متابعة تشوف فيه الرد.</p>
+    <label for="shop">اسم المحل</label><input id="shop" maxlength="80" autocomplete="organization" placeholder="مثال: سوبر ماركت النور">
+    <label for="ph">رقم جوالك</label><input id="ph" type="tel" dir="ltr" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="05XXXXXXXX">
+    <label for="msg">شو شكواك أو مشكلتك؟</label><textarea id="msg" maxlength="1500" placeholder="اشرح المشكلة بالتفصيل: شو صار، وفي أي شاشة، ومتى"></textarea>
+    <div class="err" id="er" role="alert"></div>
+    <button id="go">إرسال الشكوى</button>
+    <div id="done"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 تابع شكواك</h2>
+    <p>اكتب رقم جوالك ورقم المتابعة اللي وصلك.</p>
+    <label for="ph2">رقم الجوال</label><input id="ph2" type="tel" dir="ltr" inputmode="tel" maxlength="20">
+    <label for="cd">رقم المتابعة</label><input id="cd" dir="ltr" maxlength="12" autocapitalize="characters" placeholder="مثال: 6B0506CC">
+    <div class="err" id="er2" role="alert"></div>
+    <button class="sec" id="chk">عرض حالة الشكوى</button>
+    <div id="st"></div>
+  </div>
+  <p style="text-align:center;color:#9fb2c8;font-size:13px">أَبْصِر للمحاسبة · absir.app</p>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.APP_CONFIG || {}; const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const call = async (fn, body) => {
+    const r = await fetch(C.SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((j && j.message) || 'تعذّر الإرسال، تأكد من الإنترنت وحاول مرة ثانية');
+    return j;
+  };
+  const LBL = { new: 'وصلتنا وننتظر المراجعة', read: 'قيد المعالجة', done: 'تمت المعالجة ✅' };
+  try { const l = JSON.parse(localStorage.getItem('absir_cmp') || 'null'); if (l) { $('ph2').value = l.p || ''; $('cd').value = l.c || ''; $('ph').value = l.p || ''; $('shop').value = l.s || ''; } } catch { }
+  $('go').onclick = async () => {
+    $('er').textContent = ''; const b = $('go'); b.disabled = true;
+    try {
+      const code = await call('public_submit_complaint', { p_shop: $('shop').value, p_phone: $('ph').value, p_message: $('msg').value });
+      try { localStorage.setItem('absir_cmp', JSON.stringify({ p: $('ph').value, c: code, s: $('shop').value })); } catch { }
+      $('ph2').value = $('ph').value; $('cd').value = code; $('msg').value = '';
+      $('done').innerHTML = '<div class="ok"><b>وصلتنا شكواك، شكراً لك 🌹</b><div>رقم المتابعة:</div><div class="code">' + esc(code) + '</div><div>احتفظ بالرقم، وبتشوف الرد من خانة «تابع شكواك» تحت.</div></div>';
+    } catch (e) { $('er').textContent = e.message; } finally { b.disabled = false; }
+  };
+  $('chk').onclick = async () => {
+    $('er2').textContent = ''; $('st').innerHTML = ''; const b = $('chk'); b.disabled = true;
+    try {
+      const r = await call('public_complaint_status', { p_phone: $('ph2').value, p_code: $('cd').value });
+      if (!r) { $('er2').textContent = 'ما لقينا شكوى بهذا الرقم والجوال. تأكد من البيانات.'; return; }
+      $('st').innerHTML = '<div class="ok" style="background:#f6f8fb;border-color:#d6dee8"><span class="tag">' + esc(LBL[r.status] || r.status) + '</span>' + (r.reply ? '<div class="reply"><b>رد أَبْصِر:</b>\n' + esc(r.reply) + '</div>' : '<div style="margin-top:8px;color:#51647a">لسا ما وصل رد، بنتابعها ونرد عليك قريباً.</div>') + '</div>';
+    } catch (e) { $('er2').textContent = e.message; } finally { b.disabled = false; }
+  };
+})();
+</script>
+</body></html>

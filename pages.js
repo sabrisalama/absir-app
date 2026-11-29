@@ -329,6 +329,17 @@ const PG = (() => {
     }
   }
   /* تبويب لوحة المشرف العام */
+  async function adminPublicComplaints(box) {
+    let rows = []; try { rows = await rpc('admin_list_public_complaints'); } catch { return; }
+    if (!box.isConnected) return;
+    const stl = { new: L('جديدة', 'New'), read: L('قيد المعالجة', 'In progress'), done: L('تمت', 'Done') };
+    box.innerHTML = `<div class="mut" style="margin:6px 0 8px">${h(L('شكاوى من صفحة الشكاوى العامة (absir.app/complaint)', 'Complaints from the public page (absir.app/complaint)'))} · ${rows.filter(x => x.status === 'new').length} ${h(L('جديدة', 'new'))}</div>
+     ${rows.map(x => `<div class="card" style="margin-top:10px"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><b>${h(x.shop_name || '—')}</b> · <span dir="ltr">${h(x.phone)}</span><br><small class="mut">${new Date(x.created_at).toLocaleString()} · #${h(x.code)}</small></div><span class="tag ${x.status === 'done' ? 'ok' : x.status === 'new' ? 'bad' : ''}">${h(stl[x.status] || x.status)}</span></div>
+      <p style="white-space:pre-wrap;margin:8px 0">${h(x.message)}</p>${x.reply ? `<div class="card" style="background:var(--bg);font-size:14px">↩ ${h(x.reply)}</div>` : ''}
+      <div class="row">${x.status === 'new' ? `<button class="auto" data-ps="read" data-id="${x.id}">${h(L('تمت القراءة', 'Read'))}</button>` : ''}${x.status !== 'done' ? `<button class="auto" data-ps="done" data-id="${x.id}">✓ ${h(L('تمت المعالجة', 'Done'))}</button>` : ''}<button class="auto" data-pr="${x.id}">↩ ${h(L('رد', 'Reply'))}</button><a class="auto" target="_blank" rel="noopener" href="${waLink(x.phone, '')}"><button>${h(t('whatsapp'))}</button></a></div></div>`).join('') || `<div class="card mut">${h(t('none'))}</div>`}`;
+    box.querySelectorAll('[data-ps]').forEach(b => b.onclick = async () => { try { await rpc('admin_set_public_complaint', { p_id: b.dataset.id, p_status: b.dataset.ps }); adminPublicComplaints(box); } catch { } });
+    box.querySelectorAll('[data-pr]').forEach(b => b.onclick = async () => { const r = await askText(L('الرد', 'Reply'), L('اكتب الرد (يراه العميل في صفحة المتابعة)', 'Reply (visible to the customer on the follow-up page)'), L('إرسال', 'Send')); if (!r) return; try { await rpc('admin_set_public_complaint', { p_id: b.dataset.pr, p_status: 'read', p_reply: r }); adminPublicComplaints(box); } catch { } });
+  }
   async function adminFeedback(tab) {
     const rows = await q(sb.from('feedback').select('*').eq('to_kind', 'platform').order('created_at', { ascending: false }).limit(300));
     const ids = [...new Set(rows.map(x => x.tenant_id).filter(Boolean))]; let names = {};
@@ -339,6 +350,7 @@ const PG = (() => {
       <div class="row">${x.status === 'new' ? `<button class="auto" data-s="read" data-id="${x.id}">${h(L('تمت القراءة', 'Read'))}</button>` : ''}${x.status !== 'done' ? `<button class="auto" data-s="done" data-id="${x.id}">✓ ${h(L('تمت المعالجة', 'Done'))}</button>` : ''}<button class="auto" data-rp="${x.id}">↩ ${h(L('رد', 'Reply'))}</button>${tn.phone ? `<a class="auto" target="_blank" rel="noopener" href="${waLink(tn.phone, '')}"><button>${h(t('whatsapp'))}</button></a>` : ''}</div></div>`; }).join('') || `<div class="card mut">${h(t('none'))}</div>`}`;
     tab.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { try { await rpc('set_feedback_status', { p_id: b.dataset.id, p_status: b.dataset.s }); adminFeedback(tab); } catch {} });
     tab.querySelectorAll('[data-rp]').forEach(b => b.onclick = async () => { const r = await askText(L('الرد', 'Reply'), L('اكتب الرد (يظهر لصاحب المحل)', 'Reply (visible to the owner)'), L('إرسال', 'Send')); if (!r) return; try { await rpc('set_feedback_status', { p_id: b.dataset.rp, p_status: 'read', p_reply: r }); adminFeedback(tab); } catch {} });
+    const pb = document.createElement('div'); tab.prepend(pb); adminPublicComplaints(pb);
   }
   return { viewBackup, viewCapital, viewFeedback, adminFeedback };
 })();
