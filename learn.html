@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أَبْصِر — الدليل التعليمي</title>
+<meta name="theme-color" content="#0b1720">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#0b1720;--card:#13222e;--line:#22384a;--tx:#eaf1f6;--mut:#93a8b8;--gold:#e2b44a;--ok:#2fb37a;--bad:#e5655c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;line-height:1.85;font-size:16px}
+a{color:var(--gold)}
+header{padding:18px 16px 10px;text-align:center}
+header a.lg{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);font-weight:800;font-size:22px}
+header img{width:44px;height:44px;border-radius:10px}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.roles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px}
+.roles button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.roles button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:8px 14px 80px}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0 18px}
+.toc b{color:var(--gold)}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:var(--tx)}
+.toc a:hover{color:var(--gold)}
+section.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0;scroll-margin-top:12px}
+section.ch h2{margin:0 0 6px;font-size:20px;color:var(--gold)}
+section.ch h3{margin:16px 0 4px;font-size:16.5px}
+p{margin:6px 0}
+ol,ul{margin:6px 0;padding-inline-start:22px}
+li{margin:4px 0}
+.tip,.warn,.ex{border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.tip{background:#12362b;border:1px solid #1f6b52}
+.warn{background:#3a1d1b;border:1px solid #7a3a34}
+.ex{background:#1b2a3a;border:1px solid #2f4a66}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:start;vertical-align:top}
+th{background:#182d3d;color:var(--gold)}
+.soon{opacity:.85;text-align:center;padding:26px 10px}
+.cta{display:inline-block;background:var(--gold);color:#1a1405;border-radius:12px;padding:10px 18px;font-weight:800;text-decoration:none;margin:6px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.t-ok{background:#12362b;color:#7fe0b6}.t-w{background:#3a2f12;color:#f0cf7a}.t-b{background:#3a1d1b;color:#f2a39c}
+</style>
+</head>
+<body>
+<header>
+  <a class="lg" href="./about.html"><img src="icon-192.png" alt="أبصر"><span>أَبْصِر</span></a>
+  <p>الدليل التعليمي — اختر دورك</p>
+</header>
+<div class="roles" id="roles"></div>
+<div class="wrap" id="out"></div>
+<footer>أَبْصِر للمحاسبة · إذا ما لقيت جوابك اسألنا على الواتساب</footer>
+
+<script>
+/* ===== محتوى الدليل. كل فصل: id, t (العنوان), h (HTML). المحتوى مبني على ما يعرضه البرنامج فعلاً ===== */
+const TIP = x => `<div class="tip">💡 ${x}</div>`, WARN = x => `<div class="warn">⚠️ ${x}</div>`, EX = x => `<div class="ex">📌 ${x}</div>`;
+
+const INTRO = {id:'what', t:'ما هو أَبْصِر؟', h:`
+<p><b>أَبْصِر</b> برنامج محاسبة وكاشير ومخزون يعمل من الجوال والكمبيوتر، مصمم لأصحاب المحلات: سوبرماركت، صيدلية، جملة، مطعم، خضار، مصنع، متجر أونلاين، جوالات، ملابس، وغيرها.</p>
+<h3>ماذا يفعل لصاحب المحل؟</h3>
+<ul>
+<li><b>يبيع بسرعة:</b> شاشة كاشير، باركود، عروض، فواتير جاهزة للطباعة والمشاركة.</li>
+<li><b>يعرف المخزون:</b> كم بقي من كل صنف ومتى ينتهي، وتنبيه عند النقص.</li>
+<li><b>يتابع الديون:</b> من عليه كم، ومن له كم، وتذكير للعميل برسالة جاهزة.</li>
+<li><b>يحسب الربح:</b> تقارير مبيعات وأرباح وميزانية، بدون حاجة لمحاسب.</li>
+<li><b>يعمل بدون نت:</b> يكمل البيع إذا انقطع الإنترنت، ويرسل البيانات لاحقاً.</li>
+<li><b>متجر وصفحة للزبون:</b> صفحة المحل لطلب المنتجات، وصفحة العميل لمتابعة حسابه.</li>
+</ul>
+<h3>كيف يبدأ الزبون؟</h3>
+<ol>
+<li>يدخل على <b>absir.app</b>.</li>
+<li>يختار <b>جرّب أولاً بدون تسجيل</b> ليجرب سوبرماركت تجريبياً جاهزاً، أو يضغط <b>تسجيل</b>.</li>
+<li>يفتح حساباً بإيميله وكلمة سر، ويكتب اسم محله ونوع نشاطه والعملة.</li>
+<li>يكتب <b>رمز الوكيل</b> (اختياري) في خانته، وهذا اللي يربط الاشتراك بالوكيل.</li>
+<li>يبدأ بفترة تجريبية، وبعدها يشترك اشتراكاً سنوياً.</li>
+</ol>
+${TIP('أول ما يسجّل المحل، ينزل له تلقائياً أصناف جاهزة بكمية صفر حسب نوع نشاطه (حسب النوع)، وعليه فقط يكتب الأسعار والكميات.')}
+`};
+
+const EARN = {id:'earn', t:'أرباحك: كيف تُحسب ومتى تسحبها', h:`
+<p>تظهر حصتك أعلى صفحتك مباشرة، وتُحسب من <b>كل اشتراك رسمي مدفوع</b> فقط. المشترك التجريبي ما يُحسب إلا إذا اشترك رسمياً.</p>
+<h3>أربعة أرقام تحتاج تفهمها</h3>
+<table>
+<tr><th>الرقم</th><th>معناه</th></tr>
+<tr><td><b>إجمالي الحصة</b></td><td>مجموع كل ما كسبته منذ البداية.</td></tr>
+<tr><td><b>متاح للسحب الآن</b></td><td>الجزء اللي انتهت مدة انتظاره، تقدر تطلب تحويله.</td></tr>
+<tr><td><b>بانتظار انتهاء المدة</b></td><td>أرباح جديدة لسا ما انتهت مدة الانتظار (عدد الأيام مكتوب بصفحتك).</td></tr>
+<tr><td><b>حُوِّل لك</b></td><td>ما تم تحويله فعلاً إليك.</td></tr>
+</table>
+${WARN('مدة الانتظار موجودة لحماية الجميع: إذا ألغي اشتراك أو رجع المال، تُلغى حصته. سطر "حصتك" بأعلى صفحتك يوضح عدد الأيام عندك.')}
+${TIP('إذا مكتوب بجانب حصتك "الاشتراك الأول فقط" فالحصة تُحسب على أول اشتراك للمحل، وليس على التجديدات.')}
+`};
+
+const PAYOUT = {id:'payout', t:'طلب السحب خطوة بخطوة', h:`
+<ol>
+<li>افتح صفحتك وانزل لقسم <b>اطلب تحويل حصتك</b>.</li>
+<li>الخانة تعرض المبلغ المتاح. يمكنك تغيير المبلغ إلى أقل منه.</li>
+<li>اضغط <b>طلب سحب</b>.</li>
+<li>يظهر الطلب في جدول <b>طلبات السحب</b> بحالة <span class="tag t-w">قيد المراجعة</span>.</li>
+<li>الإدارة تراجع وتحوّل المبلغ، فتتغير الحالة إلى <span class="tag t-ok">تم التحويل</span>. وإذا رُفض الطلب يظهر <span class="tag t-b">مرفوض</span> مع سبب مكتوب تحته.</li>
+</ol>
+${WARN('لا يمكنك تقديم طلب جديد وعندك طلب قيد المراجعة. انتظر حتى يُحسم الأول.')}
+${TIP('إذا لا يوجد مبلغ متاح، الخانة والزر يكونان معطّلين. هذا طبيعي، يعني أن الأرباح لسا بمدة الانتظار.')}
+`};
+
+const MANAGER_HOME = {id:'mhome', t:'صفحتك الرئيسية (مدير الوكلاء)', h:`
+<p>بعد تسجيل الدخول بحساب مدير الوكلاء تفتح لك صفحة واحدة تجمع كل شيء. هي <b>للعرض</b> ولا تعدّل بيانات المشتركين.</p>
+<h3>من الأعلى إلى الأسفل</h3>
+<ol>
+<li><b>البطاقة العليا:</b> اسمك، وتنبيه أن الصفحة عرض فقط.</li>
+<li><b>سطر حصتك:</b> نسبة أو مبلغ ثابت تكسبه من كل اشتراك رسمي يجلبه وكلاؤك، وعدد أيام الانتظار، وراتبك الشهري إن وُجد.</li>
+<li><b>أربعة عدادات:</b> عدد وكلائك، عدد مشتركيهم، التجريبي منهم، والرسمي.</li>
+<li><b>أرباحك:</b> الأرقام الأربعة (انظر فصل الأرباح).</li>
+<li><b>اطلب تحويل حصتك:</b> لطلب السحب.</li>
+<li><b>وكلاؤك:</b> جدول فيه الاسم والرمز وعدد مشتركيه وكم منهم رسمي، وهل الوكيل نشط أم موقوف.</li>
+<li><b>مشتركو وكلائك:</b> كل محل جلبه وكلاؤك، مع اسم الوكيل وحالته (تجريبي / رسمي / انتهت تجربته) وحصتك منه.</li>
+<li><b>سجل الحصص:</b> كل مبلغ كسبته بتاريخه ومصدره وحالته. الراتب الشهري يظهر هنا أيضاً.</li>
+<li><b>طلبات السحب:</b> تاريخ كل طلب وحالته.</li>
+</ol>
+${EX('نمط اللي بتشوفه: وكيل اسمه أحمد جلب 3 محلات، اثنان تجريبيان وواحد رسمي. بتشوف المحل الرسمي وحصتك منه، والاثنين بدون حصة لأنهم لسا تجريبيين.')}
+`};
+
+const MANAGER_AGENTS = {id:'magents', t:'إضافة وكيل وإدارة الوكلاء', h:`
+<h3>إضافة وكيل جديد</h3>
+<p>زر <b>+ إضافة وكيل</b> بجانب عنوان "وكلاؤك". يظهر لك فقط إذا الإدارة أعطتك صلاحية إضافة الوكلاء. إذا ما شفته، اطلبها من الإدارة.</p>
+<ol>
+<li>اضغط <b>+ إضافة وكيل</b>.</li>
+<li>اكتب <b>الاسم</b> و<b>إيميل الدخول</b> و<b>كلمة السر</b> (6 أحرف على الأقل) للوكيل، و<b>رمز الوكيل</b> بحروف إنجليزية (مثل EG-AHMED).</li>
+<li>اضغط <b>حفظ</b>. الحصة والمدة تحددهما الإدارة تلقائياً ولا تكتبهما أنت.</li>
+<li>أعطِ الوكيل إيميله وكلمة سره ورمزه بطريقة خاصة (واتساب مباشر)، وينصح يغيّرها بعد أول دخول عبر "نسيت كلمة السر".</li>
+<li>أرسل للوكيل رابط الموقع وعرّفه بدليل الوكلاء (تبويب «الوكيل» بهذه الصفحة).</li>
+</ol>
+${WARN('الرمز هو سبب ربط المشترك بالوكيل. إذا نسي الزبون كتابته عند التسجيل، قد لا تُحسب الحصة، فذكّر وكلاءك بتذكير كل زبون.')}
+<h3>متابعة وكلائك</h3>
+<ul>
+<li>اقرأ جدول <b>وكلاؤك</b> بانتظام: من عنده مشتركون كثر ومن ما جلب أحداً.</li>
+<li>الوكيل <span class="tag t-b">موقوف</span> لا يستطيع الدخول، والإدارة هي من توقفه وتفعّله.</li>
+<li>الوكيل الجيد: يتابع مشتركيه التجريبيين قبل ما تنتهي تجربتهم ويساعدهم، لأن الاشتراك الرسمي هو اللي يعطي الحصة.</li>
+</ul>
+`};
+
+const MANAGER_COACH = {id:'mcoach', t:'كيف تدرّب وكلاءك', h:`
+<h3>عشر دقائق تدريب لكل وكيل</h3>
+<ol>
+<li><b>يفتح الدليل بنفسه</b> (تبويب الوكيل بهذه الصفحة) ويقرأ فصل أرباحه.</li>
+<li><b>يجرّب البرنامج:</b> زر "جرّب أولاً بدون تسجيل" يعطيه سوبرماركت تجريبياً جاهزاً، ليعرف ماذا يعرض على الزبون.</li>
+<li><b>يحفظ رسالة الدعوة:</b> في صفحته زر <b>نسخ رسالة الدعوة</b> وزر واتساب، والرسالة فيها رابط الموقع ورمزه.</li>
+<li><b>يسجّل محلاً بنفسه كتمرين</b> ويشوف أين يكتب الرمز.</li>
+<li><b>يعرف متى يتصل:</b> بعد التسجيل بيوم، وقبل نهاية التجربة بيومين.</li>
+</ol>
+<h3>أخطاء شائعة تنبّه عليها</h3>
+<ul>
+<li>الزبون يسجّل بدون الرمز.</li>
+<li>الوكيل يعد الزبون بميزة غير موجودة. الأفضل يعرض التجربة المجانية ويتركه يرى بنفسه.</li>
+<li>التركيز على التسجيل فقط، وترك المحل بعد التسجيل بدون مساعدة في أول فاتورة.</li>
+</ul>
+${TIP('الزبون الذي يدخل أول فاتورة بسرعة يكمل غالباً. اطلب من الوكيل مساعدة مشتركه على أول فاتورة بنفسه.')}
+`};
+
+const AGENT_HOME = {id:'ahome', t:'صفحتك (الوكيل)', h:`
+<p>بعد الدخول بحساب الوكيل تفتح صفحتك:</p>
+<ol>
+<li><b>البطاقة العليا:</b> اسمك ورمزك بخط كبير. الرمز هو اللي يكتبه الزبون عند التسجيل. تحته زر <b>نسخ رسالة الدعوة</b> وزر <b>WhatsApp</b> لإرسالها مباشرة.</li>
+<li><b>سطر حصتك:</b> نسبة أو مبلغ ثابت من كل اشتراك رسمي، وكم يوم انتظار قبل السحب، وهل هي للاشتراك الأول فقط.</li>
+<li><b>أربعة عدادات:</b> عدد من جلبتهم، التجريبي، الرسمي، ومن انتهت تجربته.</li>
+<li><b>أرباحك:</b> إجمالي، متاح، بانتظار، محوّل (انظر فصل الأرباح).</li>
+<li><b>اطلب تحويل حصتك.</b></li>
+<li><b>مشتركوك:</b> كل محل جلبته مع تاريخه وحالته وحصتك منه. للتجريبي يظهر تاريخ نهاية تجربته.</li>
+<li><b>سجل الحصص:</b> كل مبلغ بتاريخه، وهل صار متاحاً أو ملغى.</li>
+<li><b>طلبات السحب:</b> حالة كل طلب وسببه إن رُفض.</li>
+</ol>
+${TIP('إذا رأيت مشتركاً تجريبياً بقي له يومان على نهاية التجربة، اتصل به الآن. هذا أهم وقت لتحويله إلى مشترك رسمي.')}
+`};
+
+const AGENT_SELL = {id:'asell', t:'كيف تجلب زبوناً: من أول رسالة حتى الاشتراك', h:`
+<ol>
+<li><b>اختر الزبون المناسب:</b> أي صاحب محل يبيع ويحتاج حساب وديون ومخزون.</li>
+<li><b>أرسل رسالة الدعوة:</b> من صفحتك اضغط واتساب، تختار الرقم وتُرسل. الرسالة جاهزة وفيها الرابط ورمزك.</li>
+<li><b>اعرض التجربة:</b> قل له يضغط "جرّب أولاً بدون تسجيل" ويلعب دقيقتين، بدون أي التزام.</li>
+<li><b>سجّله:</b> ساعده بالتسجيل بإيميله، وتأكد أنه كتب <b>رمزك</b> في خانة رمز الوكيل.</li>
+<li><b>ساعده بأول فاتورة:</b> يضيف سعر أول صنف، ويبيع، ويطبع.</li>
+<li><b>تابعه:</b> بعد يوم، ثم قبل نهاية التجربة بيومين.</li>
+<li><b>الاشتراك:</b> الاشتراك السنوي بكل الميزات، يتم من صفحة الاشتراك داخل حسابه. بعد الدفع والتفعيل تظهر حصتك.</li>
+</ol>
+${WARN('الحصة تأتي فقط من الاشتراك الرسمي المدفوع. الوعود غير الدقيقة تخسّرك الزبون والسمعة.')}
+`};
+
+const FAQ = {id:'faq', t:'أسئلة شائعة', h:`
+<h3>لماذا لا أرى حصتي بعد أن اشترك الزبون؟</h3>
+<p>تحقق أن الزبون كتب رمزك عند التسجيل، وأنه اشترك رسمياً (مدفوع) وليس تجريبياً. ثم تظهر الحصة في سجل الحصص، وتصير متاحة بعد مدة الانتظار.</p>
+<h3>طلب السحب لا يتحرك؟</h3>
+<p>يبقى قيد المراجعة حتى تحوّله الإدارة. إذا طال، راسل الإدارة على الواتساب.</p>
+<h3>نسيت كلمة السر؟</h3>
+<p>من شاشة الدخول اضغط "نسيت كلمة السر"، يصلك رمز على الإيميل تكتبه ثم تضع كلمة سر جديدة.</p>
+<h3>الصفحة تقول "تحتاج إنترنت"؟</h3>
+<p>صفحات الأرباح والوكلاء تحتاج اتصالاً، لأنها تقرأ من الخادم مباشرة. أعد المحاولة عند توفر الإنترنت.</p>
+`};
+
+const ROLES = {
+  manager: {name:'👔 مدير الوكلاء', ch:[INTRO, MANAGER_HOME, EARN, PAYOUT, MANAGER_AGENTS, MANAGER_COACH, FAQ]},
+  agent:   {name:'🤝 الوكيل', ch:[INTRO, AGENT_HOME, AGENT_SELL, EARN, PAYOUT, FAQ]},
+  shop:    {name:'🏪 صاحب المحل', ch:[INTRO, {id:'soon', t:'دليل صاحب المحل', h:`<div class="soon"><h3>قريباً — بالتفصيل صفحة بصفحة</h3><p>يجري تجهيز شرح كل صفحة: البيع، الأصناف، العملاء، الفواتير، التقارير، المخزون، الصندوق وغيرها، مع خطوات مصوّرة وأمثلة.</p><a class="cta" href="./?demo=1">جرّب البرنامج الآن مجاناً</a></div>`}]}
+};
+
+const out = document.getElementById('out'), rolesEl = document.getElementById('roles');
+function pick(){ const r = (location.hash || '').replace('#','').split('/')[0]; return ROLES[r] ? r : 'manager'; }
+function draw(){
+  const r = pick(), R = ROLES[r];
+  rolesEl.innerHTML = Object.keys(ROLES).map(k => `<button class="${k===r?'on':''}" data-r="${k}">${ROLES[k].name}</button>`).join('');
+  rolesEl.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.r; window.scrollTo(0,0); });
+  out.innerHTML = `<div class="toc"><b>الفهرس</b>${R.ch.map((c,i)=>`<a href="#${r}/${c.id}" data-c="${c.id}">${i+1}. ${c.t}</a>`).join('')}</div>` +
+    R.ch.map((c,i)=>`<section class="ch" id="c-${c.id}"><h2>${i+1}. ${c.t}</h2>${c.h}</section>`).join('');
+  out.querySelectorAll('.toc a').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById('c-' + a.dataset.c); if (el) el.scrollIntoView({behavior:'smooth'}); });
+  const sub = (location.hash || '').split('/')[1]; if (sub) { const el = document.getElementById('c-' + sub); if (el) setTimeout(() => el.scrollIntoView(), 50); }
+}
+window.addEventListener('hashchange', draw); draw();
+</script>
+</body>
+</html>
