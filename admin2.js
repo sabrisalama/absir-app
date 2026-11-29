@@ -659,24 +659,33 @@ const AD = (() => {
 
   function linksTab(tab) {
     const O = location.origin.replace(/\/$/, '');
-    const LK = [
-      ['🏪', L('المحلات والمتاجر', 'Shops & stores'), L('سوبرماركت، صيدلية، مطعم، جوالات، ملابس، جملة، مصنع، قطع غيار، خضار، متجر أونلاين، عيادة، حلاقة…', 'All shop types'), '/', 0],
-      ['🛵', L('شركات التوصيل', 'Delivery companies'), L('صفحة دخول وتسجيل خاصة بشركات التوصيل', 'Own sign-in/sign-up for delivery companies'), '/delivery.html', 0],
-      ['⚡', L('أصحاب المولدات', 'Generator owners'), L('صفحة دخول وتسجيل خاصة بأصحاب المولدات', 'Own sign-in/sign-up for generator owners'), '/generator.html', 0],
-      ['🌐', L('الموقع التعريفي', 'Public website'), L('صفحة التعريف بأبصر والأسعار للزوار', 'Public intro & pricing'), '/about', 0],
-      ['🛡️', L('دخول الإدارة (سري)', 'Admin (secret)'), L('لا تشاركه مع أحد — للإدارة والمساعدين فقط', 'Do not share'), '/admin-8e35975a84.html', 1],
-      ['👔', L('دليل مدير الوكلاء (كل الأدلة)', 'Manager guide (all guides)'), L('يرى أدلة المدير والوكيل وصاحب المحل والعميل', 'Sees all guides'), '/learn.html#manager', 1],
-      ['🤝', L('دليل الوكيل', 'Agent guide'), L('الوكيل + صاحب المحل + العميل (بدون دليل المدير)', 'Agent, shop, customer'), '/learn.html#agent', 1],
-      ['🏪', L('دليل صاحب المحل', 'Shop owner guide'), L('صاحب المحل + العميل', 'Shop + customer'), '/learn.html#shop', 0],
-      ['👤', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0],
-      ['🧪', L('تجربة أبصر (بدون حساب)', 'Live demo'), L('محل تجريبي جاهز للزوار', 'Demo shop'), '/?demo=1', 0],
-      ['🇪🇬', L('نسخة مصر', 'Egypt edition'), L('جنيه مصري', 'EGP'), '/eg', 0],
-      ['🏦', L('دخول مدراء الصناديق (سري)', 'Cash box managers (secret)'), L('أرسله لمدراء الصناديق فقط', 'Cash box managers only'), '/cashbox-7c41e9d2a8.html', 1],
-      ['🤝', L('دخول الوكلاء (سري)', 'Agents (secret)'), L('أرسله للوكلاء فقط', 'Send to agents only'), '/agent-b037ce1bae.html', 1]
+    const G = [
+      [L('صفحات الدخول للعملاء', 'Customer sign-in pages'), [
+        ['🏪', L('المحلات والمتاجر', 'Shops & stores'), L('سوبرماركت، صيدلية، مطعم، جوالات، ملابس، جملة، مصنع، متجر أونلاين، عيادة…', 'All shop types'), '/', 0],
+        ['🇪🇬', L('نسخة مصر', 'Egypt edition'), L('جنيه مصري — للإعلانات والعملاء في مصر', 'EGP edition'), '/eg', 0],
+        ['🛵', L('شركات التوصيل', 'Delivery companies'), L('دخول وتسجيل شركات التوصيل', 'Delivery companies'), '/delivery.html', 0],
+        ['⚡', L('أصحاب المولدات', 'Generator owners'), L('دخول وتسجيل أصحاب المولدات', 'Generator owners'), '/generator.html', 0]]],
+      [L('دخول فريقك (سرّي — لا تشاركه علناً)', 'Your team sign-in (secret)'), [
+        ['🛡️', L('دخول الإدارة', 'Admin'), L('للإدارة والمساعدين فقط', 'Admin & staff only'), '/admin-8e35975a84.html', 1],
+        ['👔', L('دخول مدراء الوكلاء', 'Agent managers'), L('أرسله لمدراء الوكلاء فقط', 'Agent managers only'), '/agentmgr-3f9a6b1e52.html', 1],
+        ['🤝', L('دخول الوكلاء', 'Agents'), L('أرسله للوكلاء فقط', 'Agents only'), '/agent-b037ce1bae.html', 1],
+        ['🏦', L('دخول مدراء الصناديق', 'Cash box managers'), L('أرسله لمدراء الصناديق فقط', 'Cash box managers only'), '/cashbox-7c41e9d2a8.html', 1]]],
+      [L('الأدلة التعليمية', 'Guides'), [
+        ['📘', L('دليل مدير الوكلاء', 'Manager guide'), L('يرى كل الأدلة: المدير والوكيل وصاحب المحل والعميل', 'Sees all guides'), '/learn.html#manager', 1],
+        ['📗', L('دليل الوكيل', 'Agent guide'), L('الوكيل + صاحب المحل + العميل (بدون دليل المدير)', 'Agent, shop, customer'), '/learn.html#agent', 1],
+        ['📙', L('دليل صاحب المحل', 'Shop owner guide'), L('صاحب المحل + العميل', 'Shop + customer'), '/learn.html#shop', 0],
+        ['📕', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0]]],
+      [L('للزوار والإعلانات', 'Visitors & ads'), [
+        ['🌐', L('الموقع التعريفي', 'Public website'), L('التعريف بأبصر والأسعار', 'Intro & pricing'), '/about', 0],
+        ['🧪', L('تجربة أبصر بدون حساب', 'Live demo'), L('محل تجريبي جاهز', 'Demo shop'), '/?demo=1', 0],
+        ['📝', L('صفحة الشكاوى', 'Complaint page'), L('احتياطي عندما لا تكون متصلاً (الواتساب هو الأساس)', 'Fallback'), '/complaint.html', 0]]]
     ];
+    const LK = G.flatMap(g => g[1]);
+
+    const card = (x, i) => `<div class="card" style="margin-top:10px"><div class="row" style="align-items:center;flex-wrap:wrap"><div style="font-size:28px">${x[0]}</div><div style="flex:1;min-width:200px"><b>${h(x[1])}</b>${x[4] ? ` <span class="tag bad">${L('سري', 'Secret')}</span>` : ''}<br><small class="mut">${h(x[2])}</small><div dir="ltr" style="font-size:13px;margin-top:4px;word-break:break-all">${h(O + x[3])}</div></div>
+      <div class="row" style="gap:6px"><a class="auto" href="${h(O + x[3])}" target="_blank" rel="noopener">↗ ${L('فتح', 'Open')}</a><button class="auto" data-cp="${i}">📋 ${L('نسخ', 'Copy')}</button>${x[4] ? '' : `<a class="auto" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x[1] + ': ' + O + x[3])}">💬</a>`}</div></div></div>`;
     tab.innerHTML = `<div class="card"><h3 style="margin-top:0">🔗 ${L('روابط الدخول', 'Login links')}</h3><div class="mut">${L('كل نوع نشاط له صفحة دخول وتسجيل خاصة. أرسل لكل عميل الرابط المناسب له. رابط المحلات للمتاجر، رابط التوصيل لشركات التوصيل، رابط المولدات لأصحاب المولدات. روابط الإدارة والوكلاء سرية فلا تظهر لأي مستخدم.', 'Each business type has its own sign-in page.')}</div></div>
-     ${LK.map((x, i) => `<div class="card" style="margin-top:10px"><div class="row" style="align-items:center;flex-wrap:wrap"><div style="font-size:28px">${x[0]}</div><div style="flex:1;min-width:200px"><b>${h(x[1])}</b>${x[4] ? ` <span class="tag bad">${L('سري', 'Secret')}</span>` : ''}<br><small class="mut">${h(x[2])}</small><div dir="ltr" style="font-size:13px;margin-top:4px;word-break:break-all">${h(O + x[3])}</div></div>
-      <div class="row" style="gap:6px"><a class="auto" href="${h(O + x[3])}" target="_blank" rel="noopener">↗ ${L('فتح', 'Open')}</a><button class="auto" data-cp="${i}">📋 ${L('نسخ', 'Copy')}</button>${x[4] ? '' : `<a class="auto" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x[1] + ': ' + O + x[3])}">💬</a>`}</div></div></div>`).join('')}`;
+     ${G.map(g => `<h3 style="margin:20px 0 2px">${g[0]}</h3>` + g[1].map(x => card(x, LK.indexOf(x))).join('')).join('')}`;
     tab.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = O + LK[b.dataset.cp][3]; try { await navigator.clipboard.writeText(u); toast(L('تم النسخ', 'Copied')); } catch { window.prompt(L('انسخ الرابط', 'Copy link'), u); } });
   }
 
