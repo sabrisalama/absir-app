@@ -45,9 +45,22 @@
       (Number(i.topup) ? ' · تكملة للحد الأدنى ' + money(i.topup) : '') + (i.fees || []).map(f => ' · ' + h(f.name) + ' ' + money(f.amount)).join('') +
       (Number(i.entry_fee) ? ' · رسم اشتراك ' + money(i.entry_fee) : '') + (Number(i.charges) ? ' · رسوم/تسويات ' + money(i.charges) : '') + '</small></div>'
     : '<div class="it"><div class="r"><b>💵 دفعة #' + h(i.no) + '</b><span class="okc">' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small></div>').join('');
+  const KT = { fault: 'عطل', other: 'استفسار' }, ST = { open: 'مفتوح', assigned: 'قيد المعالجة', done: 'تم', cancelled: 'ملغى' };
+  const tix = (d.tickets || []).map(k => '<div class="it"><div class="r"><b>🛠 ' + h(KT[k.kind] || k.kind) + ' #' + h(k.no) + '</b><span>' + h(ST[k.status] || k.status) + '</span></div><small>' + h(day(k.at)) + ' · ' + h(String(k.description || '').replace(/^📲 من المشترك: /, '')) + '</small>' + (k.note ? '<small>رد المولد: ' + h(k.note) + '</small>' : '') + '</div>').join('');
+  const form = '<div class="card" style="margin-top:12px"><b>🛠 بلاغ عطل أو استفسار</b><select id="tk" style="margin-top:8px"><option value="fault">عطل (انقطاع، مشكلة بالعداد…)</option><option value="other">استفسار</option></select><textarea id="td" rows="3" maxlength="300" placeholder="اكتب المشكلة باختصار" style="margin-top:8px;width:100%"></textarea><button class="pri" id="ts" style="width:100%;margin-top:8px">إرسال البلاغ</button></div>';
   v.innerHTML = '<div class="top"><small>' + h(d.shop.name) + '</small><b>' + h(d.sub.name) + '</b><small>' + (d.sub.meter_no ? 'عداد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? h(d.sub.address) : '') + '</small><div class="bal">' + balTxt + '</div>' +
     (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>' + wa +
-    '<h3 style="margin:16px 0 4px">الحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
+    form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '') +     '<h3 style="margin:16px 0 4px">الحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
   document.title = 'كشف حساب ' + d.sub.name;
+  const sbx = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const ts = document.getElementById('ts'); if (ts) ts.onclick = async () => {
+    const txt = document.getElementById('td').value.trim(); if (txt.length < 3) return alert('اكتب وصف المشكلة');
+    ts.disabled = true;
+    try { const r = await sbx.rpc('gen_portal_ticket', { p_token: token, p_kind: document.getElementById('tk').value, p_description: txt }); const x = r.data || {};
+      if (r.error) throw r.error;
+      if (x.ok) { alert('تم إرسال بلاغك رقم ' + x.no + ' ✅ سيتواصل معك صاحب المولد'); location.reload(); return; }
+      alert(x.err === 'limit' ? 'لديك 3 بلاغات مفتوحة. انتظر معالجتها أولاً' : x.err === 'short' ? 'اكتب وصفاً أوضح' : 'تعذّر إرسال البلاغ'); }
+    catch (e) { alert('تعذّر الإرسال. تحقق من الإنترنت'); }
+    ts.disabled = false; };
 })();
 </script></body></html>
