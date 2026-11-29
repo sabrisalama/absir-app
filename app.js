@@ -589,6 +589,7 @@ function renderReset(email) {
   $app.querySelector('#bk').onclick = renderLogin;
 }
 function renderSignup() {
+  try { window.__trackEv && __trackEv('signup_view'); } catch { }
   $app.innerHTML = authShell(`<h2 style="text-align:center">${t('signup')}</h2>
    <label>${t('email')}</label><input id="em" type="email" autocomplete="username">
    <label>${t('password')}</label><input id="pw" type="password" autocomplete="new-password">
@@ -600,8 +601,10 @@ function renderSignup() {
   $app.querySelector('#bk').onclick = renderLogin; $app.querySelector('#dm').onclick = startDemo; const cap = MX.captcha($app);
   $app.querySelector('#go').onclick = async () => {
     const pw = val($app, '#pw'); if (pw.length < 6) return toast(t('pw_short'), true); if (pw !== val($app, '#pw2')) return toast(t('pw_mismatch'), true); if (!$app.querySelector('#agree').checked) return toast(PP.T('يجب الموافقة على الشروط وسياسة الخصوصية', 'Please accept the terms and privacy policy', 'Sila terima syarat dan dasar privasi'), true); if (!cap.ok()) return;
+    try { window.__trackEv && __trackEv('signup_submit'); } catch { }
     const { data, error } = await sb.auth.signUp({ email: val($app, '#em').trim().toLowerCase(), password: pw, ...MX.capOpt(cap) });
     if (error) return toast(error.message, true);
+    try { window.__trackEv && __trackEv('signup_done'); } catch { }
     if (!data.session) return renderVerify(val($app, '#em').trim().toLowerCase());
     await loadCtx();
   };
@@ -646,6 +649,7 @@ function renderCreateShop() {
       const c = val($app, '#cu'); const agc = val($app, '#ag').trim();
       if (agc) { let okc = false; try { okc = await rpc('check_agent_code', { p_code: agc }); } catch { return; } if (!okc) return toast(PP.T('رمز الوكيل غير صحيح', 'Invalid agent code', 'Kod ejen tidak sah'), true); }
       const sg = await rpc('signup_tenant', { p_full_name: val($app, '#fn').trim(), p_shop_name: val($app, '#sn').trim(), p_phone: Common.phoneValue($app, 'ph') || null, p_currency: c, p_decimals: decOf(c), p_business_type: val($app, '#bt'), p_language: LANG });
+      try { window.__trackEv && __trackEv('shop_created'); } catch { }
       if (!sg) { try { await sb.auth.signOut(); } catch { } return renderBlocked(); }
       if (agc) { try { await sb.rpc('set_my_agent', { p_code: agc }); } catch { } }
       if (window.Ed && Ed.code()) { try { await sb.rpc('set_my_country', { p_code: Ed.code() }); } catch { } }
@@ -761,6 +765,7 @@ async function startDemo() {
       if (!cur.data.session) { const r = await sb.auth.signInAnonymously({ options: { ...(lcap ? MX.capOpt(lcap).options : {}) } }); if (r.error) throw r.error; }
       const { data, error } = await sb.rpc('demo_start', { p_type: 'supermarket', p_lang: LANG === 'en' ? 'en' : 'ar' });
       if (error) throw error;
+      try { window.__trackEv && __trackEv('demo_started'); } catch { }
       if (window.Ed && Ed.code()) { try { await sb.rpc('demo_set_country', { p_code: Ed.code() }); } catch { } }
       try { sessionStorage.setItem('absir_demo', JSON.stringify(data)); } catch { }
       history.replaceState(null, '', location.pathname + location.hash);
@@ -909,6 +914,7 @@ async function viewHome(v) {
   v.querySelector('#cd').onclick = closeDay;
   v.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => { S.route = b.dataset.qa; location.hash = S.route; render(); });
   try { PP.collectCard(v); } catch { }
+  try { firstInvoiceCard(v); } catch { }
   let d, daily = []; try { [d, daily] = await Promise.all([rpc('report_dashboard'), rpc('report_sales_daily', { p_from: d7, p_to: today })]); } catch { return; }
   const st = (ic, l, x, c) => `<div class="stat"><div class="si">${ic}</div><div><span>${t(l)}</span><b class="${c || ''}">${x}</b></div></div>`;
   const map = {}; daily.forEach(r => { map[r.day] = Number(r.total); }); const days = []; for (let i = 6; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
@@ -2300,3 +2306,21 @@ const BOSTA = (() => {
   const o = { settings, dialog, load }; Object.defineProperty(o, 'on', { get: () => st.on });
   window.BOSTA = o; return o;
 })();
+
+/* إرشاد المحل الجديد لإنشاء أول فاتورة (يظهر فقط إذا لا توجد أي فاتورة، ويُخفى بعد أول فاتورة) */
+async function firstInvoiceCard(v) {
+  if (!['owner', 'manager', 'cashier'].includes(role()) || isRO() || S.offline || !navigator.onLine || S.ctx.support_session) return;
+  const tid = S.ctx.tenant_id; let k = 'absir_fi:' + tid;
+  try { if (localStorage.getItem(k) === 'done' || sessionStorage.getItem(k + ':x')) return; } catch { }
+  const q0 = S.quiet; S.quiet = true; let n = 0;
+  try { const r = await sb.from('sales_invoices').select('id', { count: 'exact', head: true }).eq('tenant_id', tid); n = r.count || 0; } catch { return; } finally { S.quiet = q0; }
+  if (n > 0) { try { localStorage.setItem(k, 'done'); } catch { } return; }
+  if (S.route !== 'home' || !v.isConnected) return;
+  const el = document.createElement('div'); el.className = 'card'; el.style.cssText = 'border:2px solid #16a34a;margin-bottom:12px;background:linear-gradient(135deg,#f0fdf4,#fff)';
+  el.innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><b>🧾 ${tr('جرّب أول فاتورة بيع الآن، تأخذ أقل من دقيقة', 'Make your first sale invoice now — it takes under a minute')}</b>
+    <div class="mut" style="margin-top:4px">${tr('اختر صنفاً أو امسح باركود، اضغط حفظ، وشاهد كيف يتحدّث المخزون والأرباح والتقارير فوراً.', 'Pick a product or scan a barcode, press save, and see stock, profit and reports update instantly.')}</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="pri auto" id="fi_go">🚀 ${tr('ابدأ الفاتورة', 'Start invoice')}</button><button class="auto" id="fi_x" style="min-height:32px">${tr('لاحقاً', 'Later')}</button></div></div>`;
+  const hb = v.querySelector('.hero'); if (hb && hb.nextSibling) v.insertBefore(el, hb.nextSibling); else v.prepend(el);
+  el.querySelector('#fi_go').onclick = () => { try { window.__trackEv && __trackEv('first_invoice_cta'); } catch { } S.route = 'sell'; location.hash = 'sell'; render(); };
+  el.querySelector('#fi_x').onclick = () => { try { sessionStorage.setItem(k + ':x', '1'); } catch { } el.remove(); };
+}

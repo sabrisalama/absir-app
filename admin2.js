@@ -587,10 +587,18 @@ const AD = (() => {
       let ins = null, ex = null;
       try { ins = await rpc('admin_installs_summary', { p_days: days, p_tz: tz }); } catch { }
       try { ex = await rpc('admin_visits_extra', { p_days: days, p_tz: tz }); } catch { }
+      let fn = null; try { fn = await rpc('admin_funnel_summary', { p_days: days }); } catch { }
       if (!box.isConnected) return;
       const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
       const tags = (arr, f) => (arr || []).length ? arr.map(x => `<span class="tag">${f ? f(x.k) : h(x.k)}: ${n(x.n)}</span>`).join(' ') : '<span class="mut">—</span>';
       let html = '';
+      if (fn) {
+        const E = fn.events || {}, V = Number(fn.visitors) || 0;
+        const steps = [[L('زوار الموقع', 'Site visitors'), V], [L('شاهدوا صفحة التعريف', 'Saw the intro page'), fn.about_visitors], [L('ضغطوا «ابدأ تجربتك»', 'Clicked Start'), E.cta_start], [L('ضغطوا «جرّب بدون تسجيل»', 'Clicked Try demo'), E.cta_demo], [L('بدأوا ديمو فعلاً', 'Started a demo'), E.demo_started], [L('فتحوا شاشة التسجيل', 'Opened sign-up'), E.signup_view], [L('ضغطوا إنشاء الحساب', 'Submitted sign-up'), E.signup_submit], [L('أنشأوا الحساب', 'Account created'), E.signup_done], [L('أكملوا بيانات المحل', 'Finished shop setup'), E.shop_created], [L('ضغطوا «ابدأ الفاتورة»', 'Clicked first invoice'), E.first_invoice_cta]];
+        html += `<div class="card" style="margin-top:8px;border-color:var(--gold)"><b>🧭 ${L('أين يخسر الزوار؟ (قمع التحويل)', 'Where visitors drop off (funnel)')}</b>
+         <div class="mut" style="font-size:12px;margin:4px 0">${L('كل رقم = عدد الزوار المختلفين الذين وصلوا الخطوة. التتبع بدأ اليوم فالأرقام تبدأ من الصفر.', 'Each number = distinct visitors who reached the step. Tracking started today, so numbers start from zero.')}</div>
+         ${steps.map(([l, v]) => { v = Number(v) || 0; return `<div style="margin-top:6px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${l}</span><b>${n(v)}${V ? ' · ' + Math.round(v / V * 100) + '%' : ''}</b></div><div style="height:6px;background:var(--line,#e5e7eb);border-radius:4px"><div style="height:6px;border-radius:4px;background:var(--gold,#e2b84d);width:${V ? Math.min(100, Math.round(v / V * 100)) : 0}%"></div></div></div>`; }).join('')}</div>`;
+      }
       if (ins) {
         const dmx = Math.max(1, ...ins.daily.map(d => d.new));
         html += `<div class="card" style="margin-top:8px;border-color:var(--gold)"><b>📲 ${L('تثبيت التطبيق', 'App installs')}</b>
