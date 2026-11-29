@@ -2,7 +2,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://ohxtdqmjsjxiwwisfvun.supabase.co",
   SUPABASE_KEY: "sb_publishable_8yjoMnKISR7JaWlGwG9VAQ_et53zcVL",
   APP_NAME: "برنامج أَبْصِر للمحاسبة",
-  APP_VERSION: "1.9.24",
+  APP_VERSION: "1.9.25",
   APP_TAGLINE: "برنامج أَبْصِر للمحاسبة",
   SUPPORT_WHATSAPP: "970594159441",          // رقم الواتس بالصيغة الدولية (يفتح عند الضغط)
   SUPPORT_WHATSAPP_SHOW: "+970 59 415 9441", // الشكل الظاهر
@@ -50,6 +50,7 @@ window.APP_EDITIONS = {
   if (ed && E[ed]) { try { if (!localStorage.getItem('lang_user') && !localStorage.getItem('lang')) localStorage.setItem('lang', E[ed].lang || 'ar'); } catch (e) { } }
   // كشف الدولة من موقع الزائر (رأس Cloudflare المجاني على نفس الموقع؛ يُحفظ أسبوعاً) — فقط إذا لم يفتح رابط دولة بنفسه
   async function detect() {
+    return; /* مُعطّل: الرابط العام absir.app = غزة دائماً (شيكل/970)؛ الدول الأخرى فقط عبر رابطها /eg ... */
     if (ed) return;
     let iso = ''; try { const g = JSON.parse(localStorage.getItem('absir_geo') || 'null'); if (g && g.t && Date.now() - g.t < 7 * 864e5) iso = g.iso || ''; else throw 0; } catch (e) {
       try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 1500); const r = await fetch('/cdn-cgi/trace', { signal: ac.signal, cache: 'no-store' }); clearTimeout(tm); const m = /(?:^|\n)loc=([A-Z]{2})/.exec(await r.text()); iso = m ? m[1] : ''; localStorage.setItem('absir_geo', JSON.stringify({ iso, t: Date.now() })); } catch (e2) { return; }
