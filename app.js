@@ -518,6 +518,7 @@ async function boot() {
   if ('serviceWorker' in navigator && navigator.serviceWorker.controller) { let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; const busy = document.querySelector('.modal') || (S.cart && S.cart.length); if (busy) { toast('⬆ ' + tr('تحديث جديد جاهز — سيُطبَّق عند الفتح القادم', 'Update ready — applies on next open'), 'w'); return; } toast('⬆ ' + tr('تم تحديث البرنامج…', 'Updating the app…'), 'w'); setTimeout(() => location.reload(), 900); }); }
   if (window.Ed && navigator.onLine) { const lp = Ed.load(sb); if (Ed.needWait()) await Promise.race([lp, new Promise(r => setTimeout(r, 2200))]); }
   if (!navigator.onLine && await goOffline()) return;
+  if (window.ABSIR_ROLEDEMO) { for (let i = 0; i < 40 && !window.__runRoleDemo; i++) await new Promise(r => setTimeout(r, 100)); if (window.__runRoleDemo) return window.__runRoleDemo(); }
   let ses = null;
   try { ses = await Promise.race([sb.auth.getSession().then(r => r.data.session), new Promise(res => setTimeout(() => res('timeout'), 4000))]); } catch { ses = 'timeout'; }
   if (ses === 'timeout') { if (await goOffline()) return; ses = hasLocalSession() ? {} : null; }

@@ -455,9 +455,10 @@ function draw(){
   const r = pick(), R = ROLES[r];
   rolesEl.innerHTML = ALLOW.length > 1 ? ALLOW.map(k => `<button class="${k===r?'on':''}" data-r="${k}">${ROLES[k].name}</button>`).join('') : '';
   rolesEl.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.r; window.scrollTo(0,0); });
-  const tryBtn = `<div class="tip" style="text-align:center"><a href="https://absir.app/?demo=1" target="_blank" rel="noopener" style="font-weight:800">🧪 جرّب أبصر بنفسك الآن على محل تجريبي — بدون حساب</a></div>`;
+  const DEMO = {manager:['roledemo.html#manager','🧪 جرّب صفحة مدير الوكلاء بحصص وأرباح ومشتركين تجريبيين'], agent:['roledemo.html#agent','🧪 جرّب صفحة الوكيل بحصص وأرباح ومشتركين تجريبيين'], cashbox:['roledemo.html#cashbox','🧪 جرّب صفحة مدير الصندوق: وارد وأوامر صرف تجريبية'], shop:['https://absir.app/?demo=1','🧪 جرّب أبصر على محل تجريبي كامل — بدون حساب'], customer:null};
+  const dm = DEMO[r]; const tryBtn = dm ? `<div class="tip" style="text-align:center"><a href="${dm[0]}" target="_blank" rel="noopener" style="font-weight:800">${dm[1]}</a></div>` : '';
   out.innerHTML = `<div class="toc"><b>الفهرس</b>${R.ch.map((c,i)=>`<a href="#${r}/${c.id}" data-c="${c.id}">${i+1}. ${c.t}</a>`).join('')}</div>` + tryBtn +
-    R.ch.map((c,i)=>`<section class="ch" id="c-${c.id}"><h2>${i+1}. ${c.t}</h2>${c.h}${r==='customer'?'':`<div style="margin-top:10px"><a href="https://absir.app/?demo=1" target="_blank" rel="noopener" style="font-weight:700">🧪 جرّب هذا بنفسك ←</a></div>`}</section>`).join('');
+    R.ch.map((c,i)=>`<section class="ch" id="c-${c.id}"><h2>${i+1}. ${c.t}</h2>${c.h}${dm?`<div style="margin-top:10px"><a href="${dm[0]}" target="_blank" rel="noopener" style="font-weight:700">🧪 جرّب هذا بنفسك ←</a></div>`:''}</section>`).join('');
   out.querySelectorAll('.toc a').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById('c-' + a.dataset.c); if (el) el.scrollIntoView({behavior:'smooth'}); });
   const sub = (location.hash || '').split('/')[1]; if (sub) { const el = document.getElementById('c-' + sub); if (el) setTimeout(() => el.scrollIntoView(), 50); }
 }
