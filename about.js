@@ -18,7 +18,7 @@
   };
   const tt = k => pick(T[k]);
   const S = n => `site/${n}.webp`;
-  const waBtn = () => waNum() ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waNum()}">💬 ${esc(tt('wa'))}</a>` : '';
+  const waBtn = () => waNum() ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(pick(L('مرحباً، شفت برنامج أَبْصِر للمحاسبة وبدي أعرف أكثر', 'Hi, I saw Absir accounting and would like to know more', 'Hai, saya lihat Absir dan ingin tahu lebih lanjut')))}">💬 ${esc(tt('wa'))}</a>` : '';
 
   const TYPES = [
     ['🛒', L('سوبرماركت', 'Supermarket', 'Pasar raya'), L('باركود وبيع سريع ومخزون وديون', 'Barcode, fast checkout, stock and credit', 'Barkod, jualan pantas, stok dan hutang')],

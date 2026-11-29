@@ -15,7 +15,7 @@
     const ref = (() => { try { const r = new URL(document.referrer); return r.hostname === location.hostname ? '' : r.hostname.replace(/^www\./, ''); } catch { return ''; } })();
     const ev = e => { try { return fetch(C.SUPABASE_URL + '/rest/v1/rpc/track_app_event', { method: 'POST', keepalive: true, headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_vid: vid, p_event: e }) }).catch(() => { }); } catch { } };
     window.__trackEv = ev;
-    document.addEventListener('click', e => { try { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return; const hr = a.getAttribute('href') || ''; if (/demo=1/.test(hr)) ev('cta_demo'); else if (page === 'about' && (hr === './' || hr === '/' || hr === 'index.html')) ev('cta_start'); } catch { } }, true);
+    document.addEventListener('click', e => { try { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return; const hr = a.getAttribute('href') || ''; if (/demo=1/.test(hr)) ev('cta_demo'); else if (/^https:\/\/wa\.me\//.test(hr)) ev('cta_whatsapp'); else if (page === 'about' && (hr === './' || hr === '/' || hr === 'index.html')) ev('cta_start'); } catch { } }, true);
     window.addEventListener('appinstalled', () => ev('installed'));
     if (sa) setTimeout(() => ev('standalone'), 1500);
     const send = () => fetch(C.SUPABASE_URL + '/rest/v1/rpc/track_visit', {
