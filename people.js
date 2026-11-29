@@ -751,10 +751,10 @@ const PP = (() => {
   }
 
   async function adminPayouts(tab) {
-    const rows = await rpc('list_agent_payouts', { p_status: 'all' }); let accs = []; try { accs = await rpc('plat_accounts_pick'); } catch { }
+    const rows = await rpc('list_agent_payouts', { p_status: 'all' }); let accs = []; try { accs = await rpc('plat_accounts_pick'); } catch { } const PD = {}; try { ((await rpc('payout_paid_map')) || []).forEach(x => { PD[x.id] = x; }); } catch { } const PDX = id => PD[id] ? `<br><small class="ok">💸 ${T('صرفه مدير الصندوق', 'Paid out by cash box manager', 'Dibayar')} ${h((PD[id].paid_at || '').slice(0, 10))}${PD[id].paid_by_name ? ' · ' + h(PD[id].paid_by_name) : ''}</small>` : '';
     tab.innerHTML = `<div class="card tw"><table><tr><th>${t('date')}</th><th>${T('الوكيل', 'Agent', 'Ejen')}</th><th>${t('amount')}</th><th>${t('status')}</th><th></th></tr>
      ${rows.map(r => `<tr><td>${h((r.requested_at || '').slice(0, 10))}</td><td>${h(r.agent_name)}<br><small class="mut" dir="ltr">${h(r.code)}</small></td><td>${num(r.amount)}<br><small class="mut">${T('رصيده', 'owed', 'baki')} ${num(r.available)}</small></td>
-      <td><span class="tag ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : ''}">${h({ requested: T('قيد المراجعة', 'Pending', 'Menunggu'), approved: T('تم التحويل', 'Paid', 'Dibayar'), rejected: T('مرفوض', 'Rejected', 'Ditolak') }[r.status])}</span>${r.note ? `<br><small>${h(r.note)}</small>` : ''}</td>
+      <td><span class="tag ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : ''}">${h({ requested: T('قيد المراجعة', 'Pending', 'Menunggu'), approved: T('تم التحويل', 'Paid', 'Dibayar'), rejected: T('مرفوض', 'Rejected', 'Ditolak') }[r.status])}</span>${PDX(r.id)}${r.note ? `<br><small>${h(r.note)}</small>` : ''}</td>
       <td>${r.status === 'requested' ? `<button class="auto pri" data-ok="${h(r.id)}">✓ ${T('وافقت وحوّلت', 'Approve & paid', 'Lulus & bayar')}</button><button class="auto bad" data-no="${h(r.id)}">✗</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="mut" style="text-align:center">${t('none')}</td></tr>`}</table></div>`;
     tab.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
       const r = rows.find(x => x.id === b.dataset.ok);
@@ -769,7 +769,7 @@ const PP = (() => {
     if (mrows.length) {
       const box = document.createElement('div'); tab.appendChild(box);
       box.innerHTML = `<h3>${T('سحوبات مدراء الوكلاء', 'Agent-manager payouts', 'Bayaran pengurus ejen')}</h3><div class="card tw"><table><tr><th>${t('date')}</th><th>${T('المدير', 'Manager', 'Pengurus')}</th><th>${t('amount')}</th><th>${t('status')}</th><th></th></tr>
-       ${mrows.map(r => `<tr><td>${h((r.requested_at || '').slice(0, 10))}</td><td>${h(r.manager_name)}</td><td>${num(r.amount)}<br><small class="mut">${T('رصيده', 'owed', 'baki')} ${num(r.available)}</small></td><td><span class="tag ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : ''}">${h({ requested: T('قيد المراجعة', 'Pending', 'Menunggu'), approved: T('تم التحويل', 'Paid', 'Dibayar'), rejected: T('مرفوض', 'Rejected', 'Ditolak') }[r.status])}</span>${r.note ? `<br><small>${h(r.note)}</small>` : ''}</td>
+       ${mrows.map(r => `<tr><td>${h((r.requested_at || '').slice(0, 10))}</td><td>${h(r.manager_name)}</td><td>${num(r.amount)}<br><small class="mut">${T('رصيده', 'owed', 'baki')} ${num(r.available)}</small></td><td><span class="tag ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : ''}">${h({ requested: T('قيد المراجعة', 'Pending', 'Menunggu'), approved: T('تم التحويل', 'Paid', 'Dibayar'), rejected: T('مرفوض', 'Rejected', 'Ditolak') }[r.status])}</span>${PDX(r.id)}${r.note ? `<br><small>${h(r.note)}</small>` : ''}</td>
        <td>${r.status === 'requested' ? `<button class="auto pri" data-mok="${h(r.id)}">✓</button><button class="auto bad" data-mno="${h(r.id)}">✗</button>` : ''}</td></tr>`).join('')}</table></div>`;
       box.querySelectorAll('[data-mok]').forEach(b => b.onclick = () => {
         const r = mrows.find(x => x.id === b.dataset.mok);

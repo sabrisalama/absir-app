@@ -2,7 +2,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://ohxtdqmjsjxiwwisfvun.supabase.co",
   SUPABASE_KEY: "sb_publishable_8yjoMnKISR7JaWlGwG9VAQ_et53zcVL",
   APP_NAME: "برنامج أَبْصِر للمحاسبة",
-  APP_VERSION: "1.9.39",
+  APP_VERSION: "1.9.40",
   APP_TAGLINE: "برنامج أَبْصِر للمحاسبة",
   SUPPORT_WHATSAPP: "970594159441",          // رقم الواتس بالصيغة الدولية (يفتح عند الضغط)
   SUPPORT_WHATSAPP_SHOW: "+970 59 415 9441", // الشكل الظاهر
