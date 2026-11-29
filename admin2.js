@@ -664,6 +664,12 @@ const AD = (() => {
       ['⚡', L('أصحاب المولدات', 'Generator owners'), L('صفحة دخول وتسجيل خاصة بأصحاب المولدات', 'Own sign-in/sign-up for generator owners'), '/generator.html', 0],
       ['🌐', L('الموقع التعريفي', 'Public website'), L('صفحة التعريف بأبصر والأسعار للزوار', 'Public intro & pricing'), '/about', 0],
       ['🛡️', L('دخول الإدارة (سري)', 'Admin (secret)'), L('لا تشاركه مع أحد — للإدارة والمساعدين فقط', 'Do not share'), '/admin-8e35975a84.html', 1],
+      ['👔', L('دليل مدير الوكلاء (كل الأدلة)', 'Manager guide (all guides)'), L('يرى أدلة المدير والوكيل وصاحب المحل والعميل', 'Sees all guides'), '/learn.html#manager', 1],
+      ['🤝', L('دليل الوكيل', 'Agent guide'), L('الوكيل + صاحب المحل + العميل (بدون دليل المدير)', 'Agent, shop, customer'), '/learn.html#agent', 1],
+      ['🏪', L('دليل صاحب المحل', 'Shop owner guide'), L('صاحب المحل + العميل', 'Shop + customer'), '/learn.html#shop', 0],
+      ['👤', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0],
+      ['🧪', L('تجربة أبصر (بدون حساب)', 'Live demo'), L('محل تجريبي جاهز للزوار', 'Demo shop'), '/?demo=1', 0],
+      ['🇪🇬', L('نسخة مصر', 'Egypt edition'), L('جنيه مصري', 'EGP'), '/eg', 0],
       ['🤝', L('دخول الوكلاء (سري)', 'Agents (secret)'), L('أرسله للوكلاء فقط', 'Send to agents only'), '/agent-b037ce1bae.html', 1]
     ];
     tab.innerHTML = `<div class="card"><h3 style="margin-top:0">🔗 ${L('روابط الدخول', 'Login links')}</h3><div class="mut">${L('كل نوع نشاط له صفحة دخول وتسجيل خاصة. أرسل لكل عميل الرابط المناسب له. رابط المحلات للمتاجر، رابط التوصيل لشركات التوصيل، رابط المولدات لأصحاب المولدات. روابط الإدارة والوكلاء سرية فلا تظهر لأي مستخدم.', 'Each business type has its own sign-in page.')}</div></div>

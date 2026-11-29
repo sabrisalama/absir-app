@@ -413,13 +413,19 @@ const ROLES = {
 };
 
 const out = document.getElementById('out'), rolesEl = document.getElementById('roles');
-function pick(){ const r = (location.hash || '').replace('#','').split('/')[0]; return ROLES[r] ? r : 'manager'; }
+const LEVELS = {manager:['manager','agent','shop','customer'], agent:['agent','shop','customer'], shop:['shop','customer'], customer:['customer']};
+let ALLOW = LEVELS.customer;
+{ const h0 = (location.hash || '').replace('#','').split('/')[0]; let lv = null;
+  try { lv = LEVELS[h0] ? h0 : sessionStorage.getItem('abs_lvl'); } catch { lv = LEVELS[h0] ? h0 : null; }
+  if (LEVELS[lv]) { ALLOW = LEVELS[lv]; try { sessionStorage.setItem('abs_lvl', lv); } catch {} } }
+function pick(){ const r = (location.hash || '').replace('#','').split('/')[0]; return ALLOW.includes(r) ? r : ALLOW[0]; }
 function draw(){
   const r = pick(), R = ROLES[r];
-  rolesEl.innerHTML = Object.keys(ROLES).map(k => `<button class="${k===r?'on':''}" data-r="${k}">${ROLES[k].name}</button>`).join('');
+  rolesEl.innerHTML = ALLOW.length > 1 ? ALLOW.map(k => `<button class="${k===r?'on':''}" data-r="${k}">${ROLES[k].name}</button>`).join('') : '';
   rolesEl.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.r; window.scrollTo(0,0); });
-  out.innerHTML = `<div class="toc"><b>الفهرس</b>${R.ch.map((c,i)=>`<a href="#${r}/${c.id}" data-c="${c.id}">${i+1}. ${c.t}</a>`).join('')}</div>` +
-    R.ch.map((c,i)=>`<section class="ch" id="c-${c.id}"><h2>${i+1}. ${c.t}</h2>${c.h}</section>`).join('');
+  const tryBtn = `<div class="tip" style="text-align:center"><a href="https://absir.app/?demo=1" target="_blank" rel="noopener" style="font-weight:800">🧪 جرّب أبصر بنفسك الآن على محل تجريبي — بدون حساب</a></div>`;
+  out.innerHTML = `<div class="toc"><b>الفهرس</b>${R.ch.map((c,i)=>`<a href="#${r}/${c.id}" data-c="${c.id}">${i+1}. ${c.t}</a>`).join('')}</div>` + tryBtn +
+    R.ch.map((c,i)=>`<section class="ch" id="c-${c.id}"><h2>${i+1}. ${c.t}</h2>${c.h}${r==='customer'?'':`<div style="margin-top:10px"><a href="https://absir.app/?demo=1" target="_blank" rel="noopener" style="font-weight:700">🧪 جرّب هذا بنفسك ←</a></div>`}</section>`).join('');
   out.querySelectorAll('.toc a').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById('c-' + a.dataset.c); if (el) el.scrollIntoView({behavior:'smooth'}); });
   const sub = (location.hash || '').split('/')[1]; if (sub) { const el = document.getElementById('c-' + sub); if (el) setTimeout(() => el.scrollIntoView(), 50); }
 }

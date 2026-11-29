@@ -911,7 +911,7 @@ function quickActions() {
 }
 async function viewHome(v) {
   const today = new Date().toISOString().slice(0, 10), d7 = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
-  v.innerHTML = `<div class="hero"><h2>${t('hello')} ${h(S.ctx.full_name || '')} 👋</h2><small>🏪 ${h(S.ctx.tenant?.name || '')} · ${today}</small><div id="hb"></div></div>${quickActions()}<div class="row" style="margin-bottom:12px"><button class="gold" id="cd">${MX.ico('calc')} ${t('close_day')}</button></div><div id="d" class="grid">${t('loading')}</div><div id="ex2"></div>`;
+  v.innerHTML = `<div class="hero"><h2>${t('hello')} ${h(S.ctx.full_name || '')} 👋</h2><small>🏪 ${h(S.ctx.tenant?.name || '')} · ${today}</small><div style="margin:6px 0"><a href="learn.html#shop" target="_blank" rel="noopener" style="color:#fff;font-weight:700">📘 ${L('تعلّم عن أبصر','Learn Absir')}</a></div><div id="hb"></div></div>${quickActions()}<div class="row" style="margin-bottom:12px"><button class="gold" id="cd">${MX.ico('calc')} ${t('close_day')}</button></div><div id="d" class="grid">${t('loading')}</div><div id="ex2"></div>`;
   v.querySelector('#cd').onclick = closeDay;
   v.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => { S.route = b.dataset.qa; location.hash = S.route; render(); });
   try { PP.collectCard(v); } catch { }
