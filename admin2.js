@@ -674,6 +674,8 @@ const AD = (() => {
       [L('الأدلة التعليمية', 'Guides'), [
         ['📘', L('دليل مدير الوكلاء', 'Manager guide'), L('يرى كل الأدلة: المدير والوكيل وصاحب المحل والعميل', 'Sees all guides'), '/learn.html#manager', 1],
         ['📘', L('دليل مدير الصندوق', 'Cash box manager guide'), L('خاص بمدراء الصناديق فقط', 'Cash box managers only'), '/learn.html#cashbox', 0],
+        ['📘', L('دليل صاحب المولد', 'Generator owner guide'), L('لأصحاب المولدات ومشتركيهم', 'For generator owners and their subscribers'), '/learn.html#gen', 0],
+        ['🔌', L('تجربة صفحة مشترك المولد', 'Generator subscriber page demo'), L('بيانات وهمية للعرض', 'Demo data'), '/gensub.html#demo', 0],
         ['📗', L('دليل الوكيل', 'Agent guide'), L('الوكيل + صاحب المحل + العميل (بدون دليل المدير)', 'Agent, shop, customer'), '/learn.html#agent', 1],
         ['📙', L('دليل صاحب المحل', 'Shop owner guide'), L('صاحب المحل + العميل', 'Shop + customer'), '/learn.html#shop', 0],
         ['📕', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0]]],

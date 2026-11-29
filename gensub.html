@@ -28,9 +28,14 @@
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const token = (location.hash || '').replace(/^#\/?/, '').trim();
   const bad = msg => { v.innerHTML = '<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">🔒</div><b>' + h(msg) + '</b><p class="mut">تأكد من الرابط الذي وصلك من صاحب المولد، أو اطلب منه رابطاً جديداً.</p></div>'; };
-  if (!/^[a-f0-9]{64}$/.test(token)) return bad('الرابط غير صحيح');
+  const DEMO = token === 'demo';
+  if (!DEMO && !/^[a-f0-9]{64}$/.test(token)) return bad('الرابط غير صحيح');
   let d;
-  try { const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }); const r = await sb.rpc('gen_portal_view', { p_token: token }); d = r.data; if (r.error) throw r.error; } catch (e) { return bad('تعذّر تحميل الكشف. تحقق من الإنترنت وحاول مرة أخرى'); }
+  if (DEMO) { const iso = n => new Date(Date.now() - n * 864e5).toISOString(); d = { ok: true, shop: { name: 'مولد الحي (تجريبي)', phone: '', currency: 'ILS', decimals: 2 }, sub: { no: 12, name: 'أبو أحمد (تجريبي)', address: 'حي النور', meter_no: 'M-204', kind: 'metered', status: 'active' }, balance: 85,
+    tickets: [{ no: 4, kind: 'fault', description: '📲 من المشترك: انقطاع الكهرباء عن المنزل', status: 'done', at: iso(9), note: 'تم تبديل الفيوز' }],
+    items: [{ type: 'invoice', no: 31, at: iso(3), amount: 185, kwh: 110, prev: 1240, curr: 1350, price: 1.5, usage: 165, topup: 0, fees: [{ name: 'رسوم صيانة', amount: 20 }] }, { type: 'payment', no: 18, at: iso(12), amount: 150 }, { type: 'invoice', no: 22, at: iso(33), amount: 150, kwh: 90, prev: 1150, curr: 1240, price: 1.5, usage: 135, topup: 0, fees: [{ name: 'رسوم صيانة', amount: 15 }] }] }; }
+  else
+  { try { const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }); const r = await sb.rpc('gen_portal_view', { p_token: token }); d = r.data; if (r.error) throw r.error; } catch (e) { return bad('تعذّر تحميل الكشف. تحقق من الإنترنت وحاول مرة أخرى'); } }
   if (!d || !d.ok) return bad('الرابط غير صحيح أو انتهى');
   const dec = Number.isFinite(+d.shop.decimals) ? +d.shop.decimals : 2, cur = d.shop.currency || '';
   const money = x => Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + h(cur);
@@ -55,6 +60,7 @@
   const sbx = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
   const ts = document.getElementById('ts'); if (ts) ts.onclick = async () => {
     const txt = document.getElementById('td').value.trim(); if (txt.length < 3) return alert('اكتب وصف المشكلة');
+    if (DEMO) return alert('هذه صفحة تجريبية: في الصفحة الحقيقية يصل البلاغ لصاحب المولد.');
     ts.disabled = true;
     try { const r = await sbx.rpc('gen_portal_ticket', { p_token: token, p_kind: document.getElementById('tk').value, p_description: txt }); const x = r.data || {};
       if (r.error) throw r.error;
