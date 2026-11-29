@@ -708,7 +708,7 @@ const AD = (() => {
   async function billing(v) {
     const [ps0, reqs0] = await Promise.all([q(sb.from('platform_settings').select('*').eq('id', 1).single()), q(sb.from('payment_requests').select('*').order('created_at', { ascending: false }).limit(20))]);
     const ps = ps0 || {}, reqs = reqs0 || [];
-    let inst = [], instOk = true; { const q0 = S.quiet; S.quiet = true; try { inst = await rpc('my_installments') || []; } catch { instOk = false; } S.quiet = q0; }
+    let inst = [], instOk = true; { const q0 = S.quiet; S.quiet = true; try { inst = await rpc('my_installments') || []; } catch { instOk = false; } try { if (instOk && !inst.length && (await rpc('installments_allowed')) === false) instOk = false; } catch { } S.quiet = q0; }
     const openInst = inst.filter(x => x.status === 'due' || x.status === 'pending');
     const T0 = S.ctx.tenant || {}; const sub = S.sub; const endsOn = (sub && sub.ends_on) || S.ctx.subscription_ends_on;
     const state = S.ctx.subscription_active === false ? t('st_expired') : (sub && sub.plan === 'trial' ? t('st_trial') : t('st_active'));
