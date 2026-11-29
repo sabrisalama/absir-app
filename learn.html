@@ -537,7 +537,7 @@ const ROLES = {
 };
 
 const out = document.getElementById('out'), rolesEl = document.getElementById('roles');
-const LEVELS = {cashbox:['cashbox'], manager:['manager','agent','cashbox','shop','customer'], agent:['agent','shop','customer'], shop:['shop','customer'], customer:['customer']};
+const LEVELS = {cashbox:['cashbox'], manager:['manager','agent','shop','customer'], agent:['agent','shop','customer'], shop:['shop','customer'], customer:['customer']};
 let ALLOW = LEVELS.customer;
 { const h0 = (location.hash || '').replace('#','').split('/')[0]; let lv = null;
   try { lv = LEVELS[h0] ? h0 : sessionStorage.getItem('abs_lvl'); } catch { lv = LEVELS[h0] ? h0 : null; }
