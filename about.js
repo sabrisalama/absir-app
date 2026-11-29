@@ -123,7 +123,7 @@
     return `<section id="pricing"><div class="wrap"><h2>${esc(pick(L('أسعار واضحة', 'Clear pricing', 'Harga jelas')))}</h2><p class="mut">${esc(pick(L('ابدأ مجاناً، وتدفع فقط لما تحتاجه.', 'Start free and pay only for what you need.', 'Mula percuma.')))}</p>
      <div class="card pbox">${items.map(x => `<div class="price"><span>${esc(LANG === 'ar' ? x.name_ar : LANG === 'ms' ? (x.name_ms || x.name_en) : x.name_en)}</span><b dir="ltr">${esc(Number(x.price).toLocaleString('en-US'))} ${esc(P.currency)}${x.key === 'base' ? ' / ' + esc(tt('year')) : ''}</b></div>`).join('')}
      ${P.trial_days ? `<div class="price trial"><span>🎁 ${esc(pick(L('فترة تجريبية مجانية', 'Free trial', 'Percubaan percuma')))}</span><b>${esc(P.trial_days)} ${esc(pick(L('يوماً', 'days', 'hari')))}</b></div>` : ''}</div>
-     <div class="ctas"><a class="btn gold" href="./">${esc(tt('start'))}</a><a class="btn" href="./?demo=1">🚀 ${esc(tt('demo'))}</a></div></div></section>`;
+     <div class="ctas"><a class="btn gold" href="./?demo=1">🚀 ${esc(tt('demo'))}</a><a class="btn" href="./">${esc(tt('start'))}</a></div></div></section>`;
   }
   function draw() {
     document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
@@ -136,7 +136,7 @@
     const stats = [[L('نوع نشاط', 'business types', 'jenis perniagaan'), '15+'], [L('لغات', 'languages', 'bahasa'), '3'], [L('بدون إنترنت', 'works offline', 'tanpa internet'), '100%'], [L('قيد يُحذف', 'entries deleted', 'catatan dipadam'), '0']];
     document.getElementById('main').innerHTML = `
      <section class="hero" id="top"><div class="wrap split has"><div><span class="eyebrow">${esc(pick(L('البرنامج الذي يرى شغلك بوضوح', 'The app that sees your business clearly', 'Aplikasi yang melihat perniagaan anda')))}</span><h1>${esc(heroT)}</h1><p>${esc(heroB)}</p>
-       <div class="ctas"><a class="btn gold" href="./">${esc(tt('start'))}</a><a class="btn" href="./?demo=1">🚀 ${esc(tt('demo'))}</a>${waBtn()}</div>
+       <div class="ctas"><a class="btn gold" href="./?demo=1">🚀 ${esc(tt('demo'))}</a><a class="btn" href="./">${esc(tt('start'))}</a>${waBtn()}</div>
        <div class="stats">${stats.map(s => `<div><b>${s[1]}</b><span>${esc(pick(s[0]))}</span></div>`).join('')}</div></div>
        <div class="hshots">${dev('shop_home_d', 'Absir')}<div class="hp1">${phn('gen_home_m', 'generator')}</div><div class="hp2">${phn('dlv_home_m', 'delivery')}</div></div></div></section>
      <section id="types"><div class="wrap"><h2>${esc(pick(L('نشاطك أياً كان… عندنا نموذج له', 'Whatever your business, there is a model for it', 'Apa jua perniagaan anda')))}</h2><p class="mut">${esc(pick(L('كل نوع نشاط له صفحاته ومصطلحاته وتقاريره الخاصة، لا نموذج واحد للجميع.', 'Each type has its own pages, terms and reports — not one-size-fits-all.', 'Setiap jenis ada halaman sendiri.')))}</p>
@@ -150,7 +150,7 @@
       <div class="grid">${ENTRY.map(e => `<div class="card"><div class="ic">${e[0]}</div><h3>${esc(pick(e[1]))}</h3><p>${esc(pick(e[2]))}</p><div class="ctas" style="margin-top:14px"><a class="btn gold" href="${e[3]}">${esc(tt('signup'))}</a><a class="btn" href="${e[3]}">${esc(tt('login'))}</a></div></div>`).join('')}</div></div></section>
      ${galleryHtml}${extras}${priceSec()}
      <section id="faq"><div class="wrap"><h2>${esc(pick(L('أسئلة شائعة', 'FAQ', 'Soalan lazim')))}</h2><div class="faq">${FAQ.map(f => `<details class="card"><summary>❓ ${esc(pick(f[0]))}</summary><p>${esc(pick(f[1]))}</p></details>`).join('')}</div></div></section>
-     <section id="contact"><div class="wrap cta2"><h2>${esc(pick(L('جاهز تبدأ؟', 'Ready to start?', 'Sedia bermula?')))}</h2><p class="mut">${esc(pick(L('جرّب مجاناً الآن، أو كلّمنا ونجهّز لك نشاطك.', 'Try it free now, or talk to us and we will help you set up.', 'Cuba percuma sekarang.')))}</p><div class="ctas"><a class="btn gold" href="./">${esc(tt('start'))}</a><a class="btn" href="./?demo=1">🚀 ${esc(tt('demo'))}</a>${waBtn()}${C.SUPPORT_WHATSAPP_SHOW ? `<span class="btn" dir="ltr">${esc(C.SUPPORT_WHATSAPP_SHOW)}</span>` : ''}</div></div></section>`;
+     <section id="contact"><div class="wrap cta2"><h2>${esc(pick(L('جاهز تبدأ؟', 'Ready to start?', 'Sedia bermula?')))}</h2><p class="mut">${esc(pick(L('جرّب مجاناً الآن، أو كلّمنا ونجهّز لك نشاطك.', 'Try it free now, or talk to us and we will help you set up.', 'Cuba percuma sekarang.')))}</p><div class="ctas"><a class="btn gold" href="./?demo=1">🚀 ${esc(tt('demo'))}</a><a class="btn" href="./">${esc(tt('start'))}</a>${waBtn()}${C.SUPPORT_WHATSAPP_SHOW ? `<span class="btn" dir="ltr">${esc(C.SUPPORT_WHATSAPP_SHOW)}</span>` : ''}</div></div></section>`;
     const nav = [['types', L('الأنشطة', 'Types', 'Jenis')], ['shops', L('المحلات', 'Shops', 'Kedai')], ['generators', L('المولدات', 'Generators', 'Penjana')], ['delivery', L('التوصيل', 'Delivery', 'Penghantaran')], ['features', L('الميزات', 'Features', 'Ciri')], ['pricing', L('الأسعار', 'Pricing', 'Harga')], ['faq', L('أسئلة', 'FAQ', 'Soalan')], ['contact', L('تواصل', 'Contact', 'Hubungi')]];
     document.getElementById('nav').innerHTML = nav.filter(n => document.getElementById(n[0])).map(n => `<a href="#${n[0]}">${esc(pick(n[1]))}</a>`).join('');
     document.getElementById('ft').textContent = pick(DATA && DATA.settings && DATA.settings.footer) || '';
