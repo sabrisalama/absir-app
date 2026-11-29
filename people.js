@@ -619,9 +619,9 @@ const PP = (() => {
 
 
   /* ================= v30: ديلفري، وكلاء المبيعات، حذف الحساب ================= */
-  Object.assign(TX.ar, { deliv: 'التوصيل', agent: 'لوحة الوكيل', role_delivery: 'سائق توصيل', role_sales_agent: 'وكيل مبيعات', r_delivery: 'سائق توصيل — يرى طلبات التوصيل وتفاصيلها فقط ويؤكد التسليم' });
-  Object.assign(TX.en, { deliv: 'Delivery', agent: 'Agent panel', role_delivery: 'Delivery driver', role_sales_agent: 'Sales agent', r_delivery: 'Delivery driver — sees delivery orders and their details only and confirms delivery' });
-  Object.assign(TX.ms, { deliv: 'Penghantaran', agent: 'Panel ejen', role_delivery: 'Pemandu penghantaran', role_sales_agent: 'Ejen jualan', r_delivery: 'Pemandu penghantaran — hanya melihat pesanan penghantaran dan mengesahkan penghantaran' });
+  Object.assign(TX.ar, { deliv: 'التوصيل', cashbox: 'الصندوق', agent: 'لوحة الوكيل', role_delivery: 'سائق توصيل', role_sales_agent: 'وكيل مبيعات', r_delivery: 'سائق توصيل — يرى طلبات التوصيل وتفاصيلها فقط ويؤكد التسليم' });
+  Object.assign(TX.en, { deliv: 'Delivery', cashbox: 'Cash box', agent: 'Agent panel', role_delivery: 'Delivery driver', role_sales_agent: 'Sales agent', r_delivery: 'Delivery driver — sees delivery orders and their details only and confirms delivery' });
+  Object.assign(TX.ms, { deliv: 'Penghantaran', cashbox: 'Tabung', agent: 'Panel ejen', role_delivery: 'Pemandu penghantaran', role_sales_agent: 'Ejen jualan', r_delivery: 'Pemandu penghantaran — hanya melihat pesanan penghantaran dan mengesahkan penghantaran' });
   const num = x => (Number(x) || 0).toFixed(2);
 
   /* ---------- الديلفري ---------- */

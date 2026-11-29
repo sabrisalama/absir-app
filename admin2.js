@@ -53,7 +53,6 @@ const AD = (() => {
     if (!rs && (pcan('accounting'))) t_.push(['acc', '📒 ' + L('المحاسبة', 'Accounting')]);
     if (!rs && (isSup() || pcan('payments'))) t_.push(['agents', '🤝 ' + PP.T('الوكلاء', 'Agents', 'Ejen')]);
     if (!rs && (isSup() || pcan('payments'))) t_.push(['managers', '👔 ' + PP.T('مدراء الوكلاء', 'Agent managers', 'Pengurus ejen')]);
-    if (isSup()) t_.push(['cashboxes', '🏦 ' + PP.T('مدراء الصناديق', 'Cash box managers', 'Pengurus tabung')]);
     if (!rs && (isSup() || pcan('accounting'))) t_.push(['payouts', '💸 ' + PP.T('سحوبات الوكلاء', 'Agent payouts', 'Pengeluaran ejen')]);
     if (isSup()) t_.push(['notice', '📣 ' + PP.T('إعلان للمستخدمين', 'Notices', 'Notis')]);
     if (isSup()) t_.push(['aiq', '🤖 ' + L('أسئلة المساعد', 'Assistant questions')]);
@@ -98,7 +97,6 @@ const AD = (() => {
       if (S.adminTab === 'agents') return PP.adminAgents(tab);
       if (S.adminTab === 'notice') return PP.adminNotices(tab);
       if (S.adminTab === 'managers') return PP.adminManagers(tab);
-      if (S.adminTab === 'cashboxes') return PP.adminCashboxes(tab);
       if (S.adminTab === 'payouts') return PP.adminPayouts(tab);
       if (S.adminTab === 'dels') return PP.adminDeletions(tab);
       if (S.adminTab === 'tools') return PP.adminTools(tab);
@@ -491,6 +489,7 @@ const AD = (() => {
         } catch (err) { if (!err.code) toast(err.message, true); e.target.disabled = false; }
       };
     };
+    if (isSup()) { const cb = document.createElement('div'); cb.style.marginTop = '14px'; tab.appendChild(cb); PP.adminCashboxes(cb); }
   }
 
   /* ---------- سجل العمليات ---------- */
@@ -672,6 +671,7 @@ const AD = (() => {
       ['👤', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0],
       ['🧪', L('تجربة أبصر (بدون حساب)', 'Live demo'), L('محل تجريبي جاهز للزوار', 'Demo shop'), '/?demo=1', 0],
       ['🇪🇬', L('نسخة مصر', 'Egypt edition'), L('جنيه مصري', 'EGP'), '/eg', 0],
+      ['🏦', L('دخول مدراء الصناديق (سري)', 'Cash box managers (secret)'), L('أرسله لمدراء الصناديق فقط', 'Cash box managers only'), '/cashbox-7c41e9d2a8.html', 1],
       ['🤝', L('دخول الوكلاء (سري)', 'Agents (secret)'), L('أرسله للوكلاء فقط', 'Send to agents only'), '/agent-b037ce1bae.html', 1]
     ];
     tab.innerHTML = `<div class="card"><h3 style="margin-top:0">🔗 ${L('روابط الدخول', 'Login links')}</h3><div class="mut">${L('كل نوع نشاط له صفحة دخول وتسجيل خاصة. أرسل لكل عميل الرابط المناسب له. رابط المحلات للمتاجر، رابط التوصيل لشركات التوصيل، رابط المولدات لأصحاب المولدات. روابط الإدارة والوكلاء سرية فلا تظهر لأي مستخدم.', 'Each business type has its own sign-in page.')}</div></div>
