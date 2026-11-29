@@ -653,6 +653,7 @@ function renderCreateShop() {
       if (!sg) { try { await sb.auth.signOut(); } catch { } return renderBlocked(); }
       if (agc) { try { await sb.rpc('set_my_agent', { p_code: agc }); } catch { } }
       if (window.Ed && Ed.code()) { try { await sb.rpc('set_my_country', { p_code: Ed.code() }); } catch { } }
+      if (['supermarket','pharmacy','wholesale','general','restaurant','produce','factory','online_store','clothing'].includes(val($app, '#bt'))) { try { await sb.rpc('seed_starter_products'); } catch { } }
       await loadCtx();
     } catch {}
   };
