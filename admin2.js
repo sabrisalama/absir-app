@@ -672,6 +672,7 @@ const AD = (() => {
         ['🏦', L('دخول مدراء الصناديق', 'Cash box managers'), L('أرسله لمدراء الصناديق فقط', 'Cash box managers only'), '/cashbox-7c41e9d2a8.html', 1]]],
       [L('الأدلة التعليمية', 'Guides'), [
         ['📘', L('دليل مدير الوكلاء', 'Manager guide'), L('يرى كل الأدلة: المدير والوكيل وصاحب المحل والعميل', 'Sees all guides'), '/learn.html#manager', 1],
+        ['📘', L('دليل مدير الصندوق', 'Cash box manager guide'), L('خاص بمدراء الصناديق فقط', 'Cash box managers only'), '/learn.html#cashbox', 0],
         ['📗', L('دليل الوكيل', 'Agent guide'), L('الوكيل + صاحب المحل + العميل (بدون دليل المدير)', 'Agent, shop, customer'), '/learn.html#agent', 1],
         ['📙', L('دليل صاحب المحل', 'Shop owner guide'), L('صاحب المحل + العميل', 'Shop + customer'), '/learn.html#shop', 0],
         ['📕', L('دليل العميل', 'Customer guide'), L('دليل العميل فقط', 'Customer only'), '/learn.html#customer', 0]]],
