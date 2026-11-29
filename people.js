@@ -675,6 +675,7 @@ const PP = (() => {
   /* ---------- لوحة وكيل المبيعات ---------- */
   async function viewAgent(v) {
     if (S.ctx && S.ctx.role === 'agent_manager') return viewManager(v);
+    if (S.ctx && S.ctx.role === 'cashbox_manager') return viewCashbox(v);
     v.innerHTML = `<h2>🤝 ${t('agent')}</h2><div class="mut">${t('loading')}</div>`;
     let d, cur_ = ''; try { d = await rpc('agent_dashboard'); } catch { v.innerHTML = `<h2>🤝 ${t('agent')}</h2><div class="card mut">${T('تحتاج هذه الصفحة إنترنت', 'This page needs internet', 'Halaman ini perlukan internet')}</div>`; return; }
     try { const r = await sb.from('platform_settings').select('price_currency').single(); cur_ = (r.data && r.data.price_currency) || ''; } catch { }
@@ -758,7 +759,7 @@ const PP = (() => {
     tab.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
       const r = rows.find(x => x.id === b.dataset.ok);
       const m = modal(`<h2>${T('تأكيد تحويل حصة', 'Confirm payout', 'Sahkan bayaran')}: ${h(r.agent_name)}</h2><div class="total">${num(r.amount)}</div><div class="mut">${T('الموافقة تعني أنك حوّلت المبلغ للوكيل، وسيُخصم من رصيده.', 'Approving means you paid the agent; it is deducted from his balance.', 'Kelulusan bermaksud anda sudah bayar; ditolak dari bakinya.')}</div>
-       <label>${T('سجّل كمصروف من حساب المنصة (اختياري)', 'Record as expense from a platform account (optional)', 'Rekod sebagai perbelanjaan (pilihan)')}</label><select id="ac"><option value="">—</option>${(accs || []).map(a => `<option value="${h(a.id)}">${h(a.name)}</option>`).join('')}</select>
+       <label>${T('سجّل كمصروف من حساب المنصة (اختياري)', 'Record as expense from a platform account (optional)', 'Rekod sebagai perbelanjaan (pilihan)')}</label><select id="ac"><option value="">—</option>${(accs || []).map(a => `<option value="${h(a.id)}">${h(a.name)}</option>`).join('')}</select><div class="mut" style="font-size:12px">${T('إذا كان لهذا الحساب مدير صندوق يصله أمر صرف وينفّذه.', 'If this account has a cash box manager he receives a payout order.', 'Jika akaun ada pengurus tabung, dia terima arahan bayaran.')}</div>
        <label>${t('note')}</label><input id="nt"><div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
       m.querySelector('#cx').onclick = () => m.remove();
       m.querySelector('#sv').onclick = async () => { try { await rpc('review_agent_payout', { p_id: r.id, p_approve: true, p_account: val(m, '#ac') || null, p_note: val(m, '#nt').trim() || null }); m.remove(); toast('✓'); adminPayouts(tab); } catch { } };
@@ -862,6 +863,68 @@ const PP = (() => {
         } catch (err) { if (!err.code) toast(err.message, true); e.target.disabled = false; }
       };
     };
+  }
+
+  /* ---------- مدير الصندوق ---------- */
+  async function viewCashbox(v) {
+    v.innerHTML = `<h2>🏦 ${T('مدير الصندوق', 'Cash box manager', 'Pengurus tabung')}</h2><div class="mut">${t('loading')}</div>`;
+    let o, pin = [], ord = [], paid = [], mv = [];
+    try { [o, pin, ord, paid, mv] = await Promise.all([rpc('cb_overview'), rpc('cb_pending_in'), rpc('cb_orders', { p_paid: false }), rpc('cb_orders', { p_paid: true }), rpc('cb_movements', { p_limit: 60 })]); }
+    catch { v.innerHTML = `<h2>🏦 ${T('مدير الصندوق', 'Cash box manager', 'Pengurus tabung')}</h2><div class="card mut">${T('تحتاج هذه الصفحة إنترنت', 'This page needs internet', 'Halaman ini perlukan internet')}</div>`; return; }
+    pin = pin || []; ord = ord || []; paid = paid || []; mv = mv || [];
+    const kindL = { in: T('وارد', 'In', 'Masuk'), out: T('صرف', 'Out', 'Keluar'), transfer_in: T('تحويل وارد', 'Transfer in', 'Pindah masuk'), transfer_out: T('تحويل صادر', 'Transfer out', 'Pindah keluar') };
+    const share = o.share_type === 'fixed' ? `${num(o.share_value)} ${T('لكل اشتراك مكتمل', 'per completed subscription', 'setiap langganan')}` : o.share_type === 'percent' ? `${num(o.share_value)}% ${T('من الاشتراكات المكتملة', 'of completed subscriptions', 'daripada langganan')}` : '';
+    v.innerHTML = `<div class="hero"><h2>🏦 ${h(o.name)}</h2><small>${T('رصيد الصندوق (المؤكَّد فقط)', 'Box balance (confirmed only)', 'Baki (disahkan sahaja)')}</small><div class="total" dir="ltr" style="color:#fff">${num(o.balance)}</div></div>
+     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+      <div class="card"><small class="mut">${T('وارد بانتظار تأكيدك', 'Waiting for your confirmation', 'Menunggu pengesahan')}</small><div class="total">${num(o.pending_in_sum)}</div><small>${o.pending_in_count} ${T('دفعة', 'payments', 'bayaran')}</small></div>
+      <div class="card"><small class="mut">${T('أوامر صرف مطلوبة', 'Payout orders to pay', 'Arahan bayaran')}</small><div class="total">${num(o.orders_sum)}</div><small>${o.orders_count} ${T('أمر', 'orders', 'arahan')}</small></div>
+      ${share ? `<div class="card"><small class="mut">${T('حصتك', 'Your share', 'Bahagian anda')}</small><div class="total">${num(o.share_earned)}</div><small>${h(share)} · ${o.share_units} ${T('اشتراك مكتمل', 'completed', 'selesai')}</small></div>` : ''}</div>
+     <div class="card tw" style="margin-top:12px"><h3 style="margin-top:0">📥 ${T('وارد بانتظار التأكيد', 'Incoming to confirm', 'Masuk untuk disahkan')}</h3><table>
+      ${pin.map(r => `<tr><td>${h(r.income_date || '')}</td><td><b>${num(r.net)}</b>${r.note ? `<br><small class="mut">${h(r.note)}</small>` : ''}</td><td><button class="auto pri" data-cf="${h(r.id)}">✓ ${T('تم الاستلام', 'Received', 'Diterima')}</button></td></tr>`).join('') || `<tr><td class="mut" style="text-align:center">${t('none')}</td></tr>`}</table></div>
+     <div class="card tw"><h3 style="margin-top:0">💸 ${T('أوامر الصرف', 'Payout orders', 'Arahan bayaran')}</h3><table>
+      ${ord.map(r => `<tr><td>${r.otype === 'manager' ? '👔' : '🤝'} <b>${h(r.person)}</b>${r.note ? `<br><small class="mut">${h(r.note)}</small>` : ''}</td><td><b>${num(r.amount)}</b></td><td><button class="auto pri" data-pd="${h(r.otype)}:${h(r.id)}">✓ ${T('تم الصرف', 'Paid', 'Dibayar')}</button></td></tr>`).join('') || `<tr><td class="mut" style="text-align:center">${t('none')}</td></tr>`}</table></div>
+     <div class="card tw"><h3 style="margin-top:0">🧾 ${T('الحركات', 'Movements', 'Pergerakan')}</h3><table>
+      ${mv.map(r => `<tr><td>${h((r.at || '').slice(0, 10))}</td><td>${h(kindL[r.kind] || r.kind)}${r.status === 'pending' ? ` <span class="tag">${T('بانتظار', 'pending', 'menunggu')}</span>` : ''}${r.note ? `<br><small class="mut">${h(r.note)}</small>` : ''}</td><td dir="ltr"><b class="${/out/.test(r.kind) ? 'bad' : ''}">${/out/.test(r.kind) ? '−' : '+'}${num(r.amount)}</b></td></tr>`).join('') || `<tr><td class="mut" style="text-align:center">${t('none')}</td></tr>`}</table>
+      ${paid.length ? `<div class="mut" style="margin-top:8px">${T('آخر ما صُرف', 'Recently paid', 'Terkini dibayar')}: ${paid.slice(0, 10).map(r => `${h(r.person)} ${num(r.amount)}`).join(' · ')}</div>` : ''}</div>`;
+    v.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!confirm(T('تأكيد أنك استلمت هذا المبلغ فعلاً في الصندوق؟', 'Confirm you really received this amount?', 'Sahkan anda terima jumlah ini?'))) return; b.disabled = true; try { await rpc('cb_confirm_receipt', { p_id: b.dataset.cf }); toast('✓'); viewCashbox(v); } catch { b.disabled = false; } });
+    v.querySelectorAll('[data-pd]').forEach(b => b.onclick = async () => { if (!confirm(T('تأكيد أنك صرفت هذا المبلغ فعلاً؟', 'Confirm you really paid this amount?', 'Sahkan anda sudah bayar?'))) return; b.disabled = true; const [ty, id] = b.dataset.pd.split(':'); try { await rpc('cb_mark_paid', { p_type: ty, p_id: id }); toast('✓'); viewCashbox(v); } catch { b.disabled = false; } });
+  }
+
+  /* ---------- الإدارة: مدراء الصناديق ---------- */
+  async function adminCashboxes(tab) {
+    let rows = [], accs = []; try { rows = (await rpc('list_cashbox_managers')) || []; accs = (await rpc('plat_accounts_pick')) || []; } catch { tab.innerHTML = `<div class="card mut">${t('none')}</div>`; return; }
+    const stL = { none: T('بدون حصة', 'No share', 'Tiada'), fixed: T('مبلغ ثابت', 'Fixed', 'Tetap'), percent: '%' };
+    tab.innerHTML = `<div class="card"><div class="row"><h3 style="margin:0;flex:1">🏦 ${T('مدراء الصناديق', 'Cash box managers', 'Pengurus tabung')}</h3><button class="auto pri" id="ab">＋ ${T('إضافة', 'Add', 'Tambah')}</button></div>
+      <div class="mut" style="font-size:13px;margin-top:6px">${T('كل مدير مسؤول عن حساب واحد (مثلاً انستا باي أو فودافون كاش). الدفعات المسجَّلة على حسابه تنتظر تأكيده، وأوامر الصرف التي توافق عليها واخترت فيها حسابه تصله. يدخل من رابط الوكلاء.', 'Each manager owns one account. Payments recorded on it wait for his confirmation; approved payouts that use his account reach him. He signs in from the agents link.', 'Setiap pengurus bertanggungjawab ke atas satu akaun.')}</div></div>
+      <div class="card tw"><table><tr><th>${t('name')}</th><th>${T('الحساب', 'Account', 'Akaun')}</th><th>${T('الحصة', 'Share', 'Bahagian')}</th><th>${t('status')}</th><th></th></tr>
+      ${rows.map(r => `<tr><td>${h(r.full_name)}</td><td>${h(r.account_name)}</td><td>${h(stL[r.share_type])}${r.share_type !== 'none' ? ' ' + num(r.share_value) : ''}</td><td>${r.is_active ? '' : `<span class="tag bad">${T('موقوف', 'Stopped', 'Henti')}</span> `}${r.pending_in ? `📥 ${r.pending_in} ` : ''}${r.orders_open ? `💸 ${r.orders_open}` : ''}</td><td><button class="auto" data-e="${h(r.user_id)}">✏️</button></td></tr>`).join('') || `<tr><td colspan="5" class="mut" style="text-align:center">${t('none')}</td></tr>`}</table></div>`;
+    const form = r => {
+      const m = modal(`<h2>${r ? '✏️ ' + h(r.full_name) : T('إضافة مدير صندوق', 'Add cash box manager', 'Tambah pengurus tabung')}</h2>
+       ${r ? '' : `<label>${t('name')}</label><input id="n"><label>${t('login_email')}</label><input id="e" type="email" dir="ltr" autocomplete="off"><label>${t('password')}</label><input id="p" type="text" dir="ltr" autocomplete="off">${MX.capKey() ? '<div id="cap"></div>' : ''}
+       <label>${T('الصندوق (الحساب)', 'Account', 'Akaun')}</label><select id="ac">${accs.map(a => `<option value="${h(a.id)}">${h(a.name)}</option>`).join('')}</select>`}
+       <div class="row"><div><label>${T('نوع الحصة', 'Share type', 'Jenis')}</label><select id="ty"><option value="none" ${r && r.share_type === 'none' ? 'selected' : ''}>${stL.none}</option><option value="fixed" ${r && r.share_type === 'fixed' ? 'selected' : ''}>${T('مبلغ ثابت لكل اشتراك مكتمل', 'Fixed per completed subscription', 'Tetap')}</option><option value="percent" ${r && r.share_type === 'percent' ? 'selected' : ''}>${T('نسبة % من الاشتراك المكتمل', '% of completed subscription', '%')}</option></select></div>
+        <div><label>${T('القيمة', 'Value', 'Nilai')}</label><input id="vl" type="number" min="0" step="any" value="${r ? r.share_value : 0}"></div></div>
+       ${r ? `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="act" style="width:auto;min-height:0" ${r.is_active ? 'checked' : ''}> ${t('active')}</label>` : ''}
+       <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
+      const cap = !r && MX.capKey() ? MX.captcha(m) : null; m.querySelector('#cx').onclick = () => m.remove();
+      m.querySelector('#sv').onclick = async e => {
+        const ty = val(m, '#ty'), vl = Number(val(m, '#vl') || 0); e.target.disabled = true;
+        try {
+          if (r) await rpc('set_cashbox_manager', { p_user: r.user_id, p_share_type: ty, p_share_value: vl, p_active: m.querySelector('#act').checked });
+          else {
+            const name = val(m, '#n').trim(), email = val(m, '#e').trim().toLowerCase(), pw = val(m, '#p');
+            if (!name || !email) { e.target.disabled = false; return toast(T('اكتب الاسم والبريد', 'Enter name and email', 'Isi nama dan e-mel'), true); } if (pw.length < 6) { e.target.disabled = false; return toast(t('pw_short'), true); } if (cap && !cap.ok()) { e.target.disabled = false; return; }
+            const tmp = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+            const { error } = await tmp.auth.signUp({ email, password: pw, ...MX.capOpt(cap) });
+            if (error) throw new Error(/registered|exists/i.test(error.message) ? T('هذا البريد مستخدم مسبقاً', 'This email is already used', 'E-mel sudah digunakan') : error.message);
+            await rpc('add_cashbox_manager', { p_email: email, p_full_name: name, p_account: val(m, '#ac'), p_share_type: ty, p_share_value: vl });
+          }
+          m.remove(); toast('✓ ' + t('saved')); adminCashboxes(tab);
+        } catch (err) { if (!err.code) toast(err.message, true); e.target.disabled = false; }
+      };
+    };
+    tab.querySelector('#ab').onclick = () => form(null);
+    tab.querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(rows.find(x => x.user_id === b.dataset.e)));
   }
 
   /* ---------- الإدارة: مدراء الوكلاء ---------- */
@@ -1017,5 +1080,5 @@ const PP = (() => {
   }
 
 
-  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, adminAgents, adminManagers, adminNotices, adminPayouts, adminDeletions, adminTools, settingsExtra };
+  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, viewCashbox, adminCashboxes, adminAgents, adminManagers, adminNotices, adminPayouts, adminDeletions, adminTools, settingsExtra };
 })();

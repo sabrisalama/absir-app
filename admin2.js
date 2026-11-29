@@ -53,6 +53,7 @@ const AD = (() => {
     if (!rs && (pcan('accounting'))) t_.push(['acc', '📒 ' + L('المحاسبة', 'Accounting')]);
     if (!rs && (isSup() || pcan('payments'))) t_.push(['agents', '🤝 ' + PP.T('الوكلاء', 'Agents', 'Ejen')]);
     if (!rs && (isSup() || pcan('payments'))) t_.push(['managers', '👔 ' + PP.T('مدراء الوكلاء', 'Agent managers', 'Pengurus ejen')]);
+    if (isSup()) t_.push(['cashboxes', '🏦 ' + PP.T('مدراء الصناديق', 'Cash box managers', 'Pengurus tabung')]);
     if (!rs && (isSup() || pcan('accounting'))) t_.push(['payouts', '💸 ' + PP.T('سحوبات الوكلاء', 'Agent payouts', 'Pengeluaran ejen')]);
     if (isSup()) t_.push(['notice', '📣 ' + PP.T('إعلان للمستخدمين', 'Notices', 'Notis')]);
     if (isSup()) t_.push(['aiq', '🤖 ' + L('أسئلة المساعد', 'Assistant questions')]);
@@ -97,6 +98,7 @@ const AD = (() => {
       if (S.adminTab === 'agents') return PP.adminAgents(tab);
       if (S.adminTab === 'notice') return PP.adminNotices(tab);
       if (S.adminTab === 'managers') return PP.adminManagers(tab);
+      if (S.adminTab === 'cashboxes') return PP.adminCashboxes(tab);
       if (S.adminTab === 'payouts') return PP.adminPayouts(tab);
       if (S.adminTab === 'dels') return PP.adminDeletions(tab);
       if (S.adminTab === 'tools') return PP.adminTools(tab);
