@@ -16,10 +16,11 @@
  .it .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
  .it small{color:#777;display:block;margin-top:3px;line-height:1.5}
  .r2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}.r2 b.big{font-size:16px}.sep{border-top:1px dashed #ccc;margin:4px 0}
+ .pw{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 8px;padding:10px 14px;border:1px solid var(--line,#e5e5e5);border-radius:14px;text-decoration:none;color:inherit;max-width:340px}.pw img{border-radius:8px}.pw span{display:flex;flex-direction:column;line-height:1.4;font-size:13px}.pw small{color:#888;font-size:11px}
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
 </style></head>
 <body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
-<div class="ft">كشف للقراءة فقط · أَبْصِر</div></div>
+<a class="pw" href="about.html" target="_blank" rel="noopener"><img src="icon-192.png" alt="" width="34" height="34"><span><b>مدعوم من أَبْصِر للمحاسبة</b><small>Powered by Absir · تعرّف على البرنامج ←</small></span></a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -68,12 +69,12 @@
     (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>';
   const back = '<button class="auto" id="bk" style="margin-bottom:10px">→ رجوع</button>';
   const wnum = d.shop.phone ? String(d.shop.phone).replace(/\D/g, '') : '';
-  const waMsg = 'مرحباً، أنا ' + d.sub.name + (d.sub.meter_no ? ' (عداد ' + d.sub.meter_no + ')' : '') + '، قمت بدفع مبلغ ';
-  const waPay = wnum ? '<a href="https://wa.me/' + wnum + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener"><button class="pri" style="width:100%;margin-top:10px">✅ أبلغ المولد بالدفع (واتساب)</button></a>' : '';
+  const waLink = amt => 'https://wa.me/' + wnum + '?text=' + encodeURIComponent('مرحباً، أنا ' + d.sub.name + (d.sub.meter_no ? ' (عداد ' + d.sub.meter_no + ')' : '') + '، أريد تسديد مبلغ ' + amt + ' ' + (cur || '') + (amt ? '' : ''));
+  const waPay = wnum ? '<a id="wp" href="' + waLink(bal > 0 ? bal : '') + '" target="_blank" rel="noopener"><button class="pri" style="width:100%;margin-top:10px">✅ أبلغ المولد بالدفع (واتساب)</button></a>' : '';
   let view = 'main';
   function draw() {
     if (view === 'pay') v.innerHTML = head + back + '<div class="card"><b>💳 الدفع</b><div class="bal" style="font-size:24px">' + balTxt + '</div>' +
-      '<p class="mut" style="line-height:1.8">ادفع المبلغ المستحق لصاحب المولد (نقداً أو بالطريقة التي يحددها لك)، ثم اضغط الزر لتبلغه بالدفع وسيسجّل دفعتك في حسابك.</p>' + waPay + (wnum ? '<p class="mut" style="margin-top:8px">رقم صاحب المولد: <b dir="ltr">' + h(d.shop.phone) + '</b></p>' : '<p class="mut">تواصل مع صاحب المولد للدفع.</p>') + '</div>';
+      '<label>المبلغ الذي تريد تسديده (' + h(cur) + ')</label><input id="pa" type="number" min="0" step="any" inputmode="decimal" value="' + (bal > 0.004 ? bal.toFixed(dec) : '') + '"><p class="mut" style="line-height:1.8">ادفع المبلغ لصاحب المولد (نقداً أو بالطريقة التي يحددها لك)، ثم اضغط الزر لتبلغه وسيسجّل دفعتك في حسابك. يمكنك تسديد جزء من المبلغ.</p>' + waPay + (wnum ? '<p class="mut" style="margin-top:8px">رقم صاحب المولد: <b dir="ltr">' + h(d.shop.phone) + '</b></p>' : '<p class="mut">تواصل مع صاحب المولد للدفع.</p>') + '</div>';
     else if (view === 'tix') v.innerHTML = head + back + form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '<div class="mut" style="margin-top:10px">لا توجد بلاغات سابقة.</div>');
     else v.innerHTML = head + '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="pri" id="gp" style="flex:1">💳 الدفع</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '<button id="gt" class="auto" style="padding:6px 12px;font-size:13px">🛠 بلاغ</button></div>' +
       '<h3 style="margin:16px 0 4px">الفواتير والحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
@@ -81,6 +82,7 @@
     if (q('bk')) q('bk').onclick = () => { view = 'main'; draw(); window.scrollTo(0, 0); };
     if (q('gp')) q('gp').onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); };
     if (q('gt')) q('gt').onclick = () => { view = 'tix'; draw(); window.scrollTo(0, 0); };
+    if (q('pa') && q('wp')) q('pa').oninput = () => { q('wp').href = waLink(q('pa').value || ''); };
     if (q('ts')) q('ts').onclick = sendTicket;
   }
   document.title = 'كشف حساب ' + d.sub.name;
