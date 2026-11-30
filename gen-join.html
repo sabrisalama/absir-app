@@ -35,7 +35,7 @@
   else { try { const r = await sb.rpc('gen_public_info', { p_slug: slug }); if (r.error) throw r.error; info = r.data; } catch (e) { return bad('تعذّر تحميل الصفحة. تحقق من الإنترنت'); } }
   if (!info || !info.ok) return bad('هذه الصفحة غير متاحة');
   const wa = (info.phone || '').replace(/[^0-9]/g, '');
-  const contact = wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><button class="auto" style="width:100%;margin-top:10px">💬 تواصل مع صاحب المولد</button></a>' : '';
+  const contact = wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><button class="auto" style="width:100%;margin-top:10px;color:inherit">💬 تواصل مع صاحب المولد</button></a>' : '';
   v.innerHTML = '<div class="top"><small>⚡ طلب اشتراك جديد</small><b>' + h(info.name) + '</b></div>' +
     '<div class="card"><label>الاسم *</label><input id="n" maxlength="60" autocomplete="name">' +
     '<label>رقم الهاتف *</label><input id="p" dir="ltr" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="05xxxxxxxx">' +
