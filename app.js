@@ -718,8 +718,10 @@ function renderDeviceLocked() {
   $app.innerHTML = authShell(`<h2>📱 ${tr('الحساب مرتبط بجهاز آخر', 'Account is linked to another device')}</h2><p class="mut">${tr('لحماية حسابك، يعمل كل مستخدم من جهاز واحد فقط. هذا الحساب مثبَّت على جهاز آخر.', 'For your security each user works from one device only. This account is bound to another device.')}</p>
    <p>${tr('إذا غيّرت جهازك: اطلب من صاحب المحل (أو من الإدارة إن كنت أنت المالك) أن يضغط «تحرير الجهاز»، ثم ادخل من الجهاز الجديد.', 'If you changed your device: ask the shop owner (or the platform team if you are the owner) to press “Release device”, then sign in from the new device.')}</p>
    <a target="_blank" rel="noopener" href="${waLink(CFG.SUPPORT_WHATSAPP, tr('مرحباً، حسابي مرتبط بجهاز آخر وأرغب بتحريره', 'Hello, my account is bound to another device, please release it'))}"><button class="gold" style="width:100%">${t('whatsapp')}</button></a>
+   <button id="rt" class="pri" style="width:100%;margin-top:10px">🔄 ${tr('جرّب مرة أخرى (بعد تحرير الجهاز)', 'Try again (after the device is released)')}</button>
    <button id="lo" style="width:100%;margin-top:10px">${t('logout')}</button>`);
   $app.querySelector('#lo').onclick = logout;
+  $app.querySelector('#rt').onclick = () => { try { loadCtx(); } catch { location.reload(); } };
 }
 async function deviceCheck() {
   if (!S.ctx || S.offline || !navigator.onLine || document.hidden || S.ctx.role === 'super_admin') return;
