@@ -1,6 +1,6 @@
 /* الإيميلات الواردة على admin@absir.app (للمدير العام فقط) — تُعرض كنص آمن */
 const MAIL = (() => {
-  const T = PP.T;
+  const T = (...a) => PP.T(...a);
   const st = () => (S.mailF || (S.mailF = { f: 'new', id: null }));
   const when = x => { try { return new Date(x).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
   const plain = m => m.body_text || String(m.body_html || '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
