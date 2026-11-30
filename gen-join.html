@@ -5,7 +5,7 @@
 <title>طلب اشتراك كهرباء</title>
 <meta property="og:title" content="اشترك في خدمة الكهرباء"><meta property="og:description" content="قدّم طلب اشتراك جديد بالمولد بخطوة واحدة"><meta property="og:image" content="icon-512.png">
 <link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="styles.css">
 <style>
  body{font-family:'Cairo',Tahoma,sans-serif}
@@ -14,7 +14,7 @@
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
  .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
 </style></head>
-<body><div class="main" style="max-width:560px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
+<body><div class="main" style="max-width:560px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut" style="color:#9aa8b6;padding:20px;text-align:center">جاري التحميل...</div></div>
 <div class="ft">أَبْصِر</div></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -22,6 +22,7 @@
 'use strict';
 (async function () {
   const v = document.getElementById('v'), C = window.APP_CONFIG;
+  if (!window.supabase) { await new Promise(r => { let n = 0; const t = setInterval(() => { if (window.supabase || ++n > 40) { clearInterval(t); r(); } }, 250); }); if (!window.supabase) { v.innerHTML = '<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">📡</div><b>تعذّر تحميل الصفحة</b><p class="mut">تحقق من الإنترنت ثم أعد فتح الرابط.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'; return; } }
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const slug = decodeURIComponent((location.hash || '').replace(/^#\/?/, '').split('/')[0] || '').trim().toLowerCase();
   const DEMO = slug === 'demo';

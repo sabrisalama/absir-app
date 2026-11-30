@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>try{var _o=location.origin+location.pathname+location.hash;var _m={id:_o,name:"أَبْصِر — مشترك المولد",short_name:"أَبْصِر مشترك",start_url:_o,scope:location.origin+location.pathname,display:"standalone",background_color:"#ffffff",theme_color:"#a15c00",lang:"ar",dir:"rtl",icons:[{src:location.origin+"/icon-192.png",sizes:"192x192",type:"image/png"},{src:location.origin+"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]};var _l=document.createElement("link");_l.rel="manifest";_l.href=URL.createObjectURL(new Blob([JSON.stringify(_m)],{type:"application/manifest+json"}));document.head.appendChild(_l)}catch(e){}</script><title>كشف حساب الكهرباء</title>
 <link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="styles.css">
 <style>
  body{font-family:'Cairo',Tahoma,sans-serif}
@@ -20,7 +20,7 @@
  .tabs{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg,#0d141b)}.tabs button{flex:1;padding:10px 4px;font-size:14px}.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.2)}.chip.bad{background:#7b241c}.chip.ok2{background:rgba(30,132,73,.55)}.total{font-size:28px;font-weight:800;margin:4px 0}.total small{font-size:15px;font-weight:600}table.st{width:100%;border-collapse:collapse;font-size:13px}table.st th,table.st td{white-space:nowrap;padding:6px 4px;text-align:right;border-bottom:1px solid var(--line,#e5e5e5)}@media print{.tabs,.pw,button,.gpi{display:none!important}}
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
 </style></head>
-<body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
+<body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut" style="color:#9aa8b6;padding:20px;text-align:center">جاري التحميل...</div></div>
 <a class="pw" href="about.html" target="_blank" rel="noopener"><img src="icon-192.png" alt="" width="18" height="18"><span><b>مدعوم من أَبْصِر للمحاسبة</b> · Powered by Absir</span></a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -28,6 +28,7 @@
 'use strict';
 (async function () {
   const v = document.getElementById('v'), C = window.APP_CONFIG;
+  if (!window.supabase) { await new Promise(r => { let n = 0; const t = setInterval(() => { if (window.supabase || ++n > 40) { clearInterval(t); r(); } }, 250); }); if (!window.supabase) { v.innerHTML = '<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">📡</div><b>تعذّر تحميل الصفحة</b><p class="mut">تحقق من الإنترنت ثم أعد فتح الرابط.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'; return; } }
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const token = (location.hash || '').replace(/^#\/?/, '').trim();
   const bad = msg => { v.innerHTML = '<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">🔒</div><b>' + h(msg) + '</b><p class="mut">تأكد من الرابط الذي وصلك من صاحب المولد، أو اطلب منه رابطاً جديداً.</p></div>'; };
