@@ -113,7 +113,7 @@ const AD = (() => {
 
   /* ---------- المشتركون ---------- */
   async function subsList(tab, v) {
-    let rows = await q(sb.from('tenants').select('id,name,slug,staff_quota,portal_allowed,online_store_allowed,is_active,is_demo,deleted_at,deletion_state,phone,created_at,subscriptions(plan,ends_on,status),profiles(full_name,role)').order('created_at', { ascending: false }));
+    let rows = await q(sb.from('tenants').select('id,name,slug,business_type,staff_quota,portal_allowed,online_store_allowed,is_active,is_demo,deleted_at,deletion_state,phone,created_at,subscriptions(plan,ends_on,status),profiles(full_name,role)').order('created_at', { ascending: false }));
     rows = rows.filter(r => r.deletion_state !== 'purged'); const sel_ = new Set();
     let flt = S.adminFlt || 'all', qs = S.adminQ || '';
     const draw = () => {
@@ -121,7 +121,7 @@ const AD = (() => {
       const cnt = k => rows.filter(r => tenantState(r) === k).length;
       tab.querySelector('#lst').innerHTML = `<div class="tw card"><table><tr>${isSup() ? '<th></th>' : ''}<th>${t('name')}</th><th>${t('owner_name')}</th><th>${t('status')}</th><th>${t('ends')}</th><th>${L('الخدمات', 'Services')}</th><th></th></tr>
        ${list.map(r => { const st = tenantState(r); const end = (r.subscriptions || []).filter(s => s.status === 'active').map(s => s.ends_on).sort().pop(); const ow = (r.profiles || []).find(p => p.role === 'owner');
-        return `<tr>${isSup() ? `<td><input type="checkbox" data-pg="${r.id}" ${sel_.has(r.id) ? 'checked' : ''} style="width:auto;min-height:0"></td>` : ''}<td><b>${h(r.name)}</b>${r.is_demo ? " 🧪" : ""}<br><small class="mut">${h(r.slug)}</small></td><td>${h(ow ? ow.full_name : '')}<br><small class="mut">${h(r.phone || '')}</small></td><td><span class="tag ${st === 'active' || st === 'trial' ? 'ok' : 'bad'}">${stLabel(st)}</span></td><td>${day(end)}</td>
+        return `<tr>${isSup() ? `<td><input type="checkbox" data-pg="${r.id}" ${sel_.has(r.id) ? 'checked' : ''} style="width:auto;min-height:0"></td>` : ''}<td><b>${h(r.name)}</b>${r.is_demo ? " 🧪" : ""}<br>${({ generator: '<span class="tag" style="background:#fef3c7;color:#92400e">⚡ مولد</span> ', delivery_company: '<span class="tag" style="background:#ffedd5;color:#9a3412">🛵 توصيل</span> ', restaurant: '🍽️ ', pharmacy: '💊 ' })[r.business_type] || ''}<small class="mut">${h(r.slug)}</small></td><td>${h(ow ? ow.full_name : '')}<br><small class="mut">${h(r.phone || '')}</small></td><td><span class="tag ${st === 'active' || st === 'trial' ? 'ok' : 'bad'}">${stLabel(st)}</span></td><td>${day(end)}</td>
          <td><small>👥 ${r.staff_quota}${r.portal_allowed ? ' · 🌐' : ''}${r.online_store_allowed ? ' · 🛍️' : ''}</small></td><td><button class="auto pri" data-d="${r.id}">${L('تفاصيل', 'Details')}</button></td></tr>`; }).join('') || `<tr><td class="mut">${t('none')}</td></tr>`}</table></div>
        <small class="mut">${L('المجموع', 'Total')}: ${list.length} / ${rows.length} · ${L('فعال', 'Active')}: ${cnt('active')} · ${L('تجريبي', 'Trial')}: ${cnt('trial')} · ${L('منتهي', 'Expired')}: ${cnt('expired')}</small>`;
       tab.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.adminTenant = b.dataset.d; render(v); });
