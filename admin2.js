@@ -68,6 +68,7 @@ const AD = (() => {
     if (!rs && (pany(['devices', 'usage']))) t_.push(['sec', '🛡️ ' + L('الأجهزة والحظر', 'Devices & bans')]);
     t_.push(['log', '🧾 ' + L('سجل العمليات', 'Activity log')]);
     if (pcan('feedback')) t_.push(['inbox', '✉️ ' + PP.T('الرسائل', 'Messages', 'Mesej')]);
+    if (isSup()) t_.push(['mail', '📧 ' + PP.T('الإيميلات', 'Emails', 'E-mel')]);
     if (pcan('feedback')) t_.push(['fb', '💬 ' + L('الشكاوي', 'Complaints')]);
     if (isSup()) t_.push(['site', '📰 ' + L('الموقع التعريفي', 'Website')]);
     if (isSup()) { t_.push(['team', '🔐 ' + L('فريق الإدارة', 'Team')]); t_.push(['set', '⚙️ ' + t('settings')]); }
@@ -104,6 +105,7 @@ const AD = (() => {
       if (S.adminTab === 'sec') return security(tab);
       if (S.adminTab === 'log') return logTab(tab);
       if (S.adminTab === 'inbox') { S.ibF = null; return IB.mount(tab); }
+      if (S.adminTab === 'mail') { S.mailF = null; return MAIL.mount(tab); }
       if (S.adminTab === 'fb') return PG.adminFeedback(tab);
       if (S.adminTab === 'site') return SITE.edit(tab);
       if (S.adminTab === 'team') return team(tab);
