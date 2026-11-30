@@ -40,6 +40,7 @@ ul{margin:6px 0;padding-inline-start:22px}
   const C = window.APP_CONFIG; let LANG = 'ar', TAB = location.hash === '#privacy' ? 'p' : 't';
   try { const l = localStorage.getItem('lang'); if (l === 'en') LANG = 'en'; } catch (e) { }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mail = () => C.SUPPORT_EMAIL ? `<a class="wa" dir="ltr" href="mailto:${esc(C.SUPPORT_EMAIL)}">${esc(C.SUPPORT_EMAIL)}</a>` : '';
   const wa = () => { const n = String(C.SUPPORT_WHATSAPP || '').replace(/\D/g, ''); return n ? `<a class="wa" dir="ltr" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp ${esc(C.SUPPORT_WHATSAPP_SHOW || '+' + n)}</a>` : ''; };
   const D = {
     ar: {
@@ -102,7 +103,7 @@ ul{margin:6px 0;padding-inline-start:22px}
     document.getElementById('back').textContent = d.back; const b1 = document.getElementById('t1'), b2 = document.getElementById('t2');
     b1.textContent = d.t1; b2.textContent = d.t2; b1.className = TAB === 't' ? 'on' : ''; b2.className = TAB === 'p' ? 'on' : '';
     const secs = TAB === 't' ? d.t : d.p;
-    document.getElementById('doc').innerHTML = `<h1>${esc(TAB === 't' ? d.t1 : d.t2)}</h1><div class="mut">${esc(C.APP_NAME || '')} · ${esc(d.upd)}</div>` + secs.map(s => `<h2>${esc(s[0])}</h2><p>${esc(s[1])}</p>`).join('') + `<p>${wa()}</p>`;
+    document.getElementById('doc').innerHTML = `<h1>${esc(TAB === 't' ? d.t1 : d.t2)}</h1><div class="mut">${esc(C.APP_NAME || '')} · ${esc(d.upd)}</div>` + secs.map(s => `<h2>${esc(s[0])}</h2><p>${esc(s[1])}</p>`).join('') + `<p>${wa()} ${mail()}</p>`;
     document.title = (TAB === 't' ? d.t1 : d.t2) + ' — ' + (C.APP_NAME || '');
     document.querySelectorAll('[data-l]').forEach(x => x.style.fontWeight = x.dataset.l === LANG ? '800' : '400');
   }
