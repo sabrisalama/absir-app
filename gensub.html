@@ -17,6 +17,7 @@
  .it small{color:#777;display:block;margin-top:3px;line-height:1.5}
  .r2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}.r2 b.big{font-size:16px}.sep{border-top:1px dashed #ccc;margin:4px 0}
  .pw{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px auto 6px;text-decoration:none;color:#888;font-size:11px}.pw img{border-radius:5px}.pw b{color:#aaa;font-weight:600}
+ .tabs{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg,#0d141b)}.tabs button{flex:1;padding:10px 4px;font-size:14px}.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.2)}.chip.bad{background:#7b241c}.chip.ok2{background:rgba(30,132,73,.55)}.total{font-size:28px;font-weight:800;margin:4px 0}.total small{font-size:15px;font-weight:600}table.st{width:100%;border-collapse:collapse;font-size:13px}table.st th,table.st td{white-space:nowrap;padding:6px 4px;text-align:right;border-bottom:1px solid var(--line,#e5e5e5)}@media print{.tabs,.pw,button,.gpi{display:none!important}}
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
 </style></head>
 <body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
@@ -41,6 +42,7 @@
   if (!d || !d.ok) return bad('الرابط غير صحيح أو انتهى');
   const dec = Number.isFinite(+d.shop.decimals) ? +d.shop.decimals : 2, cur = d.shop.currency || '';
   const money = x => Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + h(cur);
+  const num2 = x => Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const n2 = x => Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const day = s => String(s || '').slice(0, 10);
   const bal = Number(d.balance || 0);
@@ -66,8 +68,7 @@
   const KT = { fault: 'عطل', other: 'استفسار' }, ST = { open: 'مفتوح', assigned: 'قيد المعالجة', done: 'تم', cancelled: 'ملغى' };
   const tix = (d.tickets || []).map(k => '<div class="it"><div class="r"><b>🛠 ' + h(KT[k.kind] || k.kind) + ' #' + h(k.no) + '</b><span>' + h(ST[k.status] || k.status) + '</span></div><small>' + h(day(k.at)) + ' · ' + h(String(k.description || '').replace(/^📲 من المشترك: /, '')) + '</small>' + (k.note ? '<small>رد المولد: ' + h(k.note) + '</small>' : '') + '</div>').join('');
   const form = '<div class="card" style="margin-top:12px"><b>🛠 بلاغ عطل أو استفسار</b><select id="tk" style="margin-top:8px"><option value="fault">عطل (انقطاع، مشكلة بالعداد…)</option><option value="other">استفسار</option></select><textarea id="td" rows="3" maxlength="300" placeholder="اكتب المشكلة باختصار" style="margin-top:8px;width:100%"></textarea><button class="pri" id="ts" style="width:100%;margin-top:8px">إرسال البلاغ</button></div>';
-  const head = '<div class="top"><small>' + h(d.shop.name) + '</small><b>' + h(d.sub.name) + '</b><small>' + (d.sub.meter_no ? 'عداد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? h(d.sub.address) : '') + '</small><div class="bal">' + balTxt + '</div>' +
-    (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>';
+  const head = '<div class="top"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>⚡ ' + h(d.shop.name) + '</small>' + (d.sub.status === 'suspended' ? '<span class="chip bad">⏸ موقوف</span>' : '<span class="chip ok2">● الخدمة فعّالة</span>') + '</div><b>' + h(d.sub.name) + '</b><small>مشترك رقم ' + h(d.sub.no) + ' · ' + (d.sub.kind === 'metered' ? 'اشتراك بالعدّاد' : 'اشتراك شهري ثابت') + '</small><small>' + (d.sub.meter_no ? '🔌 عدّاد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? '📍 ' + h(d.sub.address) : '') + '</small></div>';
   const back = '<button class="auto" id="bk" style="margin-bottom:10px">→ رجوع</button>';
   const wnum = d.shop.phone ? String(d.shop.phone).replace(/\D/g, '') : '';
   let payImg = null, payData = null;
@@ -89,38 +90,49 @@
       alert('✓ تم إرسال الإبلاغ لصاحب المولد، وسيؤكّده عند وصول الحوالة'); payImg = null; await loadPay(); g('pb').value = ''; g('pr').value = ''; g('pn').value = ''; btn.disabled = false; }
     catch (e) { btn.disabled = false; alert('تعذّر الإرسال. تحقق من الإنترنت'); }
   }
+  const invDetail = i => { let x = '';
+    if (i.prev != null) x += rowT('القراءة القديمة', n2(i.prev)) + rowT('القراءة الجديدة', n2(i.curr)) + rowT('الكمية المستهلكة', n2(i.kwh) + ' ك.و') + rowT('سعر الكيلو', money(i.price)) + rowT('ثمن الاستهلاك', money(i.usage));
+    else x += rowT('مبلغ ثابت', money(i.usage));
+    if (Number(i.topup)) x += rowT('تكملة للحد الأدنى', money(i.topup));
+    (i.fees || []).forEach(f => { x += rowT('➕ ' + h(f.name), money(f.amount)); });
+    if (Number(i.entry_fee)) x += rowT('➕ رسم اشتراك', money(i.entry_fee));
+    if (Number(i.charges)) x += rowT('➕ رسوم/تسويات', money(i.charges));
+    return x + '<div class="sep"></div>' + rowT('مبلغ الفاتورة', money(i.amount), 'big'); };
   let view = 'main';
+  // كشف الحساب (من الأقدم للأحدث) برصيد جارٍ
+  const sorted = (d.items || []).slice().reverse(); let netSum = 0; sorted.forEach(i => { netSum += (i.type === 'invoice' ? 1 : -1) * Number(i.amount || 0); });
+  const opening = Math.round((bal - netSum) * 100) / 100; let rb = opening;
+  const stRows = (Math.abs(opening) > 0.004 ? [{ date: '', desc: 'رصيد سابق', debit: opening > 0 ? opening : 0, credit: opening < 0 ? -opening : 0, balance: opening }] : []).concat(sorted.map(i => { const dr = i.type === 'invoice' ? Number(i.amount) : 0, cr = i.type === 'invoice' ? 0 : Number(i.amount); rb = Math.round((rb + dr - cr) * 100) / 100; return { date: day(i.at), desc: i.type === 'invoice' ? 'فاتورة #' + i.no : 'دفعة #' + i.no, debit: dr, credit: cr, balance: rb }; }));
+  const statusChip = d.sub.status === 'suspended' ? '<span class="chip bad">⏸ موقوف</span>' : '<span class="chip ok2">⚡ الخدمة فعّالة</span>';
+  const kindTxt = d.sub.kind === 'metered' ? 'اشتراك بالعدّاد' : 'اشتراك شهري ثابت';
+  const tabs = () => '<div class="tabs"><button data-t="main" class="' + (view === 'main' ? 'pri' : '') + '">📄 حسابي</button><button data-t="pay" class="' + (view === 'pay' ? 'pri' : '') + '">💳 تسديد دفعة</button><button data-t="tix" class="' + (view === 'tix' ? 'pri' : '') + '">🛠 بلاغاتي</button></div>';
   function draw() {
-    if (view === 'pay') { v.innerHTML = head + back + '<div class="card"><b>💳 تسديد دفعة</b><p class="mut" style="line-height:1.8">حوّل المبلغ إلى حساب صاحب المولد من بنكك أو محفظتك، ثم أبلغه هنا. يصله التنبيه فوراً، وعند التأكد من وصول الحوالة تُسجَّل في حسابك.</p><div id="pinfo"></div>' +
+    const body = view === 'pay' ? payHtml() : view === 'tix' ? form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '<div class="mut" style="margin-top:10px">لا توجد بلاغات سابقة.</div>') : mainHtml();
+    v.innerHTML = head + tabs() + body;
+    const q = id => document.getElementById(id);
+    v.querySelectorAll('.tabs [data-t]').forEach(b => b.onclick = () => { view = b.dataset.t; draw(); if (view === 'pay') loadPay(); });
+    document.querySelectorAll('.gpi').forEach(b => b.onclick = () => { view = 'pay'; draw(); loadPay(); window.scrollTo(0, 0); });
+    if (q('prt')) q('prt').onclick = () => window.print();
+    if (q('gs')) { q('gs').onclick = sendPay; q('pi').onchange = async e => { if (!e.target.files[0]) return; try { payImg = await photo(e.target.files[0]); q('pok').textContent = '✓'; } catch { payImg = null; alert('الصورة كبيرة جداً'); } }; }
+    if (q('ts')) q('ts').onclick = sendTicket;
+    if (view === 'pay') loadPay();
+  }
+  function payHtml() {
+    return '<div class="card"><b>💳 تسديد دفعة</b><p class="mut" style="line-height:1.8">حوّل المبلغ إلى حساب صاحب المولد من بنكك أو محفظتك، ثم أبلغه هنا. يصله التنبيه فوراً، وعند التأكد من وصول الحوالة تُسجَّل في حسابك.</p><div id="pinfo"></div>' +
       '<label>المبلغ المحوَّل (' + h(cur) + ')</label><input id="pa" type="number" min="0" step="any" inputmode="decimal" value="' + (bal > 0.004 ? bal.toFixed(dec) : '') + '">' +
       '<label>البنك أو المحفظة</label><input id="pb" maxlength="80"><label>اسم صاحب الحوالة</label><input id="pp" maxlength="80" value="' + h(d.sub.name || '') + '">' +
       '<label>تاريخ الحوالة</label><input id="pd" type="date" value="' + new Date().toISOString().slice(0, 10) + '" max="' + new Date().toISOString().slice(0, 10) + '">' +
       '<label>رقم العملية (اختياري)</label><input id="pr" maxlength="60" dir="ltr"><label>صورة إشعار الحوالة (اختياري) <span id="pok" class="okc"></span></label><input id="pi" type="file" accept="image/*"><label>ملاحظة</label><input id="pn" maxlength="300">' +
-      '<button class="pri" id="gs" style="width:100%;margin-top:12px">إرسال إبلاغ الدفع</button>' + (wnum ? '<a href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%;margin-top:8px">💬 تواصل مع صاحب المولد</button></a>' : '') + '</div><div id="pnl"></div>'; loadPay(); }
-    else if (view === 'tix') v.innerHTML = head + back + form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '<div class="mut" style="margin-top:10px">لا توجد بلاغات سابقة.</div>');
-    else v.innerHTML = head + '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="pri" id="gp" style="flex:1">💳 تسديد</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '<button id="gt" class="auto" style="padding:6px 12px;font-size:13px">🛠 بلاغ</button></div>' +
-      '<h3 style="margin:16px 0 4px">الفواتير والحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
-    const q = id => document.getElementById(id);
-    document.querySelectorAll('.gpi').forEach(b => b.onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); });
-    if (q('bk')) q('bk').onclick = () => { view = 'main'; draw(); window.scrollTo(0, 0); };
-    if (q('gp')) q('gp').onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); };
-    if (q('gt')) q('gt').onclick = () => { view = 'tix'; draw(); window.scrollTo(0, 0); };
-    if (q('gs')) { q('gs').onclick = sendPay; q('pi').onchange = async e => { if (!e.target.files[0]) return; try { payImg = await photo(e.target.files[0]); q('pok').textContent = '✓'; } catch { payImg = null; alert('الصورة كبيرة جداً'); } }; }
-    if (q('ts')) q('ts').onclick = sendTicket;
+      '<button class="pri" id="gs" style="width:100%;margin-top:12px">إرسال إبلاغ الدفع</button>' + (wnum ? '<a href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%;margin-top:8px">💬 تواصل مع صاحب المولد</button></a>' : '') + '</div><div id="pnl"></div>';
   }
-  document.title = 'كشف حساب ' + d.sub.name;
-  try { // اسم المحل وشعاره للتطبيق المثبّت (وإلا شعار أبصر)
-    const lg = d.shop.logo ? C.SUPABASE_URL + '/storage/v1/object/public/product-images/' + encodeURI(d.shop.logo) : '';
-    const ty = /\.jpe?g$/i.test(d.shop.logo || '') ? 'image/jpeg' : /\.webp$/i.test(d.shop.logo || '') ? 'image/webp' : 'image/png';
-    const ic = lg ? [{ src: lg, sizes: '192x192', type: ty, purpose: 'any' }, { src: lg, sizes: '512x512', type: ty, purpose: 'any' }] : [{ src: location.origin + '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: location.origin + '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }];
-    const o = location.origin + location.pathname + location.hash, nm = String(d.shop.name || 'المولد').slice(0, 45);
-    const m = { id: o, name: nm, short_name: nm.slice(0, 12), start_url: o, scope: location.origin + location.pathname, display: 'standalone', background_color: '#ffffff', theme_color: '#a15c00', lang: 'ar', dir: 'rtl', icons: ic };
-    const old = document.querySelector('link[rel=manifest]'); if (old) old.remove();
-    const l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })); document.head.appendChild(l);
-    if (lg) { document.querySelectorAll('link[rel=icon]').forEach(x => x.remove()); const i = document.createElement('link'); i.rel = 'icon'; i.href = lg; document.head.appendChild(i); const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = lg; document.head.appendChild(a); }
-    const at = document.createElement('meta'); at.name = 'apple-mobile-web-app-title'; at.content = nm; document.head.appendChild(at);
-  } catch (e) { }
-  const sbx = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  function mainHtml() {
+    const invs = (d.items || []).filter(i => i.type === 'invoice'), pays = (d.items || []).filter(i => i.type !== 'invoice');
+    return '<div class="card"><div class="mut">رصيدك</div><div class="total ' + (bal > 0.004 ? 'due' : 'okc') + '">' + money(Math.abs(bal)) + ' <small>' + (bal > 0.004 ? 'عليك' : bal < -0.004 ? 'لك' : '') + '</small></div>' + (bal > 0.004 ? '<button class="pri gpi" style="width:100%;margin-top:8px">💳 تسديد</button>' : '') + '</div>' +
+      '<div class="card"><h3>🧾 فواتيري</h3>' + (invs.map((i, k) => '<details style="margin-bottom:8px"' + (k === 0 ? ' open' : '') + '><summary>#' + h(i.no) + ' · ' + h(day(i.at)) + ' · <b>' + money(i.amount) + '</b></summary>' + invDetail(i) + '</details>').join('') || '<span class="mut">لا توجد فواتير بعد.</span>') + '</div>' +
+      '<div class="card"><h3>💵 دفعاتي</h3>' + (pays.map(p => '<div>' + h(day(p.at)) + ' · <b class="okc">' + money(p.amount) + '</b></div>').join('') || '<span class="mut">لا توجد دفعات بعد.</span>') + '</div>' +
+      '<div class="card" style="overflow:auto"><h3>كشف الحساب <small class="mut">(' + h(cur) + ')</small></h3><table class="st"><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>' + stRows.map(r => '<tr><td>' + h(r.date) + '</td><td>' + h(r.desc) + '</td><td>' + (r.debit ? num2(r.debit) : '') + '</td><td class="okc">' + (r.credit ? num2(r.credit) : '') + '</td><td>' + num2(r.balance) + '</td></tr>').join('') + '</table></div>' +
+      '<div class="row" style="gap:8px"><button class="gold" id="prt" style="flex:1">🖨 طباعة / حفظ PDF</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '</div>';
+  }
   async function sendTicket() { const ts = document.getElementById('ts');
     const txt = document.getElementById('td').value.trim(); if (txt.length < 3) return alert('اكتب وصف المشكلة');
     if (DEMO) return alert('هذه صفحة تجريبية: في الصفحة الحقيقية يصل البلاغ لصاحب المولد.');
