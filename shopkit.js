@@ -23,8 +23,9 @@ const Shop = (() => {
           out[sz] = c.toDataURL('image/png');
         }); res(out);
       };
-      if (!logo) return mk(null);
-      const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { mk(im); } catch { mk(null); } }; im.onerror = () => mk(null); im.src = logo;
+      const DEF = { 192: location.origin + '/icon-192.png', 512: location.origin + '/icon-512.png' };
+      if (!logo) return res(DEF);
+      const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { mk(im); } catch { res(DEF); } }; im.onerror = () => res(DEF); im.src = logo;
     });
   }
   async function setup(o) {
@@ -33,7 +34,7 @@ const Shop = (() => {
     const cap = document.createElement('meta'); cap.name = 'mobile-web-app-capable'; cap.content = 'yes'; document.head.appendChild(cap);
     try {
       const ic = await iconFor(name, o.logo); const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-      const man = { name, short_name: name.length > 12 ? name.slice(0, 12) : name, start_url: location.origin + location.pathname + location.hash, scope: location.origin + location.pathname, display: 'standalone', background_color: '#eef2f6', theme_color: '#0b2239', lang: LGX(), dir: LGX() === 'ar' ? 'rtl' : 'ltr', icons: [{ src: ic[192], sizes: '192x192', type: 'image/png' }, { src: ic[512], sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
+      const man = { id: location.origin + location.pathname + location.hash, name, short_name: name.length > 12 ? name.slice(0, 12) : name, start_url: location.origin + location.pathname + location.hash, scope: location.origin + location.pathname, display: 'standalone', background_color: '#eef2f6', theme_color: '#0b2239', lang: LGX(), dir: LGX() === 'ar' ? 'rtl' : 'ltr', icons: [{ src: ic[192], sizes: '192x192', type: 'image/png' }, { src: ic[512], sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
       let l = document.querySelector('link[rel=manifest]'); if (!l) { l = document.createElement('link'); l.rel = 'manifest'; document.head.appendChild(l); }
       l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
       let a = document.querySelector('link[rel=apple-touch-icon]'); if (!a) { a = document.createElement('link'); a.rel = 'apple-touch-icon'; document.head.appendChild(a); } a.href = ic[192];
