@@ -49,5 +49,14 @@ const MAIL = (() => {
       } catch (e) { er.textContent = '⚠️ ' + (e.message || e); er.style.display = ''; b.disabled = false; }
     };
   }
-  return { mount };
+  /* عدّاد الرسائل غير المقروءة بجانب التبويب */
+  async function badge() {
+    const btn = document.querySelector('button[data-tab="mail"]'); if (!btn || S.offline || !navigator.onLine) return;
+    let n = 0; try { const q0 = S.quiet; S.quiet = true; try { n = Number(await rpc('mail_unread')) || 0; } finally { S.quiet = q0; } } catch (e) { return; }
+    let b = btn.querySelector(':scope > .mbd');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'bd mbd'; b.style.cssText = 'display:inline-block;margin-inline-start:4px'; btn.appendChild(b); }
+    b.textContent = n;
+  }
+  return { mount, badge };
 })();

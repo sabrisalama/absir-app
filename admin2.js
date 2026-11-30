@@ -79,6 +79,7 @@ const AD = (() => {
     let pend = 0;
     v.innerHTML = `<div class="row" style="margin-bottom:10px;flex-wrap:wrap">${T.map(x => `<button data-tab="${x[0]}" class="${S.adminTab === x[0] ? 'pri' : ''}">${x[1]}${x[0] === 'pays' && pend ? ` (${pend})` : ''}</button>`).join('')}<button class="auto" id="lg2">${LNAME[nextLang(LANG)]}</button></div><div id="tab"></div>`;
     v.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.adminTab = b.dataset.tab; S.adminTenant = null; render(v); });
+    try { if (isSup() && typeof MAIL !== 'undefined') MAIL.badge(); } catch (e) { }
     v.querySelector('#lg2').onclick = () => { setLang(nextLang(LANG)); window.render(); };
     const tab = v.querySelector('#tab'); tab.innerHTML = `<div class="card mut">${t('loading')}</div>`;
     if (pcan('payments')) { const myTab = S.adminTab; (() => { let qq = sb.from('payment_requests').select('id').eq('status', 'pending'); try { if (qq.abortSignal) qq = qq.abortSignal(AbortSignal.timeout(8000)); } catch { } return qq; })().then(r => { const n = (r.data || []).length; const bt = v.querySelector('[data-tab="pays"]'); if (bt && n && S.adminTab === myTab && !bt.textContent.includes('(')) bt.textContent += ` (${n})`; }, () => { }); }
