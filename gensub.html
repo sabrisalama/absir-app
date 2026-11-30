@@ -15,6 +15,7 @@
  .it{background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:10px 12px;margin-top:8px}
  .it .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
  .it small{color:#777;display:block;margin-top:3px;line-height:1.5}
+ .r2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}.r2 b.big{font-size:16px}.sep{border-top:1px dashed #ccc;margin:4px 0}
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
 </style></head>
 <body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
@@ -44,21 +45,47 @@
   const bal = Number(d.balance || 0);
   const balTxt = bal > 0.004 ? '<span class="due">عليك ' + money(bal) + '</span>' : bal < -0.004 ? '<span class="okc">لك رصيد ' + money(-bal) + '</span>' : '<span class="okc">لا يوجد مبلغ مستحق ✓</span>';
   const wa = d.shop.phone ? '<a href="https://wa.me/' + String(d.shop.phone).replace(/\D/g, '') + '" target="_blank" rel="noopener"><button style="width:100%;margin-top:10px">💬 تواصل مع ' + h(d.shop.name) + '</button></a>' : '';
-  const items = (d.items || []).map(i => i.type === 'invoice'
-    ? '<div class="it"><div class="r"><b>🧾 فاتورة #' + h(i.no) + '</b><span>' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small><small>' +
-      (i.prev != null ? 'القراءة ' + n2(i.prev) + ' ← ' + n2(i.curr) + ' = ' + n2(i.kwh) + ' ك.و × ' + n2(i.price) + ' = ' + money(i.usage) : 'مبلغ ثابت ' + money(i.usage)) +
-      (Number(i.topup) ? ' · تكملة للحد الأدنى ' + money(i.topup) : '') + (i.fees || []).map(f => ' · ' + h(f.name) + ' ' + money(f.amount)).join('') +
-      (Number(i.entry_fee) ? ' · رسم اشتراك ' + money(i.entry_fee) : '') + (Number(i.charges) ? ' · رسوم/تسويات ' + money(i.charges) : '') + '</small></div>'
-    : '<div class="it"><div class="r"><b>💵 دفعة #' + h(i.no) + '</b><span class="okc">' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small></div>').join('');
+  const rowT = (k, val, cls) => '<div class="r2"><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
+  let run = bal;
+  const items = (d.items || []).map(i => {
+    const after = run, amt = Number(i.amount || 0); run = i.type === 'invoice' ? run - amt : run + amt;
+    if (i.type !== 'invoice') return '<div class="it"><div class="r"><b>💵 دفعة #' + h(i.no) + '</b><span class="okc">' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small></div>';
+    const before = run; let x = '';
+    if (i.prev != null) x += rowT('القراءة القديمة', n2(i.prev)) + rowT('القراءة الجديدة', n2(i.curr)) + rowT('الكمية المستهلكة', n2(i.kwh) + ' ك.و') + rowT('سعر الكيلو', money(i.price)) + rowT('ثمن الاستهلاك', money(i.usage));
+    else x += rowT('مبلغ ثابت', money(i.usage));
+    if (Number(i.topup)) x += rowT('تكملة للحد الأدنى', money(i.topup));
+    (i.fees || []).forEach(f => { x += rowT('➕ ' + h(f.name), money(f.amount)); });
+    if (Number(i.entry_fee)) x += rowT('➕ رسم اشتراك', money(i.entry_fee));
+    if (Number(i.charges)) x += rowT('➕ رسوم/تسويات', money(i.charges));
+    x += '<div class="sep"></div>' + rowT('مبلغ الفاتورة', money(amt), 'big');
+    if (Math.abs(before) > 0.004) x += rowT(before > 0 ? 'رصيد سابق عليكم' : 'رصيد سابق لكم', money(Math.abs(before)));
+    x += rowT('الإجمالي عليكم', after > 0.004 ? money(after) : '0', after > 0.004 ? 'due' : 'okc');
+    return '<div class="it"><div class="r"><b>🧾 فاتورة #' + h(i.no) + '</b><small style="margin:0">' + h(day(i.at)) + '</small></div><div style="margin-top:6px">' + x + '</div></div>'; }).join('');
   const KT = { fault: 'عطل', other: 'استفسار' }, ST = { open: 'مفتوح', assigned: 'قيد المعالجة', done: 'تم', cancelled: 'ملغى' };
   const tix = (d.tickets || []).map(k => '<div class="it"><div class="r"><b>🛠 ' + h(KT[k.kind] || k.kind) + ' #' + h(k.no) + '</b><span>' + h(ST[k.status] || k.status) + '</span></div><small>' + h(day(k.at)) + ' · ' + h(String(k.description || '').replace(/^📲 من المشترك: /, '')) + '</small>' + (k.note ? '<small>رد المولد: ' + h(k.note) + '</small>' : '') + '</div>').join('');
   const form = '<div class="card" style="margin-top:12px"><b>🛠 بلاغ عطل أو استفسار</b><select id="tk" style="margin-top:8px"><option value="fault">عطل (انقطاع، مشكلة بالعداد…)</option><option value="other">استفسار</option></select><textarea id="td" rows="3" maxlength="300" placeholder="اكتب المشكلة باختصار" style="margin-top:8px;width:100%"></textarea><button class="pri" id="ts" style="width:100%;margin-top:8px">إرسال البلاغ</button></div>';
-  v.innerHTML = '<div class="top"><small>' + h(d.shop.name) + '</small><b>' + h(d.sub.name) + '</b><small>' + (d.sub.meter_no ? 'عداد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? h(d.sub.address) : '') + '</small><div class="bal">' + balTxt + '</div>' +
-    (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>' + wa +
-    form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '') +     '<h3 style="margin:16px 0 4px">الحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
+  const head = '<div class="top"><small>' + h(d.shop.name) + '</small><b>' + h(d.sub.name) + '</b><small>' + (d.sub.meter_no ? 'عداد ' + h(d.sub.meter_no) + ' · ' : '') + (d.sub.address ? h(d.sub.address) : '') + '</small><div class="bal">' + balTxt + '</div>' +
+    (d.sub.status === 'suspended' ? '<small>⚠️ الاشتراك موقوف حالياً</small>' : '') + '</div>';
+  const back = '<button class="auto" id="bk" style="margin-bottom:10px">→ رجوع</button>';
+  const wnum = d.shop.phone ? String(d.shop.phone).replace(/\D/g, '') : '';
+  const waMsg = 'مرحباً، أنا ' + d.sub.name + (d.sub.meter_no ? ' (عداد ' + d.sub.meter_no + ')' : '') + '، قمت بدفع مبلغ ';
+  const waPay = wnum ? '<a href="https://wa.me/' + wnum + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener"><button class="pri" style="width:100%;margin-top:10px">✅ أبلغ المولد بالدفع (واتساب)</button></a>' : '';
+  let view = 'main';
+  function draw() {
+    if (view === 'pay') v.innerHTML = head + back + '<div class="card"><b>💳 الدفع</b><div class="bal" style="font-size:24px">' + balTxt + '</div>' +
+      '<p class="mut" style="line-height:1.8">ادفع المبلغ المستحق لصاحب المولد (نقداً أو بالطريقة التي يحددها لك)، ثم اضغط الزر لتبلغه بالدفع وسيسجّل دفعتك في حسابك.</p>' + waPay + (wnum ? '<p class="mut" style="margin-top:8px">رقم صاحب المولد: <b dir="ltr">' + h(d.shop.phone) + '</b></p>' : '<p class="mut">تواصل مع صاحب المولد للدفع.</p>') + '</div>';
+    else if (view === 'tix') v.innerHTML = head + back + form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '<div class="mut" style="margin-top:10px">لا توجد بلاغات سابقة.</div>');
+    else v.innerHTML = head + '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="pri" id="gp" style="flex:1">💳 الدفع</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '<button id="gt" class="auto" style="padding:6px 12px;font-size:13px">🛠 بلاغ</button></div>' +
+      '<h3 style="margin:16px 0 4px">الفواتير والحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
+    const q = id => document.getElementById(id);
+    if (q('bk')) q('bk').onclick = () => { view = 'main'; draw(); window.scrollTo(0, 0); };
+    if (q('gp')) q('gp').onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); };
+    if (q('gt')) q('gt').onclick = () => { view = 'tix'; draw(); window.scrollTo(0, 0); };
+    if (q('ts')) q('ts').onclick = sendTicket;
+  }
   document.title = 'كشف حساب ' + d.sub.name;
   const sbx = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-  const ts = document.getElementById('ts'); if (ts) ts.onclick = async () => {
+  async function sendTicket() { const ts = document.getElementById('ts');
     const txt = document.getElementById('td').value.trim(); if (txt.length < 3) return alert('اكتب وصف المشكلة');
     if (DEMO) return alert('هذه صفحة تجريبية: في الصفحة الحقيقية يصل البلاغ لصاحب المولد.');
     ts.disabled = true;
@@ -67,6 +94,7 @@
       if (x.ok) { alert('تم إرسال بلاغك رقم ' + x.no + ' ✅ سيتواصل معك صاحب المولد'); location.reload(); return; }
       alert(x.err === 'limit' ? 'لديك 3 بلاغات مفتوحة. انتظر معالجتها أولاً' : x.err === 'short' ? 'اكتب وصفاً أوضح' : 'تعذّر إرسال البلاغ'); }
     catch (e) { alert('تعذّر الإرسال. تحقق من الإنترنت'); }
-    ts.disabled = false; };
+    ts.disabled = false; }
+  draw();
 })();
 </script></body></html>
