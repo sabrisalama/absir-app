@@ -11,7 +11,11 @@ const sbFetch = (u, o) => {
   if (o && o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', () => c.abort()); }
   return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(tm));
 };
-const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: sbFetch } });
+const AMODE = ['delivery', 'generator', 'admin', 'agent', 'cashbox', 'agentmgr'].includes(window.ABSIR_MODE) ? window.ABSIR_MODE : 'shop';
+const AUTHKEY = AMODE === 'shop' ? undefined : 'sb-absir-' + AMODE + '-auth-token';
+const isMyAuthKey = k => AMODE === 'shop' ? (/^sb-.*-auth-token$/.test(k) && !/^sb-absir-/.test(k)) : k === AUTHKEY;
+const UIDK = 'absir_uid' + (AMODE === 'shop' ? '' : '_' + AMODE), TIDK = 'absir_tid' + (AMODE === 'shop' ? '' : '_' + AMODE);
+const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, ...(AUTHKEY ? { storageKey: AUTHKEY } : {}) }, global: { fetch: sbFetch } });
 const $app = document.getElementById('app');
 const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTYzOTVjIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiMwYjIyMzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNjEzMWYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjhlM2ExIi8+PHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiNlMmI4NGQiLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjYjk4YTIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjFkMjdhIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnZDIiIHgxPSIwIiB5MT0iMSIgeDI9IjAiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNhOTdjMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYmU5YjAiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImlyIiBjeD0iLjUiIGN5PSIuNCIgcj0iLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFkNGE3MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3MWEyYiIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2wiIGN4PSIuMyIgY3k9Ii4xIiByPSIuOSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9Ii4yMiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxjbGlwUGF0aCBpZD0iaXJpcyI+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjcwIiByPSI4OCIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJleWUiPjxwYXRoIGQ9Ik01NiAyNzBDMTI4IDE2OCAyMDAgMTI4IDI1NiAxMjhzMTI4IDQwIDIwMCAxNDJjLTcyIDEwMi0xNDQgMTQyLTIwMCAxNDJTMTI4IDM3MiA1NiAyNzB6Ii8+PC9jbGlwUGF0aD4KPC9kZWZzPgo8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4KPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjQ5NiIgaGVpZ2h0PSI0OTYiIHJ4PSIxMTIiIGZpbGw9InVybCgjZ2wpIi8+CjxyZWN0IHg9IjIyIiB5PSIyMiIgd2lkdGg9IjQ2OCIgaGVpZ2h0PSI0NjgiIHJ4PSI5OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dkKSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIuOSIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZ2QpIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iOSI+CjxwYXRoIGQ9Ik0xNTAgMTEyUTI1NiA0NCAzNjIgMTEyIiBvcGFjaXR5PSIuOTUiLz48cGF0aCBkPSJNMTk2IDkyUTI1NiA2MiAzMTYgOTIiIG9wYWNpdHk9Ii42IiBzdHJva2Utd2lkdGg9IjYiLz48L2c+CjxwYXRoIGQ9Ik01NiAyNzBDMTI4IDE2OCAyMDAgMTI4IDI1NiAxMjhzMTI4IDQwIDIwMCAxNDJjLTcyIDEwMi0xNDQgMTQyLTIwMCAxNDJTMTI4IDM3MiA1NiAyNzB6IiBmaWxsPSJ1cmwoI2dkKSIvPgo8cGF0aCBkPSJNNzggMjcwQzE0MCAxODggMjA0IDE1MiAyNTYgMTUyczExNiAzNiAxNzggMTE4Yy02MiA4Mi0xMjYgMTE4LTE3OCAxMThTMTQwIDM1MiA3OCAyNzB6IiBmaWxsPSIjMGIyMjM5Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI3MCIgcj0iOTIiIGZpbGw9InVybCgjaXIpIi8+CjxnIGNsaXAtcGF0aD0idXJsKCNpcmlzKSIgZmlsbD0idXJsKCNnZDIpIj48cmVjdCB4PSIxOTYiIHk9IjI5MiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjYwIiByeD0iNiIvPjxyZWN0IHg9IjIzMCIgeT0iMjY4IiB3aWR0aD0iMjQiIGhlaWdodD0iODQiIHJ4PSI2Ii8+PHJlY3QgeD0iMjY0IiB5PSIyNDYiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxMDYiIHJ4PSI2Ii8+PHJlY3QgeD0iMjk4IiB5PSIyMjAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxMzIiIHJ4PSI2Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNzAiIHI9IjkyIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZ2QpIiBzdHJva2Utd2lkdGg9IjkiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjcwIiByPSI3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTJiODRkIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjIiLz4KPC9zdmc+Cg==';
 const LOGO_BW = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgMzQwIj48cGF0aCBkPSJNMjQgMTcwQzExMiA1MiAxOTAgMTIgMjU2IDEyczE0NCA0MCAyMzIgMTU4Yy04OCAxMTgtMTY2IDE1OC0yMzIgMTU4UzExMiAyODggMjQgMTcweiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMTcwIiByPSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjE4Ii8+PGNsaXBQYXRoIGlkPSJjIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIxNzAiIHI9Ijg0Ii8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjYykiIGZpbGw9IiMwMDAiPjxyZWN0IHg9IjE5NCIgeT0iMTk2IiB3aWR0aD0iMjgiIGhlaWdodD0iODAiIHJ4PSI2Ii8+PHJlY3QgeD0iMjMwIiB5PSIxNjYiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxMTAiIHJ4PSI2Ii8+PHJlY3QgeD0iMjY2IiB5PSIxNDAiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxMzYiIHJ4PSI2Ii8+PHJlY3QgeD0iMzAyIiB5PSIxMDYiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNzAiIHJ4PSI2Ii8+PC9nPjwvc3ZnPg==';
@@ -327,7 +331,7 @@ const Off = (() => {
   };
 })();
 const isNetErr = e => !navigator.onLine || /failed to fetch|fetch failed|networkerror|network request failed|load failed|timed? ?out|due to timeout|signal is aborted/i.test(String((e && (e.message || e)) || ''));
-const okey = k => (S.ctx?.tenant_id || localStorage.getItem('absir_tid') || 'x') + ':' + k;
+const okey = k => (S.ctx?.tenant_id || localStorage.getItem(TIDK) || 'x') + ':' + k;
 // جلب مع حفظ نسخة محلية؛ عند انقطاع الشبكة نستعمل النسخة المحفوظة
 async function cq(key, build) {
   if (S.offline || !navigator.onLine) { const c = await Off.get(okey(key)); if (c) return c; }
@@ -487,7 +491,7 @@ async function probeOnline() {
   if (!S.offline || !navigator.onLine || S.probing) return; S.probing = true;
   try {
     const r = await sb.rpc('my_context').abortSignal(AbortSignal.timeout(6000));
-    if (!r.error && r.data) { S.offline = false; S.ctx = r.data; MX.Clock.sync(r.data.server_now); S.products = S.parties = S.accounts = null; try { const { data: ss } = await sb.auth.getSession(); const uid = ss.session?.user?.id || 'u'; if (uid) { localStorage.setItem('absir_uid', uid); Off.set('ctx:' + uid, r.data); } } catch {} toast('✓ ' + tr('عاد الاتصال', 'Back online'));
+    if (!r.error && r.data) { S.offline = false; S.ctx = r.data; MX.Clock.sync(r.data.server_now); S.products = S.parties = S.accounts = null; try { const { data: ss } = await sb.auth.getSession(); const uid = ss.session?.user?.id || 'u'; if (uid) { localStorage.setItem(UIDK, uid); Off.set('ctx:' + uid, r.data); } } catch {} toast('✓ ' + tr('عاد الاتصال', 'Back online'));
       await syncOutbox(); render(); prefetchAll(true); }
   } catch {} finally { S.probing = false; drawOffBar(); }
 }
@@ -496,9 +500,9 @@ window.addEventListener('offline', () => drawOffBar());
 setInterval(() => { if (S.offline && MX.offlineSubCheck()) render(); if (S.offline) probeOnline(); else if (navigator.onLine) { syncOutbox(); prefetchAll(); } drawOffBar(); }, 12000);
 
 /* ---------- الدخول ---------- */
-const hasLocalSession = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true; } } catch {} return false; };
+const hasLocalSession = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isMyAuthKey(k) && localStorage.getItem(k)) return true; } } catch {} return false; };
 async function goOffline() {
-  const uid = localStorage.getItem('absir_uid'); const c = uid && await Off.get('ctx:' + uid);
+  const uid = localStorage.getItem(UIDK); const c = uid && await Off.get('ctx:' + uid);
   if (!c || !hasLocalSession()) return false;
   S.offline = true; S.ctx = c; S.products = S.parties = S.accounts = null; S.meta = { type: '' };
   S.sub = (await Off.get(okey('sub'))) || (c.subscription_ends_on ? { plan: '', ends_on: c.subscription_ends_on } : null); MX.offlineSubCheck();
@@ -665,11 +669,11 @@ async function loadCtx() {
   $app.innerHTML = `<div class="login splash" style="margin-top:20vh">${lgImg()}<small>${t('loading')}</small></div>`;
   let { data, error } = await sb.rpc('my_context').abortSignal(AbortSignal.timeout(15000));
   if (error && isNetErr(error) && navigator.onLine) { ({ data, error } = await sb.rpc('my_context').abortSignal(AbortSignal.timeout(20000))); }
-  if (error && isNetErr(error)) { const c = await Off.get('ctx:' + (localStorage.getItem('absir_uid') || '')); if (c) { data = c; error = null; S.offline = true; } }
+  if (error && isNetErr(error)) { const c = await Off.get('ctx:' + (localStorage.getItem(UIDK) || '')); if (c) { data = c; error = null; S.offline = true; } }
   if (error) { toast(error.message, true); if (!isNetErr(error)) await sb.auth.signOut(); return renderLogin(); }
   if (!S.offline && data && data.server_now) MX.Clock.sync(data.server_now);
   if (data && data.device_blocked) return renderBlocked();
-  if (!S.offline && data && data.tenant_id) { try { const { data: ss } = await sb.auth.getSession(); const uid = ss.session?.user?.id || 'u'; localStorage.setItem('absir_uid', uid); localStorage.setItem('absir_tid', data.tenant_id); Off.set('ctx:' + uid, data); } catch {} }
+  if (!S.offline && data && data.tenant_id) { try { const { data: ss } = await sb.auth.getSession(); const uid = ss.session?.user?.id || 'u'; localStorage.setItem(UIDK, uid); localStorage.setItem(TIDK, data.tenant_id); Off.set('ctx:' + uid, data); } catch {} }
   if (!data && (MODE === 'admin' || MODE === 'agent' || MODE === 'cashbox' || MODE === 'agentmgr')) { $app.innerHTML = authShell(`<h2>${t('blocked')}</h2><button id="lo" style="width:100%">${t('logout')}</button>`); $app.querySelector('#lo').onclick = logout; return; }
   if (!data) return renderCreateShop();
   if (!S.offline && data.role !== 'super_admin') {
@@ -721,7 +725,7 @@ async function deviceCheck() {
   if (!S.ctx || S.offline || !navigator.onLine || document.hidden || S.ctx.role === 'super_admin') return;
   try { const { data } = await sb.rpc('my_context'); if (data && data.device_ok === false) renderDeviceLocked(); } catch { }
 }
-async function logout() { if (navigator.onLine && !S.offline) { try { await sb.auth.signOut(); } catch {} } else { if (!confirm(tr('أنت بدون إنترنت. إذا خرجت لن تستطيع الدخول حتى يعود الإنترنت. متأكد؟', 'You are offline. If you log out you cannot log in until internet returns. Sure?'))) return; try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token$/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {} } S.ctx = null; S.offline = false; renderLogin(); }
+async function logout() { if (navigator.onLine && !S.offline) { try { await sb.auth.signOut(); } catch {} } else { if (!confirm(tr('أنت بدون إنترنت. إذا خرجت لن تستطيع الدخول حتى يعود الإنترنت. متأكد؟', 'You are offline. If you log out you cannot log in until internet returns. Sure?'))) return; try { Object.keys(localStorage).filter(k => isMyAuthKey(k)).forEach(k => localStorage.removeItem(k)); } catch {} } S.ctx = null; S.offline = false; renderLogin(); }
 
 /* ---------- معالج الإعداد ---------- */
 function renderSetup() {
