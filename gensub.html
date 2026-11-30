@@ -16,11 +16,11 @@
  .it .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
  .it small{color:#777;display:block;margin-top:3px;line-height:1.5}
  .r2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}.r2 b.big{font-size:16px}.sep{border-top:1px dashed #ccc;margin:4px 0}
- .pw{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 8px;padding:10px 14px;border:1px solid var(--line,#e5e5e5);border-radius:14px;text-decoration:none;color:inherit;max-width:340px}.pw img{border-radius:8px}.pw span{display:flex;flex-direction:column;line-height:1.4;font-size:13px}.pw small{color:#888;font-size:11px}
+ .pw{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px auto 6px;text-decoration:none;color:#888;font-size:11px}.pw img{border-radius:5px}.pw b{color:#aaa;font-weight:600}
  .ft{text-align:center;color:#888;font-size:12px;margin:18px 0}
 </style></head>
 <body><div class="main" style="max-width:640px;min-height:100vh;margin:0 auto;padding:12px"><div id="v"><div class="mut">جاري التحميل...</div></div>
-<a class="pw" href="about.html" target="_blank" rel="noopener"><img src="icon-192.png" alt="" width="34" height="34"><span><b>مدعوم من أَبْصِر للمحاسبة</b><small>Powered by Absir · تعرّف على البرنامج ←</small></span></a></div>
+<a class="pw" href="about.html" target="_blank" rel="noopener"><img src="icon-192.png" alt="" width="18" height="18"><span><b>مدعوم من أَبْصِر للمحاسبة</b> · Powered by Absir</span></a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -47,7 +47,7 @@
   const balTxt = bal > 0.004 ? '<span class="due">عليك ' + money(bal) + '</span>' : bal < -0.004 ? '<span class="okc">لك رصيد ' + money(-bal) + '</span>' : '<span class="okc">لا يوجد مبلغ مستحق ✓</span>';
   const wa = d.shop.phone ? '<a href="https://wa.me/' + String(d.shop.phone).replace(/\D/g, '') + '" target="_blank" rel="noopener"><button style="width:100%;margin-top:10px">💬 تواصل مع ' + h(d.shop.name) + '</button></a>' : '';
   const rowT = (k, val, cls) => '<div class="r2"><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
-  let run = bal;
+  let run = bal, shownPay = false;
   const items = (d.items || []).map(i => {
     const after = run, amt = Number(i.amount || 0); run = i.type === 'invoice' ? run - amt : run + amt;
     if (i.type !== 'invoice') return '<div class="it"><div class="r"><b>💵 دفعة #' + h(i.no) + '</b><span class="okc">' + money(i.amount) + '</span></div><small>' + h(day(i.at)) + '</small></div>';
@@ -61,6 +61,7 @@
     x += '<div class="sep"></div>' + rowT('مبلغ الفاتورة', money(amt), 'big');
     if (Math.abs(before) > 0.004) x += rowT(before > 0 ? 'رصيد سابق عليكم' : 'رصيد سابق لكم', money(Math.abs(before)));
     x += rowT('الإجمالي عليكم', after > 0.004 ? money(after) : '0', after > 0.004 ? 'due' : 'okc');
+    if (after > 0.004 && !shownPay) { shownPay = true; x += '<button class="pri gpi" style="width:100%;margin-top:8px">💳 تسديد</button>'; }
     return '<div class="it"><div class="r"><b>🧾 فاتورة #' + h(i.no) + '</b><small style="margin:0">' + h(day(i.at)) + '</small></div><div style="margin-top:6px">' + x + '</div></div>'; }).join('');
   const KT = { fault: 'عطل', other: 'استفسار' }, ST = { open: 'مفتوح', assigned: 'قيد المعالجة', done: 'تم', cancelled: 'ملغى' };
   const tix = (d.tickets || []).map(k => '<div class="it"><div class="r"><b>🛠 ' + h(KT[k.kind] || k.kind) + ' #' + h(k.no) + '</b><span>' + h(ST[k.status] || k.status) + '</span></div><small>' + h(day(k.at)) + ' · ' + h(String(k.description || '').replace(/^📲 من المشترك: /, '')) + '</small>' + (k.note ? '<small>رد المولد: ' + h(k.note) + '</small>' : '') + '</div>').join('');
@@ -73,12 +74,13 @@
   const waPay = wnum ? '<a id="wp" href="' + waLink(bal > 0 ? bal : '') + '" target="_blank" rel="noopener"><button class="pri" style="width:100%;margin-top:10px">✅ أبلغ المولد بالدفع (واتساب)</button></a>' : '';
   let view = 'main';
   function draw() {
-    if (view === 'pay') v.innerHTML = head + back + '<div class="card"><b>💳 الدفع</b><div class="bal" style="font-size:24px">' + balTxt + '</div>' +
+    if (view === 'pay') v.innerHTML = head + back + '<div class="card"><b>💳 تسديد</b><div class="bal" style="font-size:24px">' + balTxt + '</div>' +
       '<label>المبلغ الذي تريد تسديده (' + h(cur) + ')</label><input id="pa" type="number" min="0" step="any" inputmode="decimal" value="' + (bal > 0.004 ? bal.toFixed(dec) : '') + '"><p class="mut" style="line-height:1.8">ادفع المبلغ لصاحب المولد (نقداً أو بالطريقة التي يحددها لك)، ثم اضغط الزر لتبلغه وسيسجّل دفعتك في حسابك. يمكنك تسديد جزء من المبلغ.</p>' + waPay + (wnum ? '<p class="mut" style="margin-top:8px">رقم صاحب المولد: <b dir="ltr">' + h(d.shop.phone) + '</b></p>' : '<p class="mut">تواصل مع صاحب المولد للدفع.</p>') + '</div>';
     else if (view === 'tix') v.innerHTML = head + back + form + (tix ? '<h3 style="margin:16px 0 4px">بلاغاتي</h3>' + tix : '<div class="mut" style="margin-top:10px">لا توجد بلاغات سابقة.</div>');
-    else v.innerHTML = head + '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="pri" id="gp" style="flex:1">💳 الدفع</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '<button id="gt" class="auto" style="padding:6px 12px;font-size:13px">🛠 بلاغ</button></div>' +
+    else v.innerHTML = head + '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="pri" id="gp" style="flex:1">💳 تسديد</button>' + (wnum ? '<a style="flex:1;display:block" href="https://wa.me/' + wnum + '" target="_blank" rel="noopener"><button style="width:100%">💬 تواصل</button></a>' : '') + '<button id="gt" class="auto" style="padding:6px 12px;font-size:13px">🛠 بلاغ</button></div>' +
       '<h3 style="margin:16px 0 4px">الفواتير والحركات</h3>' + (items || '<div class="mut">لا توجد حركات بعد.</div>');
     const q = id => document.getElementById(id);
+    document.querySelectorAll('.gpi').forEach(b => b.onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); });
     if (q('bk')) q('bk').onclick = () => { view = 'main'; draw(); window.scrollTo(0, 0); };
     if (q('gp')) q('gp').onclick = () => { view = 'pay'; draw(); window.scrollTo(0, 0); };
     if (q('gt')) q('gt').onclick = () => { view = 'tix'; draw(); window.scrollTo(0, 0); };
