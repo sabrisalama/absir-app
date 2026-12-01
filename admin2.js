@@ -668,6 +668,7 @@ const AD = (() => {
         ['🏪', L('المحلات والمتاجر', 'Shops & stores'), L('سوبرماركت، صيدلية، مطعم، جوالات، ملابس، جملة، مصنع، متجر أونلاين، عيادة…', 'All shop types'), '/', 0],
         ['🇪🇬', L('نسخة مصر', 'Egypt edition'), L('جنيه مصري — للإعلانات والعملاء في مصر', 'EGP edition'), '/eg', 0],
         ['🛵', L('شركات التوصيل', 'Delivery companies'), L('دخول وتسجيل شركات التوصيل', 'Delivery companies'), '/delivery.html', 0],
+        ['🍽', L('المطاعم والكافيهات', 'Restaurants & cafes'), L('دخول وتسجيل المطاعم، منيو QR، مطبخ وقرصون', 'Restaurants & cafes'), '/restaurant.html', 0],
         ['⚡', L('أصحاب المولدات', 'Generator owners'), L('دخول وتسجيل أصحاب المولدات', 'Generator owners'), '/generator.html', 0]]],
       [L('دخول فريقك (سرّي — لا تشاركه علناً)', 'Your team sign-in (secret)'), [
         ['🛡️', L('دخول الإدارة', 'Admin'), L('للإدارة والمساعدين فقط', 'Admin & staff only'), '/admin-8e35975a84.html', 1],
