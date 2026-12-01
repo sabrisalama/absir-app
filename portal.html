@@ -132,8 +132,10 @@ async function init() {
     draw(); NT.start();
   };
   document.getElementById('go').onclick = go; document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+  if (/^sham-/.test(slug) && ref === '2') { document.getElementById('pw').value = 'demo1234'; go(); }
 }
 async function previewMode() {
+  if (/^sham-/.test(slug)) { location.hash = '#/' + slug + '/2'; return location.reload(); } // تجربة المطعم: دخول تلقائي كعميل تجريبي ليعمل الطلب فعلياً
   const { data: d } = await sb.rpc('public_store_catalog', { p_slug: slug });
   const today = new Date().toISOString().slice(0, 10);
   cat = d && d.ok ? d : null; if (cat) { cat.shop.orders_enabled = false; Shop.applyScale(cat.shop.font_scale); }
