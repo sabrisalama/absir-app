@@ -537,6 +537,7 @@ function renderLogin() {
    <div class="row" style="margin-top:14px"><button class="pri" id="go">${t('login')}</button><button class="auto" id="lg">${LNAME[nextLang(LANG)]}</button></div>
    ${MODE === 'admin' || MODE === 'agent' || MODE === 'cashbox' || MODE === 'agentmgr' ? '' : `<button id="su" style="width:100%;margin-top:10px">${t('signup')}</button>`}
    ${MODE === 'shop' ? `<button id="dm" style="width:100%;margin-top:8px;background:#16a34a;color:#fff;border:0">🚀 ${tr('جرّب بدون تسجيل (سوبرماركت كامل)', 'Try without signing up (full supermarket)')}</button>` : ''}
+   ${MODE === 'restaurant' ? `<button id="dm" style="width:100%;margin-top:8px;background:#16a34a;color:#fff;border:0">🚀 ${tr('جرّب بدون تسجيل (مطعم كامل: منيو وطاولات ومطبخ وقرصون)', 'Try without signing up (full restaurant)')}</button>` : ''}
    <p style="text-align:center;margin:12px 0 0"><a href="#" id="fp" class="lk">${PP.T('نسيت كلمة السر؟', 'Forgot password?', 'Lupa kata laluan?')}</a></p>
    <p style="text-align:center;margin:8px 0 0;font-size:.85rem"><a href="legal.html#terms" target="_blank" rel="noopener" class="lk">${PP.T('الشروط', 'Terms', 'Syarat')}</a> · <a href="legal.html#privacy" target="_blank" rel="noopener" class="lk">${PP.T('الخصوصية', 'Privacy', 'Privasi')}</a></p>`);
   const lcap = MX.capKey() ? MX.captcha($app) : null;
