@@ -28,3 +28,8 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## Marketing
 - Promo images/reels are in `promo/` (served at absir.app/promo/...). Posting to the Facebook Page goes through Windsor `facebook_organic` (page 100938838797646).
 - Ads: old campaign paused with approval; WhatsApp campaign (120250721754320513, $10 / 3 days) is the active one.
+
+## v1.9.77 — restaurants: own portal, QR menu, kitchen & hall
+- restaurant.html (ABSIR_MODE=restaurant), manifest-restaurant.json; restaurant accounts redirect to it.
+- qr.js (offline QR encoder, byte mode ECC-M v1-10; verified with OpenCV). storeadmin.js tab "منيو QR": general + per-table codes (store.html#/slug/t/<table>) → store pre-selects dine_in + table.
+- kitchen.js: route 'kitchen' (nav for restaurant owner/manager/cashier/storekeeper). DB: portal_orders.kitchen_status (preparing/ready/served), RPCs kitchen_list(), kitchen_set(order,status). Same order_no at cashier/kitchen/hall. Chef = role storekeeper (label "أمين مخزن / شيف المطبخ"); hall gets toast+beep when an order turns ready (polls every 20s).
