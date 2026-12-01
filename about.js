@@ -155,6 +155,10 @@
     document.getElementById('nav').innerHTML = nav.filter(n => document.getElementById(n[0])).map(n => `<a href="#${n[0]}">${esc(pick(n[1]))}</a>`).join('');
     document.getElementById('ft').textContent = pick(DATA && DATA.settings && DATA.settings.footer) || '';
     document.title = heroT;
+    try {
+      let sb = document.getElementById('stk'); if (!sb) { sb = document.createElement('div'); sb.id = 'stk'; sb.className = 'stk'; document.body.appendChild(sb); }
+      sb.innerHTML = `<a class="btn gold" href="./?demo=1">🚀 ${esc(tt('demo'))}</a>${waBtn()}`;
+    } catch { }
     document.querySelectorAll('.tabs').forEach(tb => tb.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const id = tb.dataset.sp;
       tb.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
