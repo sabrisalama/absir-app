@@ -13,6 +13,8 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - 1.9.72: official mail admin@absir.app: shown on contact pages (about.js, legal.html), `SUPPORT_EMAIL` in config.js.
 - 1.9.73: sticky bottom bar (demo + WhatsApp) on about page for mobile (about.js, about.css).
 
+- 1.9.74/1.9.75: restaurant demo (`/?demo=restaurant`, `demo_start('restaurant')` + `private.demo_seed_restaurant`, images `demo/r01..r24.svg`, `ro1..3.svg`) and restaurant-style online store (`showMenu` in store.html: order-type pills delivery/takeaway/dine-in, menu sections, add-ons sheet, sticky cart bar). Supermarket demo unchanged.
+
 ## Email system
 - Cloudflare Email Routing: admin@absir.app -> Email Worker `little-violet-5dff` -> parses MIME, POSTs to edge function `inbound_mail` (header `x-mail-key`, SHA-256 compared) then forwards to the owner's Gmail.
 - Edge function `send_mail` (verify_jwt=true, super_admin only), SMTP Gmail with secret `GMAIL_APP_PASSWORD` (set by owner in dashboard — never paste in chat).
