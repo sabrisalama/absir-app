@@ -8,17 +8,39 @@ const SA = (() => {
   const portalPrev = () => base() + 'portal.html#/' + S.ctx.tenant.slug + '/preview';
   const sel = (id, opts, cur) => `<select data-id="${id}">${opts.map(o => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${h(o[1])}</option>`).join('')}</select>`;
   async function view(v) {
-    const tab = S.saTab || 'prod'; const slug = S.ctx.tenant.slug;
+    const isR = bizType() === 'restaurant'; const tab = S.saTab || (isR ? 'qr' : 'prod'); const slug = S.ctx.tenant.slug;
     const T = await q(sb.from('tenants').select('online_store_allowed,portal_orders_enabled,store_notice,store_about,store_font_scale').eq('id', S.ctx.tenant_id).single());
     const msg = !T.online_store_allowed ? `<div class="warnx">${L('اطلب من الدعم تفعيل المتجر لحسابك', 'Ask support to enable the online store for your account')}</div>` : (!T.portal_orders_enabled ? `<div class="warnx">${L('فعّل المتجر أولاً من الإعدادات', 'Turn on the online store first (Settings)')}</div>` : '');
     v.innerHTML = `<h2>🛍️ ${t('store')}</h2><div class="card">${msg}
       <div class="row" style="flex-wrap:wrap"><a class="auto" target="_blank" rel="noopener" href="${h(storeUrl())}"><button class="pri">🛍️ ${L('معاينة المتجر', 'Preview store')}</button></a><a class="auto" target="_blank" rel="noopener" href="${h(portalPrev())}"><button>👤 ${L('معاينة صفحة العميل', 'Preview customer page')}</button></a>
       <button class="auto" id="cp">🔗 ${L('نسخ الرابط', 'Copy link')}</button><a class="auto" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(storeUrl())}"><button>${L('مشاركة عبر واتساب', 'Share on WhatsApp')}</button></a></div>
       <div class="mut" dir="ltr" style="text-align:start;margin-top:6px;font-size:12px">${h(storeUrl())}</div></div>
-     <div class="row" style="margin-bottom:10px">${[['prod', L('الأصناف', 'Products')], ['offers', L('العروض', 'Offers')], ['look', L('المظهر والنصوص', 'Look & texts')]].map(x => `<button data-st="${x[0]}" class="${tab === x[0] ? 'pri' : ''}">${x[1]}</button>`).join('')}</div><div id="sab"></div>`;
+     <div class="row" style="margin-bottom:10px">${[...(isR ? [['qr', '📱 ' + L('منيو QR', 'QR menu')]] : []), ['prod', L('الأصناف', 'Products')], ['offers', L('العروض', 'Offers')], ['look', L('المظهر والنصوص', 'Look & texts')]].map(x => `<button data-st="${x[0]}" class="${tab === x[0] ? 'pri' : ''}">${x[1]}</button>`).join('')}</div><div id="sab"></div>`;
     v.querySelector('#cp').onclick = async () => { try { await navigator.clipboard.writeText(storeUrl()); toast('✓ ' + L('تم نسخ الرابط', 'Link copied')); } catch { prompt('', storeUrl()); } };
     v.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { S.saTab = b.dataset.st; view(v); });
-    const box = v.querySelector('#sab'); if (tab === 'prod') return prods(box); if (tab === 'offers') return offers(box, v); return look(box, T);
+    const box = v.querySelector('#sab'); if (tab === 'qr') return qrTab(box); if (tab === 'prod') return prods(box); if (tab === 'offers') return offers(box, v); return look(box, T);
+  }
+
+  const loadQR = () => typeof QR !== 'undefined' ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'qr.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  async function qrTab(box) {
+    try { await loadQR(); } catch { box.innerHTML = `<div class="card warnx">${L('تعذّر تحميل مولّد QR، تأكد من الاتصال', 'Could not load the QR generator')}</div>`; return; }
+    const name = S.ctx.tenant.name, url = n => storeUrl() + (n ? '/t/' + encodeURIComponent(n) : '');
+    box.innerHTML = `<div class="card" style="text-align:center"><b>📱 ${L('منيو QR لمطعمك', 'Your QR menu')}</b>
+      <p class="mut" style="margin:6px 0">${L('اطبع الكود وضعه على الطاولات أو الواجهة. الزبون يمسحه بكاميرا الجوال فيفتح منيو مطعمك ويطلب مباشرة.', 'Print the code and place it on tables. Customers scan it and order from your menu.')}</p>
+      <div id="qg" style="display:inline-block;background:#fff;padding:8px;border-radius:14px;line-height:0">${QR.svg(url(''), { size: 220 })}</div>
+      <div class="mut" dir="ltr" style="font-size:12px;margin-top:6px">${h(url(''))}</div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="pri auto" id="pg">🖨 ${L('طباعة الكود العام', 'Print general QR')}</button><button class="auto" id="dl">⬇ ${L('حفظ كصورة', 'Save as image')}</button></div></div>
+     <div class="card"><b>🍽 ${L('أكواد الطاولات', 'Table QR codes')}</b>
+      <p class="mut" style="margin:6px 0">${L('كل طاولة لها كود خاص: رقم الطاولة يتعبّى تلقائياً في الطلب.', 'Each table gets its own code; the table number is filled into the order automatically.')}</p>
+      <div class="row"><input id="tn" type="number" min="1" max="200" value="10" style="max-width:120px"><button class="pri auto" id="pt">🖨 ${L('طباعة أكواد الطاولات', 'Print table codes')}</button></div></div>`;
+    const sheet = items => {
+      const el = document.getElementById('print'); el.className = 'lbls';
+      el.innerHTML = items.map(([u, cap]) => `<div class="lbl" style="page-break-after:always;text-align:center;padding:24px 10px;font-family:Cairo,Tahoma,sans-serif"><div style="font-size:30px;font-weight:800">${h(name)}</div><div style="font-size:18px;margin:6px 0 14px">${L('امسح الكود لعرض المنيو والطلب', 'Scan to see the menu & order')}</div>${QR.svg(u, { size: 320 })}${cap ? `<div style="font-size:34px;font-weight:800;margin-top:10px">${h(cap)}</div>` : ''}<div style="font-size:12px;color:#555;margin-top:10px" dir="ltr">${h(u)}</div></div>`).join('');
+      window.print();
+    };
+    box.querySelector('#pg').onclick = () => sheet([[url(''), '']]);
+    box.querySelector('#pt').onclick = () => { const n = Math.max(1, Math.min(200, Number(box.querySelector('#tn').value) || 0)); sheet(Array.from({ length: n }, (_, i) => [url(i + 1), L('طاولة ', 'Table ') + (i + 1)])); };
+    box.querySelector('#dl').onclick = () => { const svg = QR.svg(url(''), { size: 1024 }); const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(img, 0, 0, 1024, 1024); const a = document.createElement('a'); a.download = 'menu-qr.png'; a.href = c.toDataURL('image/png'); a.click(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
   }
   async function prods(box) {
     const rows = await q(sb.from('products').select('id,name,image_path,store_status').eq('is_active', true).order('name').limit(2000));

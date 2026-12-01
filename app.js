@@ -11,7 +11,7 @@ const sbFetch = (u, o) => {
   if (o && o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', () => c.abort()); }
   return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(tm));
 };
-const AMODE = ['delivery', 'generator', 'admin', 'agent', 'cashbox', 'agentmgr'].includes(window.ABSIR_MODE) ? window.ABSIR_MODE : 'shop';
+const AMODE = ['delivery', 'generator', 'restaurant', 'admin', 'agent', 'cashbox', 'agentmgr'].includes(window.ABSIR_MODE) ? window.ABSIR_MODE : 'shop';
 const AUTHKEY = AMODE === 'shop' ? undefined : 'sb-absir-' + AMODE + '-auth-token';
 const isMyAuthKey = k => AMODE === 'shop' ? (/^sb-.*-auth-token$/.test(k) && !/^sb-absir-/.test(k)) : k === AUTHKEY;
 const UIDK = 'absir_uid' + (AMODE === 'shop' ? '' : '_' + AMODE), TIDK = 'absir_tid' + (AMODE === 'shop' ? '' : '_' + AMODE);
@@ -236,10 +236,10 @@ function brandFoot() {
   return `<div class="foot"><div class="nm">${h(CFG.APP_TAGLINE)}</div>
    <a class="wa" href="${waSupportLink()}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span dir="ltr" style="unicode-bidi:isolate">${h(CFG.SUPPORT_WHATSAPP_SHOW)}</span></a><div class="ver" dir="ltr">v${h(CFG.APP_VERSION)}</div></div>`;
 }
-const MODE = ['delivery', 'generator', 'admin', 'agent', 'cashbox', 'agentmgr'].includes(window.ABSIR_MODE) ? window.ABSIR_MODE : 'shop';
+const MODE = ['delivery', 'generator', 'restaurant', 'admin', 'agent', 'cashbox', 'agentmgr'].includes(window.ABSIR_MODE) ? window.ABSIR_MODE : 'shop';
 try { document.documentElement.dataset.mode = MODE; } catch { }
-const modeBanner = () => ({ delivery: `<div style="text-align:center;margin:6px 0 10px;font-weight:700;color:#c2570c">🛵 ${tr('بوابة شركات التوصيل', 'Delivery companies portal')}</div>`, generator: `<div class="modetag">⚡ ${tr('بوابة أصحاب المولدات', 'Generator owners portal')}</div>`, admin: `<div class="modetag">🛡️ ${tr('دخول إدارة المنصة', 'Platform administration')}</div>`, agent: `<div class="modetag">🤝 ${tr('دخول الوكلاء', 'Sales agents sign-in')}</div>`, cashbox: `<div class="modetag">🏦 ${tr('دخول مدراء الصناديق', 'Cash box managers sign-in')}</div>`, agentmgr: `<div class="modetag">👔 ${tr('دخول مدراء الوكلاء', 'Agent managers sign-in')}</div>` }[MODE] || '');
-const modeLink = () => MODE === 'admin' || MODE === 'agent' || MODE === 'cashbox' || MODE === 'agentmgr' ? '' : `<p style="text-align:center;margin:10px 0 0;font-size:.85rem;line-height:2">${MODE !== 'shop' ? `<a class="lk" href="index.html">🏪 ${tr('هل أنت صاحب محل؟ ادخل من هنا', 'Shop owner? Sign in here')}</a><br>` : ''}${MODE !== 'delivery' ? `<a class="lk" href="delivery.html">🛵 ${tr('هل أنت شركة توصيل؟ ادخل من هنا', 'Delivery company? Sign in here')}</a><br>` : ''}${MODE !== 'generator' ? `<a class="lk" href="generator.html">⚡ ${tr('هل أنت صاحب مولد؟ ادخل من هنا', 'Generator owner? Sign in here')}</a>` : ''}</p>`;
+const modeBanner = () => ({ delivery: `<div style="text-align:center;margin:6px 0 10px;font-weight:700;color:#c2570c">🛵 ${tr('بوابة شركات التوصيل', 'Delivery companies portal')}</div>`, generator: `<div class="modetag">⚡ ${tr('بوابة أصحاب المولدات', 'Generator owners portal')}</div>`, restaurant: `<div class="modetag">🍽 ${tr('بوابة المطاعم والكافيهات', 'Restaurants & cafes portal')}</div>`, admin: `<div class="modetag">🛡️ ${tr('دخول إدارة المنصة', 'Platform administration')}</div>`, agent: `<div class="modetag">🤝 ${tr('دخول الوكلاء', 'Sales agents sign-in')}</div>`, cashbox: `<div class="modetag">🏦 ${tr('دخول مدراء الصناديق', 'Cash box managers sign-in')}</div>`, agentmgr: `<div class="modetag">👔 ${tr('دخول مدراء الوكلاء', 'Agent managers sign-in')}</div>` }[MODE] || '');
+const modeLink = () => MODE === 'admin' || MODE === 'agent' || MODE === 'cashbox' || MODE === 'agentmgr' ? '' : `<p style="text-align:center;margin:10px 0 0;font-size:.85rem;line-height:2">${MODE !== 'shop' ? `<a class="lk" href="index.html">🏪 ${tr('هل أنت صاحب محل؟ ادخل من هنا', 'Shop owner? Sign in here')}</a><br>` : ''}${MODE !== 'delivery' ? `<a class="lk" href="delivery.html">🛵 ${tr('هل أنت شركة توصيل؟ ادخل من هنا', 'Delivery company? Sign in here')}</a><br>` : ''}${MODE !== 'restaurant' ? `<a class="lk" href="restaurant.html">🍽 ${tr('هل عندك مطعم أو كافيه؟ ادخل من هنا', 'Restaurant or cafe? Sign in here')}</a><br>` : ''}${MODE !== 'generator' ? `<a class="lk" href="generator.html">⚡ ${tr('هل أنت صاحب مولد؟ ادخل من هنا', 'Generator owner? Sign in here')}</a>` : ''}</p>`;
 function authShell(inner) {
   return `<div class="login card"><div class="splash">${lgImg()}<b>${h(CFG.APP_NAME)}</b><small style="display:block;opacity:.7;margin-top:2px" dir="ltr">v${h(CFG.APP_VERSION)}</small></div>${modeBanner()}${inner}${modeLink()}</div><p style="text-align:center;margin:14px 0 0"><a href="/about" style="color:var(--gold2,#e7c978);font-weight:700;text-decoration:none">ℹ️ ${tr('عن أَبْصِر وما يقدّمه لك', 'About Absir and what it offers')}</a></p>${brandFoot()}`;
 }
@@ -526,7 +526,7 @@ async function boot() {
   let ses = null;
   try { ses = await Promise.race([sb.auth.getSession().then(r => r.data.session), new Promise(res => setTimeout(() => res('timeout'), 4000))]); } catch { ses = 'timeout'; }
   if (ses === 'timeout') { if (await goOffline()) return; ses = hasLocalSession() ? {} : null; }
-  if (!ses) { if (MODE === 'shop' && /[?&]demo=(1|restaurant)\b/.test(location.search)) return startDemo(); return renderLogin(); }
+  if (!ses) { if ((MODE === 'shop' || MODE === 'restaurant') && /[?&]demo=(1|restaurant)\b/.test(location.search)) return startDemo(); return renderLogin(); }
   await loadCtx();
 }
 function renderLogin() {
@@ -639,7 +639,8 @@ function renderCreateShop() {
   const bts = [['supermarket', 'سوبرماركت', 'Supermarket', 'Pasar raya'], ['pharmacy', 'صيدلية', 'Pharmacy', 'Farmasi'], ['wholesale', 'جملة', 'Wholesale', 'Borong'], ['general', 'محل عام', 'General shop', 'Kedai am'], ['restaurant', 'مطعم / كافيه', 'Restaurant / café', 'Restoran / kafe'], ['produce', 'خضار وبهارات (بالوزن)', 'Vegetables & spices (by weight)', 'Sayur & rempah'], ['factory', 'مصنع / تصنيع', 'Factory / manufacturing', 'Kilang / pembuatan'], ['online_store', 'متجر أونلاين', 'Online store', 'Kedai dalam talian'], ['mobile_shop', 'جوالات وصيانة', 'Mobile shop & repair', 'Kedai telefon'], ['clothing', 'ملابس وأحذية', 'Clothing & shoes', 'Pakaian & kasut'], ];
   if (MODE === 'delivery') { bts.length = 0; bts.push(['delivery_company', 'شركة توصيل', 'Delivery company', 'Syarikat penghantaran']); }
   if (MODE === 'generator') { bts.length = 0; bts.push(['generator', 'صاحب مولد', 'Generator owner', 'Pemilik generator']); }
-  if (MODE === 'shop') { for (let i = bts.length - 1; i >= 0; i--) if (['delivery_company', 'generator'].includes(bts[i][0])) bts.splice(i, 1); }
+  if (MODE === 'restaurant') { const r = bts.find(x => x[0] === 'restaurant'); bts.length = 0; if (r) bts.push(r); }
+  if (MODE === 'shop') { for (let i = bts.length - 1; i >= 0; i--) if (['delivery_company', 'generator', 'restaurant'].includes(bts[i][0])) bts.splice(i, 1); }
   $app.innerHTML = authShell(`<h2 style="text-align:center">${t('create_shop')}</h2>
    <label>${t('lang_l')}</label><select id="lg"><option value="ar" ${tr('selected', '')}>العربية</option><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="ms" ${LANG === 'ms' ? 'selected' : ''}>Bahasa Melayu</option></select>
    <label>${t('full_name')}</label><input id="fn"><label>${t('shop_name')}</label><input id="sn"><label>${t('shop_phone')}</label>${Common.phoneField('ph', '', LANG, Common.defaultCC(null, CFG.DEFAULT_COUNTRY_CODE))}
@@ -687,10 +688,10 @@ async function loadCtx() {
       $app.querySelector('#lo').onclick = logout; return; } }
   if (!data.tenant_id && !['super_admin', 'platform_staff', 'sales_agent', 'agent_manager', 'cashbox_manager'].includes(data.role)) { $app.innerHTML = authShell(`<h2>${t('blocked')}</h2><button id="lo" style="width:100%">${t('logout')}</button>`); $app.querySelector('#lo').onclick = logout; return; }
   if (data.tenant_id && !data.support_session && data.tenant && !['super_admin', 'platform_staff', 'sales_agent', 'agent_manager', 'cashbox_manager'].includes(data.role)) {
-    const bt0 = data.tenant.business_type; const myMode = bt0 === 'delivery_company' ? 'delivery' : bt0 === 'generator' ? 'generator' : 'shop';
+    const bt0 = data.tenant.business_type; const myMode = bt0 === 'delivery_company' ? 'delivery' : bt0 === 'generator' ? 'generator' : bt0 === 'restaurant' ? 'restaurant' : 'shop';
     if (myMode !== MODE) {
-      const pg = { delivery: 'delivery.html', generator: 'generator.html', shop: 'index.html' }[myMode];
-      const nm = { delivery: ['🛵', tr('هذا حساب شركة توصيل', 'This is a delivery company account'), tr('اذهب إلى بوابة التوصيل', 'Go to the delivery portal')], generator: ['⚡', tr('هذا حساب صاحب مولد', 'This is a generator account'), tr('اذهب إلى بوابة المولدات', 'Go to the generator portal')], shop: ['🏪', tr('هذا حساب محل', 'This is a shop account'), tr('اذهب إلى صفحة المحلات', 'Go to the shops page')] }[myMode];
+      const pg = { delivery: 'delivery.html', generator: 'generator.html', restaurant: 'restaurant.html', shop: 'index.html' }[myMode];
+      const nm = { delivery: ['🛵', tr('هذا حساب شركة توصيل', 'This is a delivery company account'), tr('اذهب إلى بوابة التوصيل', 'Go to the delivery portal')], generator: ['⚡', tr('هذا حساب صاحب مولد', 'This is a generator account'), tr('اذهب إلى بوابة المولدات', 'Go to the generator portal')], restaurant: ['🍽', tr('هذا حساب مطعم', 'This is a restaurant account'), tr('اذهب إلى بوابة المطاعم', 'Go to the restaurants portal')], shop: ['🏪', tr('هذا حساب محل', 'This is a shop account'), tr('اذهب إلى صفحة المحلات', 'Go to the shops page')] }[myMode];
       $app.innerHTML = authShell(`<h2>${nm[0]} ${nm[1]}</h2><p class="mut">${tr('كل نوع نشاط يدخل من صفحته الخاصة.', 'Each business type signs in from its own page.')}</p><a href="${pg}"><button class="pri" style="width:100%">${nm[2]}</button></a><button id="lo" style="width:100%;margin-top:10px">${t('logout')}</button>`);
       $app.querySelector('#lo').onclick = logout; return;
     }
@@ -763,7 +764,7 @@ const NAV = {
 
 /* ---------- تجربة بدون تسجيل ---------- */
 async function startDemo() {
-  const DT = /[?&]demo=restaurant\b/.test(location.search) ? 'restaurant' : 'supermarket';
+  const DT = (MODE === 'restaurant' || /[?&]demo=restaurant\b/.test(location.search)) ? 'restaurant' : 'supermarket';
   try { if (/[?&]clean=1\b/.test(location.search)) sessionStorage.setItem('absir_clean', '1'); } catch { }
   const shell = body => { $app.innerHTML = authShell(body); };
   const fail = msg => { shell(`<h2 style="text-align:center">${tr('تعذّر بدء التجربة', 'Could not start the demo')}</h2><p class="mut" style="text-align:center">${h(msg || '')}</p><button class="pri" id="su" style="width:100%">${t('signup')}</button><button id="bk" style="width:100%;margin-top:8px">${tr('رجوع', 'Back')}</button>`); $app.querySelector('#su').onclick = renderSignup; $app.querySelector('#bk').onclick = renderLogin; };
