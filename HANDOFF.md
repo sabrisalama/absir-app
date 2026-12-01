@@ -33,3 +33,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - restaurant.html (ABSIR_MODE=restaurant), manifest-restaurant.json; restaurant accounts redirect to it.
 - qr.js (offline QR encoder, byte mode ECC-M v1-10; verified with OpenCV). storeadmin.js tab "منيو QR": general + per-table codes (store.html#/slug/t/<table>) → store pre-selects dine_in + table.
 - kitchen.js: route 'kitchen' (nav for restaurant owner/manager/cashier/storekeeper). DB: portal_orders.kitchen_status (preparing/ready/served), RPCs kitchen_list(), kitchen_set(order,status). Same order_no at cashier/kitchen/hall. Chef = role storekeeper (label "أمين مخزن / شيف المطبخ"); hall gets toast+beep when an order turns ready (polls every 20s).
+
+## v1.9.78 — waiter role
+- profiles.role now allows 'waiter' (add_staff/update_staff/assign_user/admin_update_user accept it). waiter_place_order(table, lines, note) creates a portal_order (created_by_name) → appears at cashier orders + kitchen. portal_orders.kitchen_log keeps who started/ready/served. The invoice itself is created when the cashier approves (payment collected) — not before.
+- about.js: restaurants section (id 'restaurants') with site/rest_{menu,kitchen,waiter,qr}_{d,m}.webp (rendered from real components with demo data via a Playwright harness). admin2.js login-links list includes /restaurant.html.
