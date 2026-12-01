@@ -526,7 +526,7 @@ async function boot() {
   let ses = null;
   try { ses = await Promise.race([sb.auth.getSession().then(r => r.data.session), new Promise(res => setTimeout(() => res('timeout'), 4000))]); } catch { ses = 'timeout'; }
   if (ses === 'timeout') { if (await goOffline()) return; ses = hasLocalSession() ? {} : null; }
-  if (!ses) { if (MODE === 'shop' && /[?&]demo=1\b/.test(location.search)) return startDemo(); return renderLogin(); }
+  if (!ses) { if (MODE === 'shop' && /[?&]demo=(1|restaurant)\b/.test(location.search)) return startDemo(); return renderLogin(); }
   await loadCtx();
 }
 function renderLogin() {
@@ -763,15 +763,16 @@ const NAV = {
 
 /* ---------- تجربة بدون تسجيل ---------- */
 async function startDemo() {
+  const DT = /[?&]demo=restaurant\b/.test(location.search) ? 'restaurant' : 'supermarket';
   try { if (/[?&]clean=1\b/.test(location.search)) sessionStorage.setItem('absir_clean', '1'); } catch { }
   const shell = body => { $app.innerHTML = authShell(body); };
   const fail = msg => { shell(`<h2 style="text-align:center">${tr('تعذّر بدء التجربة', 'Could not start the demo')}</h2><p class="mut" style="text-align:center">${h(msg || '')}</p><button class="pri" id="su" style="width:100%">${t('signup')}</button><button id="bk" style="width:100%;margin-top:8px">${tr('رجوع', 'Back')}</button>`); $app.querySelector('#su').onclick = renderSignup; $app.querySelector('#bk').onclick = renderLogin; };
   const run = async lcap => {
-    shell(`<h2 style="text-align:center">🚀 ${tr('نجهّز لك سوبرماركت تجريبياً…', 'Preparing your demo supermarket…')}</h2><p class="mut" style="text-align:center">${tr('أصناف وصور وفواتير وعملاء وعروض — ثوانٍ قليلة', 'Products, photos, invoices, customers and offers — a few seconds')}</p>`);
+    shell(`<h2 style="text-align:center">🚀 ${(DT === 'restaurant' ? tr('نجهّز لك مطعماً تجريبياً…', 'Preparing your demo restaurant…') : tr('نجهّز لك سوبرماركت تجريبياً…', 'Preparing your demo supermarket…'))}</h2><p class="mut" style="text-align:center">${tr('أصناف وصور وفواتير وعملاء وعروض — ثوانٍ قليلة', 'Products, photos, invoices, customers and offers — a few seconds')}</p>`);
     try {
       const cur = await sb.auth.getSession();
       if (!cur.data.session) { const r = await sb.auth.signInAnonymously({ options: { ...(lcap ? MX.capOpt(lcap).options : {}) } }); if (r.error) throw r.error; }
-      const { data, error } = await sb.rpc('demo_start', { p_type: 'supermarket', p_lang: LANG === 'en' ? 'en' : 'ar' });
+      const { data, error } = await sb.rpc('demo_start', { p_type: DT, p_lang: LANG === 'en' ? 'en' : 'ar' });
       if (error) throw error;
       try { window.__trackEv && __trackEv('demo_started'); } catch { }
       if (window.Ed && Ed.code()) { try { await sb.rpc('demo_set_country', { p_code: Ed.code() }); } catch { } }

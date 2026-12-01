@@ -3,7 +3,8 @@
 <link rel="icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b2239"><title>المتجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="shop.css">
-<style>.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+<style>.dish{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;box-shadow:var(--sh)}.dish .dimg{width:96px;height:96px;border-radius:16px;object-fit:cover;flex:none;background:#eef2f6}.dish .dav{width:96px;height:96px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:40px;color:#fff}.dish .di{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dish .di b{font-size:16px;line-height:1.3}.dish .dp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}.dish .dp .pr{color:var(--pri);font-weight:800;font-size:17px}.dish .dp button{width:auto;min-height:38px;padding:0 16px}.dish.un{opacity:.55}.dish .dx{font-size:12px;color:#b36b00;font-weight:700}.dish .dn{background:var(--pri);color:#fff;border-radius:12px;font-size:12px;padding:1px 8px;align-self:flex-start}.rsec{font-size:19px;font-weight:800;margin:18px 2px 8px;scroll-margin-top:64px}.rtypes{display:flex;gap:8px;margin-bottom:8px}.rtypes button{flex:1;min-height:46px;padding:4px 6px;font-size:14px;border-radius:14px;background:var(--card);color:var(--ink,inherit);border:1.5px solid var(--line);box-shadow:none}.rtypes button.on{background:var(--pri);color:#fff;border-color:transparent}.rsticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.rfee{font-size:13px;margin:0 2px 6px}
+.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:var(--sh)}.pc .av{width:48px;height:48px;border-radius:14px;margin:0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px}
 .pc b{font-size:14px;line-height:1.3}.pc .pr{color:var(--pri);font-weight:800;font-size:17px}.pc select{min-height:38px;padding:4px 8px;font-size:14px}
 .cartbar{position:sticky;bottom:10px;margin-top:12px}.cartbar button{width:100%;box-shadow:0 8px 26px rgba(11,34,57,.35)}
@@ -84,6 +85,7 @@ async function init() {
 const cartCount = () => Object.values(cart).reduce((a, x) => a + x.qty, 0);
 function draw() { v.innerHTML = header() + (tab === 'shop' ? Shop.hero(shop, C) : '') + '<div id="body"></div>'; Shop.bindInstall(v); Shop.bindOffers(v, shop, C); if (NT) NT.bind(v); Assist.mount({ audience: 'store', whatsapp: waNum(shop.phone || C.SUPPORT_WHATSAPP) }); const el = document.getElementById('body'); ({ shop: showShop, cart: showCart, done: showDone }[tab])(el); v.insertAdjacentHTML('beforeend', fbHtml()); fbBind(); }
 function showShop(el) {
+  if (shop.business_type === 'restaurant') return showMenu(el);
   const sel = {};
   el.innerHTML = `<input id="sq" placeholder="${T.search}" style="margin-bottom:10px"><div id="cch" class="chips"></div><div class="cgrid" id="g"></div><div class="cartbar" id="cb"></div>`;
   const g = el.querySelector('#g');
@@ -101,6 +103,36 @@ function showShop(el) {
     box.innerHTML = `<button type="button" class="chip ${!window.__cf ? 'on' : ''}" data-c="">${T.cat_all}</button>` + cs.map(c => `<button type="button" class="chip ${window.__cf === c.id ? 'on' : ''}" data-c="${c.id}">${h(c.name)}</button>`).join('');
     box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { window.__cf = b.dataset.c; drawChips(); paint(); }); };
   el.querySelector('#sq').oninput = paint; drawChips(); paint(); bar();
+}
+
+const RT = { ar: { deliv: 'توصيل', take: 'سفري', dine: 'في المطعم', fee: 'رسوم التوصيل', cartb: 'عرض السلة', extras: '✨ إضافات متاحة', other: 'أخرى', free: 'توصيل مجاني' },
+  en: { deliv: 'Delivery', take: 'Takeaway', dine: 'Dine in', fee: 'Delivery fee', cartb: 'View cart', extras: '✨ Extras available', other: 'Other', free: 'Free delivery' },
+  ms: { deliv: 'Penghantaran', take: 'Bawa pulang', dine: 'Makan di sini', fee: 'Caj penghantaran', cartb: 'Lihat troli', extras: '✨ Tambahan tersedia', other: 'Lain-lain', free: 'Penghantaran percuma' } };
+const cartTotal = () => Object.values(cart).reduce((a, x) => a + x.qty * (x.price != null ? x.price : x.u.price), 0);
+function showMenu(el) {
+  const R = RT[LG] || RT.ar; if (!meta.type) meta.type = 'takeaway';
+  el.innerHTML = `<div class="rtypes" id="rt"></div><div class="rfee mut" id="rf"></div><input id="sq" placeholder="${T.search}" style="margin:4px 0 6px"><div id="cch" class="chips rsticky"></div><div id="menu"></div><div class="cartbar" id="cb"></div>`;
+  const sel = {};
+  const drawTypes = () => { const ty = [['delivery', '🛵', R.deliv], ['takeaway', '🥡', R.take], ['dine_in', '🍽', R.dine]]; const b = el.querySelector('#rt');
+    b.innerHTML = ty.map(t => `<button type="button" data-t="${t[0]}" class="${meta.type === t[0] ? 'on' : ''}">${t[1]} ${t[2]}</button>`).join('');
+    b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { meta.type = x.dataset.t; drawTypes(); });
+    const f = el.querySelector('#rf'); f.textContent = meta.type === 'delivery' ? (Number(shop.delivery_fee) > 0 && !shop.delivery_included ? `🛵 ${R.fee}: ${money(shop.delivery_fee)} ${shop.currency_code}` : `🛵 ${R.free}`) : ''; };
+  const cats = (shop.categories || []).slice(); const known = new Set(cats.map(c => c.id));
+  const paint = () => { const q = el.querySelector('#sq').value.trim().toLowerCase(); const box = el.querySelector('#menu');
+    const list = products.filter(p => !q || p.name.toLowerCase().includes(q)); const groups = cats.map(c => [c, list.filter(p => p.cat === c.id)]);
+    const rest = list.filter(p => !known.has(p.cat)); if (rest.length) groups.push([{ id: 'oth', name: R.other }, rest]);
+    box.innerHTML = groups.filter(g => g[1].length).map(([c, ps]) => `<div class="rsec" id="sec-${c.id}">${h(c.name)}</div>` + ps.map(p => { const cu = p.units.find(u => u.id === (sel[p.id] || p.units[0].id)) || p.units[0]; const inCart = Object.values(cart).filter(x => x.p.id === p.id).reduce((a, x) => a + x.qty, 0);
+      const im = p.image ? `<img class="dimg" loading="lazy" src="${p.image.startsWith('/') ? p.image : C.SUPABASE_URL + '/storage/v1/object/public/product-images/' + encodeURI(p.image)}" alt="">` : `<div class="dav" style="background:${avColor(p.name)}">${h(Common.emojiFor(p.name) || [...p.name][0])}</div>`;
+      return `<div class="dish ${p.status === 'unavailable' ? 'un' : ''}">${im}<div class="di"><b>${h(p.name)}</b>${p.units.length > 1 ? `<select data-u="${p.id}">${p.units.map(u => `<option value="${u.id}" ${cu.id === u.id ? 'selected' : ''}>${h(u.unit_name)} — ${money(u.price)}</option>`).join('')}</select>` : ''}${p.addons && p.addons.length ? `<span class="dx">${R.extras}</span>` : ''}${inCart ? `<span class="dn">🛒 × ${inCart}</span>` : ''}<div class="dp"><span class="pr">${money(cu.price)} ${h(shop.currency_code)}</span>${p.status === 'unavailable' ? `<span class="sk-un">${Shop.s('unavail')}</span>` : `<button class="pri" data-a="${p.id}">＋ ${T.add}</button>`}</div></div></div>`; }).join('')).join('');
+    box.querySelectorAll('[data-u]').forEach(e => e.onchange = () => { sel[e.dataset.u] = e.value; paint(); });
+    box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const p = products.find(x => x.id === b.dataset.a); const u = p.units.find(x => x.id === (sel[p.id] || p.units[0].id));
+      if (p.addons && p.addons.length) return addonSheet(p, u, 1, () => { bar(); paint(); });
+      addLine(p, u, 1, [], ''); bar(); paint(); msg('✓ ' + p.name, 'ok'); }); };
+  const bar = () => { const cb = el.querySelector('#cb'); cb.innerHTML = cartCount() ? `<button class="gold" id="vc">🛒 ${R.cartb} (${cartCount()}) · ${money(cartTotal())} ${h(shop.currency_code)}</button>` : ''; const vc = cb.querySelector('#vc'); if (vc) vc.onclick = () => { tab = 'cart'; draw(); }; };
+  const chips = () => { const box = el.querySelector('#cch'); if (!cats.length) { box.innerHTML = ''; return; }
+    box.innerHTML = cats.map(c => `<button type="button" class="chip" data-c="${c.id}">${h(c.name)}</button>`).join('');
+    box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const t = el.querySelector('#sec-' + b.dataset.c); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); };
+  el.querySelector('#sq').oninput = paint; drawTypes(); chips(); paint(); bar();
 }
 function addLine(p, u, qty, adds, note) {
   const k = u.id + '|' + adds.map(a => a.id).sort().join(',') + '|' + note; const price = Number(u.price) + adds.reduce((a, x) => a + Number(x.price), 0);
