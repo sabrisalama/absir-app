@@ -191,3 +191,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.127 — تعديل إيميل الموظف
 - Edge function `staff_email` (verify_jwt): المالك فقط، لموظف من نفس المحل (ليس المالك)، عبر admin.updateUserById مع email_confirm. حقل الإيميل في نافذة ✏️ بصفحة المستخدمين (viewStaff). لم يُختبر فعلياً.
+
+## v1.9.128 — تعديل اسم وإيميل أي مستخدم (بما فيهم المالك) من لوحة الإدارة
+- RPC `admin_set_user_profile(p_user_id,p_name,p_email)`: super_admin أو platform_staff بصلاحية users؛ يعدّل profiles.full_name وauth.users.email وauth.identities، يلغي جلسات المستخدم، ويسجّل في admin_log. زر ✏️ في جدول المستخدمين بصفحة المحل في لوحة الإدارة. لم يُجرَّب بعد بحساب إدارة.
