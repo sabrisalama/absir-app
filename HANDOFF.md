@@ -105,3 +105,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.99 — التأمين العام في السعر والرسوم (gen_settings.default_deposit, gen_set_deposit/gen_get_deposit) ويُعبّأ تلقائياً عند إضافة مشترك جديد.
 
 ## v1.9.100 — خريطة الطبلونات: الخريطة تظهر دائماً، جدول gen_panels (موقع/عنوان/نوع/مقاس/ملاحظات) + gen_panel_save/gen_panels_info، خط يربط الطبلونات، تعديل من شاشة الطبلون.
+
+## v1.9.101 — كشف المشترك: 📤 أرسل آخر فاتورة + 👋 أول قراءة + رابط صفحته (واتساب).
