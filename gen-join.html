@@ -34,9 +34,10 @@
   if (DEMO) info = { ok: true, name: 'مولد الحي (تجريبي)', phone: '' };
   else { try { const r = await sb.rpc('gen_public_info', { p_slug: slug }); if (r.error) throw r.error; info = r.data; } catch (e) { return bad('تعذّر تحميل الصفحة. تحقق من الإنترنت'); } }
   if (!info || !info.ok) return bad('هذه الصفحة غير متاحة');
+  let jc = {}; if (!DEMO) { try { const r0 = await sb.rpc('gen_join_cfg', { p_slug: slug }); if (r0 && r0.data) jc = r0.data; } catch (e) { } } const JF = jc.fields || {};
   const wa = (info.phone || '').replace(/[^0-9]/g, '');
   const contact = wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><button class="auto" style="width:100%;margin-top:10px;color:inherit">💬 تواصل مع صاحب المولد</button></a>' : '';
-  v.innerHTML = '<div class="top"><small>⚡ طلب اشتراك جديد</small><b>' + h(info.name) + '</b></div>' +
+  v.innerHTML = '<div class="top"><small>⚡ ' + h(jc.title || 'طلب اشتراك جديد') + '</small><b>' + h(info.name) + '</b></div>' + (jc.intro ? '<div class="card mut" style="white-space:pre-line">' + h(jc.intro) + '</div>' : '') +
     '<div class="card"><label>الاسم *</label><input id="n" maxlength="60" autocomplete="name">' +
     '<label>رقم الهاتف *</label><input id="p" dir="ltr" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="05xxxxxxxx">' +
     '<label>رقم الهوية (اختياري)</label><input id="idn" dir="ltr" inputmode="numeric" maxlength="20">' +
@@ -48,7 +49,7 @@
     '<label>اسم الكفيل (اختياري)</label><input id="gn" maxlength="60"><label>هاتف الكفيل</label><input id="gp" dir="ltr" inputmode="tel" maxlength="16">' +
     '<label>ملاحظات (اختياري)</label><input id="t" maxlength="200">' +
     '<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-    '<button class="pri" id="go" style="width:100%;margin-top:14px">إرسال الطلب</button><div id="msg" class="mut" style="margin-top:8px;text-align:center"></div></div>' + contact +
+    (jc.note ? '<div class="mut" style="margin-top:10px;white-space:pre-line">' + h(jc.note) + '</div>' : '') + '<button class="pri" id="go" style="width:100%;margin-top:14px">إرسال الطلب</button><div id="msg" class="mut" style="margin-top:8px;text-align:center"></div></div>' + contact +
     '<div class="card" style="margin-top:12px"><b>تتبّع طلبي</b><label>رقم الطلب</label><input id="sn" inputmode="numeric" dir="ltr"><label>رقم هاتفك</label><input id="sp" inputmode="tel" dir="ltr"><button class="auto" id="sb" style="width:100%;margin-top:8px">عرض حالة الطلب</button><div id="sm" class="mut" style="margin-top:8px"></div></div>' +
     '<p class="mut" style="text-align:center;font-size:12px;margin-top:14px">سيتواصل معك صاحب المولد على رقمك لتأكيد الاشتراك. الطلب لا يعني تفعيل الاشتراك مباشرة.</p>';
   const $ = id => document.getElementById(id), msg = (t, bad_) => { $('msg').style.color = bad_ ? '#c0392b' : '#1e8449'; $('msg').textContent = t; };
@@ -57,12 +58,16 @@
     try { const r = await sb.rpc('gen_request_status', { p_slug: slug, p_no: no, p_phone: ph }); const d = (r && r.data) || {}; if (!d.ok) { $('sm').textContent = 'لم نجد طلباً بهذه البيانات'; return; }
       const st = { new: '⏳ طلبك قيد المراجعة', accepted: '✅ تم قبول طلبك', rejected: '❌ لم يتم قبول طلبك' }[d.status] || d.status; $('sm').innerHTML = ''; const b = document.createElement('b'); b.textContent = st; $('sm').appendChild(b); if (d.message) { const p = document.createElement('div'); p.style.marginTop = '6px'; p.textContent = d.message; $('sm').appendChild(p); } } catch { $('sm').textContent = 'تعذّر الاتصال، حاول مرة أخرى'; } };
   let loc = null;
+  const FMAP = { address: ['a'], id_no: ['idn'], whatsapp: ['wa', 'wp'], location: ['gps', 'gpm'], amps: ['am'], deposit: ['dp'], guarantor: ['gn', 'gp'], notes: ['t'] };
+  const REQ = [];
+  Object.keys(FMAP).forEach(k => { const m = JF[k]; if (!m || m === 'show') return; FMAP[k].forEach(id => { const el = $(id); if (!el) return; let node = el; if (el.parentElement && el.parentElement.tagName === 'DIV' && !el.parentElement.classList.contains('card')) node = el.parentElement; const lb = node.previousElementSibling; if (m === 'hide') { node.style.display = 'none'; if (lb && lb.tagName === 'LABEL' && (id !== 'wp')) lb.style.display = 'none'; } else if (m === 'required') { if (lb && lb.tagName === 'LABEL') lb.textContent = lb.textContent.replace(/\s*\(اختياري\)/, '') + ' *'; if (id === 'gps') REQ.push([k, 'loc']); else if (id !== 'wp' && id !== 'gpm') REQ.push([k, id]); } }); });
   $('gps').onclick = () => { if (!navigator.geolocation) return msg('المتصفح لا يدعم تحديد الموقع', true); $('gpm').textContent = 'جاري تحديد الموقع...'; navigator.geolocation.getCurrentPosition(q => { loc = [+q.coords.latitude.toFixed(6), +q.coords.longitude.toFixed(6)]; $('gpm').textContent = '✅ تم تحديد موقعك'; }, () => { $('gpm').textContent = 'تعذّر تحديد الموقع، اسمح للمتصفح بالوصول للموقع أو تجاهل هذا الحقل'; }, { enableHighAccuracy: true, timeout: 15000 }); };
   $('go').onclick = async () => {
     if ($('hp').value) return;
     const n = $('n').value.trim(), p = $('p').value.trim();
     if (n.length < 2) return msg(ERR.name, true);
     if (p.replace(/[^0-9]/g, '').length < 7) return msg(ERR.phone, true);
+    for (const [k, id] of REQ) { const ok = id === 'loc' ? !!loc : !!($(id).value || '').trim(); if (!ok) return msg('يرجى تعبئة الحقول المطلوبة (*)', true); }
     $('go').disabled = true; msg('جاري الإرسال...');
     if (DEMO) { await new Promise(r => setTimeout(r, 500)); $('go').disabled = false; return msg('هذه صفحة تجريبية: لم يُرسل شيء', true); }
     try {
