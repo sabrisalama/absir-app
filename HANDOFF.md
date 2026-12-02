@@ -129,3 +129,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.111 — أكثر من مولد للشركة: جدول gen_generators + gen_panels.generator_id، RPCs gen_generator_save/list/delete، gen_panel_set_generator، gen_panels_info2. الخريطة: الشركة ← مولدات ← طبلونات ← مشتركون. وإصلاح وضوح دليل الرموز والخطوط (direction=ltr للـSVG). لم تُربط المحروقات/التكاليف بكل مولد بعد.
 
 ## v1.9.112 — لوحة المولد: إجمالي الصناديق (report_payment_accounts) + زر خريطة المولد (S.gopen='pnl' يفتح الطبلونات تلقائياً).
+
+## v1.9.113 — لوحة المولد: الصناديق (قابلة للطي) + زر الخريطة مصغّرين بالأعلى؛ تحصيل اليوم/الشهر يشمل الفواتير+رسوم الاشتراك+التأمين+الإيرادات (gen_dashboard_money).
