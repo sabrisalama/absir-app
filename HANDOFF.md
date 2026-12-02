@@ -101,3 +101,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.98 — صفحة «قبض إيراد» (geninc, GEN.income)
 عميل(مشترك): تأمين/رسوم اشتراك → gen_sub_receive، تحصيل دفعة → gen_collect؛ شريك → partner_transaction(contribution)؛ مورد → create_receipt(supplier_receipt)؛ موظف/آخر → create_receipt(other_income). دائماً يسأل عن الصندوق + زر إضافة صندوق.
+
+## v1.9.99 — التأمين العام في السعر والرسوم (gen_settings.default_deposit, gen_set_deposit/gen_get_deposit) ويُعبّأ تلقائياً عند إضافة مشترك جديد.

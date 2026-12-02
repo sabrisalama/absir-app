@@ -39,12 +39,12 @@ const GEN = (() => {
 
   /* ---------- الإعدادات: السعر والرسوم ---------- */
   async function cfg(v) {
-    const s = await rpc('gen_get_settings'); const subs = await rpc('gen_list_subscribers');
+    const s = await rpc('gen_get_settings'); const subs = await rpc('gen_list_subscribers'); let dep0 = 0; try { dep0 = await rpc('gen_get_deposit'); } catch { }
     const SC = () => ({ all: T('على كل مشترك', 'Every subscriber'), amp: T('لكل أمبير', 'Per amp'), custom: T('يختلف حسب المشترك', 'Per subscriber') });
     v.innerHTML = `${header('⚙️ ' + T('السعر والرسوم', 'Price & fees'))}
      <div class="card"><div class="row"><div><label>${T('سعر الكيلوواط (العام)', 'Price per kWh (default)')}</label><input id="pr" type="number" min="0" step="any" inputmode="decimal" value="${n2(s.price)}"></div>
       <div><label>${T('الحد الأدنى للفاتورة (استهلاك)', 'Minimum consumption bill')}</label><input id="mn" type="number" min="0" step="any" inputmode="decimal" value="${n2(s.min_bill)}"></div>
-      <div><label>${T('رسم الاشتراك (أول مرة)', 'First-time subscription fee')}</label><input id="ef" type="number" min="0" step="any" inputmode="decimal" value="${n2(s.entry_fee)}"></div></div>
+      <div><label>${T('رسم الاشتراك (أول مرة)', 'First-time subscription fee')}</label><input id="ef" type="number" min="0" step="any" inputmode="decimal" value="${n2(s.entry_fee)}"></div><div><label>${T('التأمين (قيمة عامة)', 'Deposit (default)')}</label><input id="dpd" type="number" min="0" step="any" inputmode="decimal" value="${n2(dep0)}"></div></div>
       <div class="mut" style="font-size:12px;margin-top:6px">${T('الحد الأدنى: إذا كان (الاستهلاك × السعر) أقل منه تُسجَّل الفاتورة به. الرسوم الدورية منفصلة وتُضاف فوقه. السعر الخاص والاستثناء من الحد الأدنى يُضبطان لكل مشترك.', 'If usage × price is below the minimum, the bill is raised to it. Periodic fees are separate and added on top. Per-subscriber price/minimum overrides are set on the subscriber.')}</div>
       ${canMgr() ? `<button class="pri" id="sv" style="margin-top:10px">${t('save')}</button>` : ''}</div>
      <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🏦 ${T('معلومات التحويل للمشتركين', 'Transfer details for subscribers')}</h3><div class="mut" style="font-size:12px">${T('تظهر للمشترك في صفحة التسديد (مثال: بنك فلسطين حساب 123… / محفظة 0599…).', 'Shown to subscribers on the payment page.')}</div><textarea id="pif" rows="3" maxlength="600" ${canMgr() ? '' : 'disabled'}></textarea>${canMgr() ? `<button class="pri" id="pis" style="margin-top:8px">${t('save')}</button>` : ''}</div>
@@ -54,7 +54,7 @@ const GEN = (() => {
     if (role() === 'owner') EX.nameCard(v); if (canMgr()) EX.logoCard(v);
     rpc('gen_pay_info_get').then(x => { const t0 = v.querySelector('#pif'); if (t0) t0.value = x || ''; }).catch(() => { });
     const pis = v.querySelector('#pis'); if (pis) pis.onclick = () => call(() => rpc('gen_pay_info_set', { p_info: val(v, '#pif') }), () => toast(T('تم الحفظ', 'Saved')));
-    const sv = v.querySelector('#sv'); if (sv) sv.onclick = () => call(() => rpc('gen_set_settings', { p_price: num(v, '#pr') || 0, p_min_bill: num(v, '#mn') || 0, p_entry_fee: num(v, '#ef') || 0 }), () => { toast(T('تم الحفظ', 'Saved')); });
+    const sv = v.querySelector('#sv'); if (sv) sv.onclick = () => call(() => rpc('gen_set_settings', { p_price: num(v, '#pr') || 0, p_min_bill: num(v, '#mn') || 0, p_entry_fee: num(v, '#ef') || 0 }).then(() => rpc('gen_set_deposit', { p_amount: num(v, '#dpd') || 0 })), () => { toast(T('تم الحفظ', 'Saved')); });
     const feeModal = r => { const m = modal(`<h2>${r ? T('تعديل رسم', 'Edit fee') : T('رسم دوري جديد', 'New periodic fee')}</h2><label>${T('الاسم', 'Name')}</label><input id="n" value="${h(r ? r.name : '')}">
       <label>${T('طريقة التطبيق', 'Applies')}</label><select id="sc">${Object.entries(SC()).map(([k, x]) => `<option value="${k}" ${r && r.scope === k ? 'selected' : ''}>${x}</option>`).join('')}</select>
       <label>${T('المبلغ (للأمبير: عن كل أمبير)', 'Amount (per amp for per-amp)')}</label><input id="a" type="number" min="0" step="any" inputmode="decimal" value="${r ? n2(r.amount) : ''}">
@@ -181,6 +181,7 @@ const GEN = (() => {
       const d = document.createElement('div'); d.dataset.py = '1'; d.className = 'row'; d.style.cssText = 'align-items:flex-end;margin-top:6px;flex-wrap:nowrap';
       d.innerHTML = `<div style="flex:1.1"><select class="pk"><option value="fee" ${kind === 'fee' ? 'selected' : ''}>${T('رسوم اشتراك (إيراد)', 'Sub. fee (revenue)')}</option><option value="deposit" ${kind === 'deposit' ? 'selected' : ''}>${T('تأمين', 'Deposit')}</option></select></div><div style="flex:.8"><input class="pm" type="number" min="0" step="any" inputmode="decimal" value="${amt || ''}"></div><div style="flex:1.2"><select class="pa">${accOpts()}</select></div><button class="auto" type="button" style="flex:0 0 auto">✕</button>`;
       d.querySelector('button').onclick = () => d.remove(); pl.appendChild(d); };
+    if (!e) rpc('gen_get_deposit').then(d => { const i = m.querySelector('#dp'); if (i && !i.value && Number(d) > 0) i.value = Number(d); }).catch(() => { });
     loadParties().then(() => { m.querySelectorAll('.pa').forEach(s => { const c = s.value; s.innerHTML = accOpts(); if (c) s.value = c; }); });
     m.querySelector('#pya').onclick = async () => { await loadParties(); addPay(); };
     m.querySelector('#pyn').onclick = () => { const m2 = modal(`<h2>🏦 ${T('إضافة صندوق', 'Add account')}</h2><label>${T('الاسم', 'Name')}</label><input id="an" placeholder="${T('مثلاً: صندوق المولد / بنك فلسطين', 'e.g. Cash box / Bank')}"><label>${T('النوع', 'Type')}</label><select id="ak"><option value="cash">${T('صندوق نقدي', 'Cash box')}</option><option value="bank">${T('حساب بنكي', 'Bank account')}</option><option value="wallet">${T('محفظة إلكترونية', 'E-wallet')}</option></select><div class="row" style="margin-top:12px"><button class="pri" id="aok">${t('save')}</button><button id="acx">${t('cancel')}</button></div>`);
