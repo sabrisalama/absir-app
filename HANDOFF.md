@@ -138,3 +138,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - الرسائل: gen_settings.msg_cfg + gen_msg_cfg_set/get، صفحة genmsg (GEN.msgs) لتحرير نص 5 رسائل (ترحيب/فاتورة/سند قبض/رسم/عطل) برموز {name} {shop}…، السطر الفارغ يُحذف. waSend(id,kind,ex) صار يستعمل القوالب. الترحيب الافتراضي بدون سعر الكيلو والتأمين.
 
 ## v1.9.115 — prefetchAll لحساب المولد: يحمّل شاشات المولد فقط (كان يحمّل شاشات السوبرماركت ومئات كشوف الأطراف فيزاحم الاتصال ويسبب AbortError/تحتاج إنترنت).
+
+## v1.9.116 — أزرار وصول سريع لصفحة الرسائل (المشتركون + لوحة المولد).
