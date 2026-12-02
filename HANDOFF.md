@@ -80,3 +80,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.92 — خريطة الطبلونات الحقيقية
 - Leaflet عبر Common.loadLeaflet داخل نافذة الطبلونات: علامة لكل طبلون (متوسط إحداثيات مشتركيه) ورقمه؛ الضغط يفتح مشتركيه. زر "من الخريطة" في فورمة المشترك (Common.pickLocation).
 - _headers CSP: أضيف unpkg.com (script/style/img) وtile.openstreetmap.org (img) — كانت محجوبة وتكسر منتقي الخريطة القديم أيضاً.
+
+## v1.9.93 — حذف المشترك
+- gen_subscriber_delete (owner/manager): حذف نهائي إذا لا سجل (فواتير/دفعات/قراءات/رسوم/تأمين/تذاكر/قيود)، وإلا status='ended'. زر 🗑️ في بطاقة المشترك.
