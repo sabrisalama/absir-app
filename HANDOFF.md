@@ -125,3 +125,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.109 — شبكة الطبلون: الضغط على مركز الطبلون يرجع للخريطة، والضغط على مشترك يفتح قائمة (تسجيل عطل / إضافة رسوم / كشف). faultModal(subId) يسأل «هل عليه رسوم؟» ويضيفها عبر gen_add_charge؛ chargeModal مستخرجة؛ طلب الدعم الجديد في صفحة الدعم يستخدم faultModal.
 
 ## v1.9.110 — شبكة الطبلونات بشكل مخطط شبكة (مربع المولد ← لوحة توزيع بمنافذ ← خطوط زرقاء ← دوائر، دليل رموز، صفوف من 7).
+
+## v1.9.111 — أكثر من مولد للشركة: جدول gen_generators + gen_panels.generator_id، RPCs gen_generator_save/list/delete، gen_panel_set_generator، gen_panels_info2. الخريطة: الشركة ← مولدات ← طبلونات ← مشتركون. وإصلاح وضوح دليل الرموز والخطوط (direction=ltr للـSVG). لم تُربط المحروقات/التكاليف بكل مولد بعد.
