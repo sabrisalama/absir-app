@@ -84,8 +84,8 @@ const REP = (() => {
   }
 
   async function handModal(r, done) {
-    await loadAccounts(true);
-    const dest = (S.accountsAll || S.accounts || []).filter(a => a.id !== r.box_id && ['cash', 'bank', 'wallet'].includes(a.kind));
+    let dest = []; try { const q = await sb.from('payment_accounts').select('id,name,kind,custodian_user_id').eq('is_active', true).order('name'); dest = (q.data || []).filter(a => !a.custodian_user_id && ['cash', 'bank', 'wallet'].includes(a.kind)); } catch { }
+    if (!dest.length) { await loadAccounts(true); dest = (S.accountsAll || S.accounts || []).filter(a => a.id !== r.box_id); }
     const m = modal(`<h2>📥 ${L('استلام من صندوق', 'Receive from box')}: ${h(r.name)}</h2>
      <div class="mut">${L('رصيد صندوقه الآن', 'His box now')}: <b>${money(r.box_balance)}</b></div>
      <label>${L('المبلغ المستلم', 'Amount received')}</label><input id="am" type="number" min="0" step="any" inputmode="decimal" value="${Number(r.box_balance) || ''}">
