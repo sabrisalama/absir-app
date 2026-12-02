@@ -59,3 +59,8 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - أعمدة جديدة في gen_subscribers: lat,lng,panel_no,sub_code,whatsapp,wa_prefix(972/970),deposit,entry_fee_amt,meter_type,id_no.
 - RPC جديد gen_subscriber_extra (يُستدعى بعد gen_subscriber_save)؛ gen_list_subscribers يرجّع الحقول.
 - نوع الساعة: datalist من الأنواع المحفوظة سابقاً. زر 💬 واتس و🗺️ خريطة في بطاقة المشترك. _headers: geolocation=(self) لزر "موقعي".
+
+## v1.9.87–1.9.88
+- كفيل للمشترك (guarantor, guarantor_phone) عبر gen_subscriber_guarantor؛ التأمين محجوز لا يدخل الرصيد.
+- gen_subscriber_joined (تاريخ بداية الاشتراك)؛ فورمة المشترك أُعيد ترتيبها بأقسام (بيانات/اشتراك وعداد/رسوم وضمان). حقل رسوم الاشتراك صار واحداً (فارغ=العام) ويُخزَّن في entry_fee_amt.
+- set_shop_name (owner فقط) + بطاقة اسم المحل EX.nameCard في الإعدادات وإعدادات المولد؛ الشعار كان موجوداً (EX.logoCard) وأضيف لإعدادات المولد.

@@ -246,6 +246,12 @@ const EX = (() => {
     await rpc('set_shop_logo', { p_path: path });
     S.ctx.tenant.logo_path = path; await loadShopLogo(); return path;
   }
+  function nameCard(v) {
+    const c = document.createElement('div'); c.className = 'card'; c.style.marginTop = '12px';
+    c.innerHTML = `<h3>🏷️ ${h(L('اسم المحل', 'Shop name'))}</h3><p class="mut">${h(L('يظهر على الفواتير والكشوفات وصفحات عملائك.', 'Shown on invoices, statements and your customers\' pages.'))}</p><input id="snm" maxlength="80" value="${h((S.ctx.tenant && S.ctx.tenant.name) || '')}"><button class="pri" id="snb" style="margin-top:8px">${h(L('حفظ الاسم', 'Save name'))}</button>`;
+    v.appendChild(c);
+    c.querySelector('#snb').onclick = async () => { const n = c.querySelector('#snm').value.trim(); if (n.length < 2) return toast(L('اكتب اسم المحل', 'Enter the shop name'), true); try { await rpc('set_shop_name', { p_name: n }); if (S.ctx.tenant) S.ctx.tenant.name = n; toast('✓ ' + L('تم حفظ الاسم', 'Name saved')); } catch { } };
+  }
   function logoCard(v) {
     const own = !!(S.ctx.tenant && S.ctx.tenant.logo_path);
     const c = document.createElement('div'); c.className = 'card'; c.style.marginTop = '12px';
@@ -265,5 +271,5 @@ const EX = (() => {
     mo.observe(document.body, { childList: true, subtree: true });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   }
-  return { init, loadCats, catName, maybeSeedCats, catsManager, catSelect, barcodeBlock, bindBarcode, posDock, closeDock, posAdd, scanOnce, custBal, supBal, balCell, partyBalHtml, pickCategory, loadShopLogo, topbrandHtml, logoSrc, logoCard, newInvoice, roleIn };
+  return { nameCard, init, loadCats, catName, maybeSeedCats, catsManager, catSelect, barcodeBlock, bindBarcode, posDock, closeDock, posAdd, scanOnce, custBal, supBal, balCell, partyBalHtml, pickCategory, loadShopLogo, topbrandHtml, logoSrc, logoCard, newInvoice, roleIn };
 })();

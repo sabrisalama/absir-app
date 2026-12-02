@@ -1695,6 +1695,7 @@ async function viewSettings(v) {
       toast('✓ ' + t('saved')); await loadCtx(); S.route = 'settings'; render();
     } catch { }
   };
+  if (role() === 'owner') EX.nameCard(v);
   if (['owner', 'manager'].includes(role())) EX.logoCard(v);
   PP.settingsExtra(v);
   try { if (role() === 'owner') await BOSTA.settings(v); } catch { }
