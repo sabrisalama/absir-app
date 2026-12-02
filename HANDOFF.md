@@ -115,3 +115,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.104 — تعديل صفحة طلب الاشتراك: gen_settings.join_cfg، RPCs gen_join_cfg_set/get (مالك/مدير) وgen_join_cfg(slug) (عام). عنوان/نص ترحيب/ملاحظة + لكل حقل (ظاهر/مطلوب/مخفي). التطبيق من جهة المتصفح فقط (gen-join.html).
 
 ## v1.9.105 — إصلاح مقدمة واتساب (972/970): gen_statement لا يرجع whatsapp/wa_prefix فنأخذها من S.gsubs في waSend وكشف المشترك.
+
+## v1.9.106 — رسالة الترحيب (أول قراءة) صارت مفصّلة: اسم المحل، رقم المشترك/العداد، القراءة الأولى، الطبلون، الأمبير، السعر، تاريخ الاشتراك، التأمين، الرابط.
