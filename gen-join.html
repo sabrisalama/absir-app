@@ -39,13 +39,25 @@
   v.innerHTML = '<div class="top"><small>⚡ طلب اشتراك جديد</small><b>' + h(info.name) + '</b></div>' +
     '<div class="card"><label>الاسم *</label><input id="n" maxlength="60" autocomplete="name">' +
     '<label>رقم الهاتف *</label><input id="p" dir="ltr" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="05xxxxxxxx">' +
+    '<label>رقم الهوية (اختياري)</label><input id="idn" dir="ltr" inputmode="numeric" maxlength="20">' +
+    '<label>واتساب (اختياري)</label><div style="display:flex;gap:8px"><select id="wp" style="flex:0 0 40%"><option value="">بدون مقدمة</option><option value="972">🇮🇱 +972 إسرائيل</option><option value="970">🇵🇸 +970 فلسطين</option></select><input id="wa" dir="ltr" inputmode="tel" maxlength="16"></div>' +
     '<label>العنوان / الحي</label><input id="a" maxlength="120">' +
-    '<label>ملاحظات (اختياري)</label><input id="t" maxlength="200" placeholder="مثلاً: عدد الأمبيرات المطلوبة">' +
+    '<label>موقعك على الخريطة (اختياري)</label><button class="auto" id="gps" type="button" style="width:100%">📍 حدّد موقعي الحالي</button><div id="gpm" class="mut" style="font-size:12px;margin-top:4px"></div>' +
+    '<label>الأمبيرات المطلوبة (اختياري)</label><input id="am" type="number" min="0" step="any" inputmode="decimal">' +
+    '<label>قيمة التأمين (اختياري)</label><input id="dp" type="number" min="0" step="any" inputmode="decimal">' +
+    '<label>اسم الكفيل (اختياري)</label><input id="gn" maxlength="60"><label>هاتف الكفيل</label><input id="gp" dir="ltr" inputmode="tel" maxlength="16">' +
+    '<label>ملاحظات (اختياري)</label><input id="t" maxlength="200">' +
     '<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<button class="pri" id="go" style="width:100%;margin-top:14px">إرسال الطلب</button><div id="msg" class="mut" style="margin-top:8px;text-align:center"></div></div>' + contact +
+    '<div class="card" style="margin-top:12px"><b>تتبّع طلبي</b><label>رقم الطلب</label><input id="sn" inputmode="numeric" dir="ltr"><label>رقم هاتفك</label><input id="sp" inputmode="tel" dir="ltr"><button class="auto" id="sb" style="width:100%;margin-top:8px">عرض حالة الطلب</button><div id="sm" class="mut" style="margin-top:8px"></div></div>' +
     '<p class="mut" style="text-align:center;font-size:12px;margin-top:14px">سيتواصل معك صاحب المولد على رقمك لتأكيد الاشتراك. الطلب لا يعني تفعيل الاشتراك مباشرة.</p>';
   const $ = id => document.getElementById(id), msg = (t, bad_) => { $('msg').style.color = bad_ ? '#c0392b' : '#1e8449'; $('msg').textContent = t; };
   const ERR = { name: 'اكتب اسمك (حرفان على الأقل)', phone: 'رقم الهاتف غير صحيح', dup: 'وصلنا طلبك سابقاً، سيتواصل معك صاحب المولد قريباً', full: 'الطلبات ممتلئة حالياً، تواصل مع صاحب المولد مباشرة', bad: 'هذه الصفحة غير متاحة' };
+  $('sb').onclick = async () => { const no = Number($('sn').value), ph = $('sp').value.trim(); if (!no || ph.length < 7) { $('sm').textContent = 'اكتب رقم الطلب ورقم هاتفك'; return; } if (DEMO) { $('sm').textContent = 'صفحة تجريبية'; return; }
+    try { const r = await sb.rpc('gen_request_status', { p_slug: slug, p_no: no, p_phone: ph }); const d = (r && r.data) || {}; if (!d.ok) { $('sm').textContent = 'لم نجد طلباً بهذه البيانات'; return; }
+      const st = { new: '⏳ طلبك قيد المراجعة', accepted: '✅ تم قبول طلبك', rejected: '❌ لم يتم قبول طلبك' }[d.status] || d.status; $('sm').innerHTML = ''; const b = document.createElement('b'); b.textContent = st; $('sm').appendChild(b); if (d.message) { const p = document.createElement('div'); p.style.marginTop = '6px'; p.textContent = d.message; $('sm').appendChild(p); } } catch { $('sm').textContent = 'تعذّر الاتصال، حاول مرة أخرى'; } };
+  let loc = null;
+  $('gps').onclick = () => { if (!navigator.geolocation) return msg('المتصفح لا يدعم تحديد الموقع', true); $('gpm').textContent = 'جاري تحديد الموقع...'; navigator.geolocation.getCurrentPosition(q => { loc = [+q.coords.latitude.toFixed(6), +q.coords.longitude.toFixed(6)]; $('gpm').textContent = '✅ تم تحديد موقعك'; }, () => { $('gpm').textContent = 'تعذّر تحديد الموقع، اسمح للمتصفح بالوصول للموقع أو تجاهل هذا الحقل'; }, { enableHighAccuracy: true, timeout: 15000 }); };
   $('go').onclick = async () => {
     if ($('hp').value) return;
     const n = $('n').value.trim(), p = $('p').value.trim();
@@ -54,7 +66,9 @@
     $('go').disabled = true; msg('جاري الإرسال...');
     if (DEMO) { await new Promise(r => setTimeout(r, 500)); $('go').disabled = false; return msg('هذه صفحة تجريبية: لم يُرسل شيء', true); }
     try {
-      const r = await sb.rpc('gen_apply', { p_slug: slug, p_name: n, p_phone: p, p_address: $('a').value.trim() || null, p_note: $('t').value.trim() || null });
+      const ex = { id_no: $('idn').value.trim(), wa: $('wa').value.trim(), wa_prefix: $('wp').value, amps: $('am').value ? Number($('am').value) : null, deposit: $('dp').value ? Number($('dp').value) : null, guarantor: $('gn').value.trim(), guarantor_phone: $('gp').value.trim() };
+      if (loc) { ex.lat = loc[0]; ex.lng = loc[1]; }
+      const r = await sb.rpc('gen_apply2', { p_slug: slug, p_name: n, p_phone: p, p_address: $('a').value.trim() || null, p_note: $('t').value.trim() || null, p_extra: ex });
       if (r.error) throw r.error; const d = r.data || {};
       if (d.ok) { v.innerHTML = '<div class="card" style="text-align:center;padding:26px"><div style="font-size:46px">✅</div><b>وصل طلبك</b><p class="mut">رقم الطلب ' + h(d.no) + '. سيتواصل معك صاحب المولد على رقمك قريباً.</p></div>' + contact; return; }
       msg(ERR[d.err] || 'تعذّر إرسال الطلب', true);

@@ -64,3 +64,8 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - كفيل للمشترك (guarantor, guarantor_phone) عبر gen_subscriber_guarantor؛ التأمين محجوز لا يدخل الرصيد.
 - gen_subscriber_joined (تاريخ بداية الاشتراك)؛ فورمة المشترك أُعيد ترتيبها بأقسام (بيانات/اشتراك وعداد/رسوم وضمان). حقل رسوم الاشتراك صار واحداً (فارغ=العام) ويُخزَّن في entry_fee_amt.
 - set_shop_name (owner فقط) + بطاقة اسم المحل EX.nameCard في الإعدادات وإعدادات المولد؛ الشعار كان موجوداً (EX.logoCard) وأضيف لإعدادات المولد.
+
+## v1.9.89 — طلب الاشتراك
+- gen_apply2 (anon) يستقبل extra: id_no, wa, wa_prefix, lat/lng, amps, deposit, guarantor(+phone) — لا رسوم اشتراك (يحددها المالك). gen_requests.extra jsonb.
+- gen_request_status(slug,no,phone): الزبون يتتبّع طلبه ويقرأ رسالة المالك (result_note). المالك يكتب الرسالة من بطاقة الطلب ويرسلها واتساب.
+- فورمة المشترك: "دفع رسوم الاشتراك الآن" يسأل عن الحساب ثم gen_collect. التأمين المدفوع لا يُقيَّد محاسبياً بعد (لا يوجد حساب التزامات تأمين).
