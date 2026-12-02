@@ -94,3 +94,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.96 — إلغاء حركة من كشف الصندوق
 - account_statement_ex (يضيف entry_id/voidable/is_voided) + void_cash_entry(entry, reason): يوجّه الإلغاء حسب source_type (sale/purchase/receipt/payment_voucher/expense_bill/partner_tx/gen_payment/gen_invoice/gen_fuel) وgen_deposit/gen_conn_fee (قيد عكسي + إعادة entry_fee_pending) وtransfer (reverse_journal مباشرة).
 - الواجهة: showAccDoc في app.js تعرض قائمة "إلغاء حركة" تحت كشف الصندوق.
+
+## v1.9.97 — إرجاع مبلغ للمشترك
+- gen_refund(sub, amount, account, mode: debt|discount|deposit, note) + gen_refund_void + gen_deposit_balance + جدول gen_refunds. debt: مدين الذمم؛ discount: مدين 4130 خصم مسموح به؛ deposit: مدين 2140 (ضمن المتاح). كلها دائن الصندوق. gen_statement يعيد deposit_balance وعناصر type=refund. void_cash_entry يدعم gen_refund.
+- الواجهة: زر "إرجاع مبلغ للمشترك" في كشف المشترك، وسؤال "كيف تسجّله؟".
