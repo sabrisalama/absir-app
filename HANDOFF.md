@@ -54,3 +54,8 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - Demo `jumla-*` is now a clothing wholesale company (private.demo_seed_wholesale builds products with دزينة/كرتونة units, customers, owner sales, 2 reps with boxes via claims impersonation, a handover transfer). Errors there are NOT swallowed.
 - Login pages: modeLink() renders small pill buttons (shop/delivery/restaurant/wholesale/generator).
 - Staff perms modal for a rep shows REP_KEYS (sell, collect, newcust, discount) only.
+
+## v1.9.86 — حقول المشترك في المولد
+- أعمدة جديدة في gen_subscribers: lat,lng,panel_no,sub_code,whatsapp,wa_prefix(972/970),deposit,entry_fee_amt,meter_type,id_no.
+- RPC جديد gen_subscriber_extra (يُستدعى بعد gen_subscriber_save)؛ gen_list_subscribers يرجّع الحقول.
+- نوع الساعة: datalist من الأنواع المحفوظة سابقاً. زر 💬 واتس و🗺️ خريطة في بطاقة المشترك. _headers: geolocation=(self) لزر "موقعي".
