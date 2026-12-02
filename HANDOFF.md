@@ -37,3 +37,13 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.78 — waiter role
 - profiles.role now allows 'waiter' (add_staff/update_staff/assign_user/admin_update_user accept it). waiter_place_order(table, lines, note) creates a portal_order (created_by_name) → appears at cashier orders + kitchen. portal_orders.kitchen_log keeps who started/ready/served. The invoice itself is created when the cashier approves (payment collected) — not before.
 - about.js: restaurants section (id 'restaurants') with site/rest_{menu,kitchen,waiter,qr}_{d,m}.webp (rendered from real components with demo data via a Playwright harness). admin2.js login-links list includes /restaurant.html.
+
+## v1.9.79–1.9.82 — restaurant demo & portal
+- demo_seed_restaurant extras (fake staff `demo-*@demo.absir.invalid`, deleted by demo_cleanup after 3h, tables/delivery/paid invoices); portal auto-login for `sham-` demos (`#/slug/2`); portal restaurant menu (`showMenu` in portal.html).
+
+## v1.9.83 — wholesale portal + sales reps
+- wholesale.html (ABSIR_MODE=wholesale, manifest-wholesale.json, theme #0f766e): own login/signup (only business_type `wholesale`), shop mode no longer offers wholesale; accounts redirect to their portal. Demo: `wholesale.html?demo=wholesale` → `demo_start('wholesale')` (slug `jumla-…`, `private.demo_seed_wholesale`: wholesale prices, 2 fake reps with customers + real invoices created by impersonating the rep via request.jwt.claims, receipts).
+- Rep = role `cashier` + `profiles.is_rep` (+ `rep_commission` %). `parties.rep_id` (trigger `parties_set_rep` assigns the creating rep). RLS: `parties_select` lets a rep see only customers with rep_id = self (invoices/receipts already own-only via created_by). Cashier-class RPCs therefore work unchanged for reps; invoices are immutable (guard_documents) so never UPDATE them.
+- add_staff/update_staff accept role `rep` (stored as cashier+is_rep); list_staff returns 'rep'; my_context has is_rep/rep_commission. New RPCs: rep_summary(from,to), rep_customers(rep), assign_customer_rep, set_rep_commission.
+- Client: rep.js (`REP.me` = rep's sales/commission screen, `REP.view` = owner "المندوبون" with commission edit + assign-customers modal). Rep nav = sell, customers (عملائي, balances visible), invoices, repme, quotes; S.tier defaults to wholesale for wholesale tenants/reps; owner nav 'reps' shows for wholesale or when reps exist. Role `rep` is offered in the staff screen for all types except restaurant/delivery/generator.
+- Site: about.js 'wholesale' section (site/whl_{reps,me,assign}_{d,m}.webp from /tmp/sb harness2.html), ENTRY card, demo buttons; admin2.js login-links include /wholesale.html.
