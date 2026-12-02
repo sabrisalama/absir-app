@@ -188,3 +188,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.127 — تعديل إيميل الموظف
 - Edge function `staff_email` (verify_jwt): المالك فقط، لموظف من نفس المحل (ليس المالك)، عبر admin.updateUserById مع email_confirm. حقل الإيميل في نافذة ✏️ بصفحة المستخدمين. لم يُختبر فعلياً.
+
+## v1.9.127 — تعديل إيميل الموظف
+- Edge function `staff_email` (verify_jwt): المالك فقط، لموظف من نفس المحل (ليس المالك)، عبر admin.updateUserById مع email_confirm. حقل الإيميل في نافذة ✏️ بصفحة المستخدمين (viewStaff). لم يُختبر فعلياً.

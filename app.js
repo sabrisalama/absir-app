@@ -1547,7 +1547,7 @@ async function adminTeam(tab) {
   };
   tab.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
     const r = rows.find(x => x.user_id === b.dataset.e);
-    const m = modal(`<h2>✏️ ${h(r.full_name)}</h2><div class="mut" dir="ltr" style="text-align:start">${h(r.email)}</div><label>${t('name')}</label><input id="n" value="${h(r.full_name)}">
+    const m = modal(`<h2>✏️ ${h(r.full_name)}</h2><label>${t('login_email')}</label><input id="em" type="email" dir="ltr" autocomplete="off" value="${h(r.email)}"><label>${t('name')}</label><input id="n" value="${h(r.full_name)}">
      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a" style="width:auto;min-height:0" ${r.is_active ? 'checked' : ''}> ${t('active')}</label>
      <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
     m.querySelector('#cx').onclick = () => m.remove();
@@ -1741,7 +1741,7 @@ async function viewStaff(v) {
      ${MX.permsHtml(pm[r.user_id], r.role === 'rep')}
      <div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
     m.querySelector('#cx').onclick = () => m.remove();
-    m.querySelector('#sv').onclick = async () => { try { await rpc('update_staff', { p_user_id: r.user_id, p_role: val(m, '#r'), p_full_name: val(m, '#n').trim(), p_active: m.querySelector('#a').checked }); await rpc('set_staff_perms', { p_user_id: r.user_id, p_perms: MX.permsRead(m) }); m.remove(); toast('✓ ' + t('saved')); viewStaff(v); } catch {} };
+    m.querySelector('#sv').onclick = async () => { try { const em = val(m, '#em').trim().toLowerCase(); if (em && em !== String(r.email).toLowerCase()) { const { data: ed, error: ee } = await sb.functions.invoke('staff_email', { body: { user_id: r.user_id, email: em } }); let msg = ee ? null : (ed && ed.error); if (ee) { try { msg = (await ee.context.json()).error; } catch { msg = ee.message; } } if (msg) return toast(msg, true); } await rpc('update_staff', { p_user_id: r.user_id, p_role: val(m, '#r'), p_full_name: val(m, '#n').trim(), p_active: m.querySelector('#a').checked }); await rpc('set_staff_perms', { p_user_id: r.user_id, p_perms: MX.permsRead(m) }); m.remove(); toast('✓ ' + t('saved')); viewStaff(v); } catch {} };
   });
 }
 
