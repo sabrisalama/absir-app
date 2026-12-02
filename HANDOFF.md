@@ -87,3 +87,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.94 — رسوم الاشتراك إيراد
 - gen_sub_receive: رسوم الاشتراك الآن قيد (مدين الصندوق / دائن 4173 generator_connection "إيراد رسوم الاشتراك (التشبيك)") ولا تمر بذمة المشترك؛ وتُنقص entry_fee_pending لتفادي التحصيل المزدوج. gen_sub_deposits.kind.
 - ملاحظة: دفعة 100 قديمة (note='رسوم اشتراك' عبر gen_collect) لمشترك في tenant 2ee22dea… تحتاج إلغاء يدوي من المالك ثم إعادة الإدخال.
+
+## v1.9.95 — حذف دورة قراءة
+- gen_cycle_delete (owner/manager): تُحذف الدورة وقراءاتها فقط إن لم تصدر لها فواتير. زر 🗑️ داخل شاشة الدورة.
