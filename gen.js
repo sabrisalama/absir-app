@@ -81,6 +81,7 @@ const GEN = (() => {
 
   /* ---------- المشتركون ---------- */
   async function subs(v) {
+    twCfg();
     const list = await rpc('gen_list_subscribers'); S.gsubs = list; { const P = await pend(); list.forEach(x => { x.balance = n2(x.balance) - collected(P, x.id); }); } const f = S.gsf || (S.gsf = { q: '', st: 'active' }); if (!f.so) f.so = 'no';
     const nat = (a, b) => String(a || '').localeCompare(String(b || ''), undefined, { numeric: true });
     const SORTS = { no: (a, b) => n2(a.no) - n2(b.no), code: (a, b) => nat(a.sub_code || a.meter_no || a.no, b.sub_code || b.meter_no || b.no), bal: (a, b) => n2(b.balance) - n2(a.balance), balasc: (a, b) => n2(a.balance) - n2(b.balance), date: (a, b) => String(a.joined_on || '9999').localeCompare(String(b.joined_on || '9999')), name: (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'), panel: (a, b) => { const p = String(a.panel_no || '').trim(), q = String(b.panel_no || '').trim(); if (!p !== !q) return p ? -1 : 1; return nat(p, q) || n2(a.no) - n2(b.no); } };
@@ -346,6 +347,8 @@ const GEN = (() => {
     m.querySelector('#ap').onclick = () => run(true); m.querySelector('#rj').onclick = () => run(false);
   }
 
+  const twCfg = async (force) => { if (S.gtw && !force) return S.gtw; try { S.gtw = (await rpc('twilio_cfg_get')) || { configured: false }; } catch { S.gtw = { configured: false }; } return S.gtw; };
+  async function twSend(to, body) { const { data, error } = await sb.functions.invoke('twilio_send', { body: { to, body } }); let msg = null; if (error) { try { const j = await error.context.json(); msg = j.error; } catch { msg = error.message; } } else if (data && data.error) msg = data.error; if (msg) { toast(msg, true); return false; } return true; }
   async function waSend(id, kind, ex) {
     ex = ex || {}; const w = window.open('', '_blank'); const bye = () => { try { w && w.close(); } catch { } };
     const d = await call(() => rpc('gen_statement', { p_sub: id })); if (!d) return bye(); const s = d.sub; let l = null; try { l = location.origin + '/gensub.html#' + await rpc('gen_sub_token', { p_sub: id }); } catch { toast(T('تحتاج إنترنت لإنشاء الرابط', 'Internet needed'), true); return bye(); }
@@ -361,6 +364,7 @@ const GEN = (() => {
     else if (kind === 'charge') { Object.assign(V, { charge_name: ex.name, amount: money(ex.amount), reason: ex.reason, prev_balance: balPlain(d.balance), balance: balPlain(n2(d.balance) + n2(ex.amount)) }); body = fillTpl(await msgTpl('charge'), V); }
     else if (kind === 'fault') { const SS = { open: T('مفتوح', 'Open'), assigned: T('مُسند', 'Assigned'), done: T('تمت الصيانة', 'Done'), cancelled: T('ملغي', 'Cancelled') }; Object.assign(V, { ticket_no: ex.no, kind: KND()[ex.kind] || '', description: ex.description, status: SS[ex.status] || ex.status, result: ex.result_note }); body = fillTpl(await msgTpl('fault'), V); }
     else body = T(`مرحباً ${s.name}، ${n2(d.balance) > 0 ? 'رصيد اشتراك الكهرباء المستحق عليك: ' + money(d.balance) + '.' : 'تحية طيبة من ' + (shop || 'خدمة المولد') + '.'}\nصفحتك وفواتيرك: ${l}`, `Hello ${s.name}. Your page: ${l}`);
+    if (S.gtw && S.gtw.configured) { bye(); const to = String(wnum).replace(/\D/g, ''); if (!confirm(T('إرسال الرسالة عبر Twilio إلى ', 'Send via Twilio to ') + '+' + to + '؟\n\n' + body)) return; if (await twSend(to, body)) toast(T('تم الإرسال عبر Twilio ✓', 'Sent via Twilio ✓')); return; }
     const url = waLink(wnum, body); if (w) w.location = url; else window.open(url, '_blank', 'noopener'); }
 
   /* ---------- لوحة الرسائل ---------- */
@@ -373,7 +377,15 @@ const GEN = (() => {
        <div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:6px">${MSGVARS()[k].map(z => `<button class="auto" type="button" data-ins="{${z[0]}}" style="padding:3px 8px;font-size:12px">${h(z[1])}</button>`).join('')}</div>
        <div class="mut" style="font-size:12px">${T('معاينة:', 'Preview:')}</div><div class="pv card" style="white-space:pre-line;font-size:13px;margin:4px 0"></div>
        <button class="auto" type="button" data-rs="${k}">↺ ${T('الرجوع للنص الافتراضي', 'Reset')}</button></div>`).join('')}
-     <div class="row" style="margin-top:12px"><button class="pri" id="sv" ${canMgr() ? '' : 'disabled'}>${t('save')}</button></div>`;
+     <div class="row" style="margin-top:12px"><button class="pri" id="sv" ${canMgr() ? '' : 'disabled'}>${t('save')}</button></div>
+     <div class="card" style="margin-top:14px" id="twc"><b>📲 ${T('الإرسال عبر Twilio (واتساب / SMS)', 'Send via Twilio (WhatsApp / SMS)')}</b><div class="mut" style="font-size:12px;margin:4px 0">${T('عند الربط، أزرار الرسائل ترسل مباشرة من رقمك على Twilio بدل فتح واتساب. المفاتيح من لوحة Twilio (Account SID و Auth Token). واتساب يحتاج رقماً مفعّلاً على WhatsApp في Twilio، والرسائل خارج 24 ساعة من آخر رد للمشترك تحتاج قوالب معتمدة من واتساب.', 'When linked, message buttons send straight from your Twilio number.')}</div><div id="twb"></div></div>`;
+    const tw = await twCfg(true), twb = v.querySelector('#twb');
+    const owner = (S.ctx && S.ctx.role) === 'owner';
+    twb.innerHTML = (tw.configured ? `<div class="ok">✓ ${T('مربوط', 'Linked')} — ${h(tw.sid)} · <span dir="ltr">${h(tw.from)}</span> · ${tw.channel === 'sms' ? 'SMS' : 'WhatsApp'}</div><div class="row" style="margin-top:8px"><button class="auto" id="twt">${T('إرسال تجربة', 'Send test')}</button>${owner ? `<button class="auto" id="twd">${T('فك الربط', 'Unlink')}</button>` : ''}</div>` : '') +
+      (owner ? `<details ${tw.configured ? '' : 'open'} style="margin-top:8px"><summary>${tw.configured ? T('تغيير المفاتيح', 'Change keys') : T('ربط حساب Twilio', 'Link Twilio')}</summary><label>Account SID</label><input id="tsid" dir="ltr" autocomplete="off" placeholder="AC..."><label>Auth Token</label><input id="ttok" type="password" dir="ltr" autocomplete="off"><label>${T('رقم المرسل (مع رمز الدولة)', 'Sender number (with country code)')}</label><input id="tfrom" dir="ltr" placeholder="+14155238886"><label>${T('القناة', 'Channel')}</label><select id="tch"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select><div class="row" style="margin-top:8px"><button class="pri" id="tsv">${T('حفظ الربط', 'Save link')}</button></div></details>` : (tw.configured ? '' : `<div class="mut">${T('الربط من صلاحية صاحب المحل', 'Only the owner can link')}</div>`));
+    const tsv = twb.querySelector('#tsv'); if (tsv) tsv.onclick = () => call(() => rpc('twilio_cfg_set', { p_sid: val(twb, '#tsid').trim(), p_token: val(twb, '#ttok').trim(), p_from: val(twb, '#tfrom').trim(), p_channel: val(twb, '#tch') }), () => { toast(T('تم الربط ✓', 'Linked ✓')); msgs(v); });
+    const twd = twb.querySelector('#twd'); if (twd) twd.onclick = () => { if (confirm(T('فك ربط Twilio؟', 'Unlink Twilio?'))) call(() => rpc('twilio_cfg_delete'), () => { S.gtw = { configured: false }; msgs(v); }); };
+    const twt = twb.querySelector('#twt'); if (twt) twt.onclick = async () => { const p = prompt(T('رقم الهاتف مع رمز الدولة (مثال 972599123456)', 'Phone with country code')); if (!p) return; if (await twSend(p, T('رسالة تجريبية من أبصر ✓', 'Test message from Absir ✓'))) toast(T('تم إرسال التجربة ✓', 'Test sent ✓')); };
     const pv = card => { const k = card.dataset.mk; card.querySelector('.pv').textContent = fillTpl(card.querySelector('.mt').value, MSGSAMPLE); };
     v.querySelectorAll('[data-mk]').forEach(card => { const ta = card.querySelector('.mt'); ta.oninput = () => pv(card); pv(card);
       card.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const s0 = ta.selectionStart || ta.value.length, e0 = ta.selectionEnd || s0; ta.value = ta.value.slice(0, s0) + b.dataset.ins + ta.value.slice(e0); ta.focus(); ta.selectionStart = ta.selectionEnd = s0 + b.dataset.ins.length; pv(card); });
@@ -382,6 +394,7 @@ const GEN = (() => {
   }
 
   async function statement(id) {
+    await twCfg();
     const d = await rpc('gen_statement', { p_sub: id }); const s = d.sub; const zz = (S.gsubs || []).find(q => q.id === id) || {}; const wa0 = s.whatsapp || zz.whatsapp, wp0 = s.wa_prefix || zz.wa_prefix; const wnum = (wa0 ? String(wp0 || '970').replace(/\D/g, '') + String(wa0).replace(/\D/g, '').replace(/^0+/, '') : (s.phone || zz.phone)); { const P = await pend(); d.balance = n2(d.balance) - collected(P, id); P.filter(x => x.fn === 'gen_collect' && x.args.p_sub === id).forEach(x => d.items.unshift({ type: 'payment', id: x.ref, no: '📴', at: x.at, amount: n2(x.args.p_amount), status: 'pending', note: x.args.p_note })); }
     const tkn = ((S.gsubs || []).find(z => z.id === id) || {}).portal_token || '';
     const m = modal(`<h2>📄 ${h(s.name)}</h2><div class="mut">${s.phone ? `<span dir="ltr">${h(s.phone)}</span> · ` : ''}${s.address ? h(s.address) + ' · ' : ''}${s.meter_no ? T('عداد', 'Meter') + ' ' + h(s.meter_no) : ''}</div><div class="total" style="font-size:22px;margin:8px 0">${balTxt(d.balance)}</div>${n2(d.deposit_balance) > 0 ? `<div class="mut" style="margin-bottom:6px">🔒 ${T('تأمين محجوز', 'Deposit held')}: <b>${money(d.deposit_balance)}</b> <small>(${T('لا يدخل في رصيده', 'not in his balance')})</small></div>` : ''}

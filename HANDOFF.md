@@ -155,3 +155,9 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.119 — إخفاء خيارَي شريك/إدارة كاملة مؤقتاً
 - الخياران مخفيان من القائمة لأن قاعدة البيانات تمنعهما: القيد `one_owner_per_tenant` (مالك واحد) والقيد `profiles_role_check` (لا يقبل support_readonly). الدالات (add_staff/update_staff/list_staff) والعمود staff_kind والفهرس الجديد one_true_owner_per_tenant جاهزة.
 - المطلوب: `drop index public.one_owner_per_tenant;` وتعديل profiles_role_check ليقبل 'support_readonly' (الحذف رُفض من أداة SQL)، ثم إعادة 'partner','full' إلى RL في viewStaff.
+
+## v1.9.120 — ربط Twilio (لكل محل حسابه)
+- جدول `tenant_twilio` (RLS مفعّل بلا سياسات، لا وصول مباشر)، RPCs: twilio_cfg_set/get/delete (set/delete للمالك فقط؛ get لا يُرجع التوكن).
+- Edge function `twilio_send` (verify_jwt): يتحقق من الدور (owner/manager/accountant/cashier)، يقرأ مفاتيح المحل بـ service role، يرسل عبر Twilio Messages API (WhatsApp أو SMS).
+- الواجهة: صفحة الرسائل (genmsg) فيها بطاقة الربط + إرسال تجربة؛ waSend يرسل عبر Twilio إن كان مربوطاً (مع تأكيد) وإلا يفتح wa.me.
+- قيد واتساب: خارج نافذة 24 ساعة يلزم قوالب معتمدة (ContentSid) — غير مدعوم بعد، النص الحر فقط. لم يُختبر بحساب Twilio حقيقي. التوكن مخزّن نصاً في الجدول (يُفضّل لاحقاً تشفيره).
