@@ -2144,6 +2144,7 @@ function printA4(html) {
 function showDoc(html) {
   const m = modal(`<div class="docprev">${html}</div><div class="mut" style="margin-top:8px;font-size:13px">📄 ${t('pdf_hint')}</div><div class="row" style="margin-top:10px"><button class="pri" id="pp">🖨 ${t('print')} / PDF</button><button id="cx">${t('close')}</button></div>`);
   m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printA4(html);
+  return m;
 }
 const dcls = x => Number(x) < 0 ? 'neg' : '';
 /* كشف حساب شخص (عميل أو مورد) */
@@ -2200,10 +2201,24 @@ async function docModal(kind) {
       } else if (kind === 'debts') {
         const l = S.parties.filter(p => p.is_customer && p.balance > 0).sort((a, b) => b.balance - a.balance);
         html = docHtml(t('d_debts'), new Date().toISOString().slice(0, 10), tbl([t('num'), t('name'), t('phone'), t('balance')], l.map(p => [p.party_no, h(p.name), h(p.phone || ''), money(p.balance)]), ['', '', t('total_all'), money(l.reduce((a, p) => a + Number(p.balance), 0)) + ' ' + cur()]));
-      } else if (kind === 'acc') { html = await accDoc(val(m, '#pa'), f, to); }
+      } else if (kind === 'acc') { const pa0 = val(m, '#pa'); m.remove(); await showAccDoc(pa0, f, to); return; }
     } catch { return; }
     m.remove(); showDoc(html);
   };
+}
+async function showAccDoc(paId, f, to) {
+  const m = showDoc(await accDoc(paId, f, to));
+  if (!['owner', 'manager', 'accountant'].includes(role()) || S.offline) return;
+  let r = []; try { r = await rpc('account_statement_ex', { p_payment_account: paId, p_from: f, p_to: to }); } catch { return; }
+  const vl = (r || []).filter(x => x.voidable).reverse(); if (!vl.length) return;
+  const LB = { gen_conn_fee: tr('رسوم اشتراك مولد', 'Generator fee'), gen_deposit: tr('تأمين مشترك', 'Subscriber deposit'), gen_payment: tr('تحصيل مولد', 'Generator collection'), gen_invoice: tr('فاتورة مولد', 'Generator bill'), transfer: tr('تحويل بين الصناديق', 'Transfer') };
+  const html = `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">🚫 ${tr('إلغاء حركة', 'Cancel a movement')}</h3><div class="mut" style="font-size:12px;margin-bottom:6px">${tr('الإلغاء لا يحذف: يُسجَّل قيد عكسي ويبقى الأثر في الكشف.', 'Cancelling keeps the record and posts a reversing entry.')}</div>` +
+    vl.map(x => `<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:6px 0;flex-wrap:nowrap"><div style="flex:1"><b>${h(LB[x.source_type] || srcL(x.source_type))}</b> <small class="mut">#${x.entry_no} · ${h(x.entry_date)}</small><br><small class="mut">${h(x.description || '')}</small></div><div style="white-space:nowrap"><b class="${Number(x.debit) ? '' : 'neg'}">${Number(x.debit) ? '+' + money(x.debit) : '−' + money(x.credit)}</b></div><button class="auto" data-vc="${x.entry_id}">✖ ${tr('إلغاء', 'Cancel')}</button></div>`).join('') + `</div>`;
+  const prev = m.querySelector('.docprev'); prev.insertAdjacentHTML('afterend', html);
+  m.querySelectorAll('[data-vc]').forEach(b => b.onclick = async () => {
+    const why = prompt(tr('سبب الإلغاء (مطلوب):', 'Reason for cancelling (required):')); if (!why || why.trim().length < 3) return;
+    try { await rpc('void_cash_entry', { p_entry: b.dataset.vc, p_reason: why.trim() }); toast('✓ ' + tr('تم الإلغاء', 'Cancelled')); S.parties = null; S.accounts = null; m.remove(); showAccDoc(paId, f, to); } catch { }
+  });
 }
 async function accDoc(paId, f, to) {
   await loadAccounts(); const a = S.accounts.find(x => x.id === paId); const r = await rpc('account_statement', { p_payment_account: paId, p_from: f, p_to: to });
@@ -2221,7 +2236,7 @@ async function viewCash(v) {
    <div class="grid">${bal.map(b => `<div class="stat" style="flex-wrap:wrap"><div class="si">${IC[b.kind] || '💰'}</div><div style="flex:1"><span>${h(b.name)}</span><b class="${Number(b.balance) < 0 ? 'bad' : ''}">${money(b.balance)}</b>${PA[b.payment_account_id] ? `<div class="mut" style="font-size:12px">${h(BIZ.acctTag(PA[b.payment_account_id]))}</div>` : ''}</div>${PA[b.payment_account_id] && role() === 'owner' && !isRO() ? `<button class="auto" data-br="${b.payment_account_id}" style="min-height:36px;padding:2px 12px" title="${tr('لأي فرع يتبع', 'Which branch')}">🏬</button>` : ''}${canWrite ? `<button class="auto" data-ed="${b.payment_account_id}" style="min-height:36px;padding:2px 12px" title="${tr('تعديل البيانات', 'Edit details')}">✏️</button>` : ''}<button class="auto" data-st="${b.payment_account_id}" style="min-height:36px;padding:2px 12px">📄</button>${acctInfoHtml(b, IM[b.payment_account_id])}</div>`).join('')}</div>`;
   v.querySelectorAll('[data-br]').forEach(bt => bt.onclick = () => { const r = PA[bt.dataset.br]; BIZ.accountBranchesDialog({ id: r.id, name: r.name, branch_ids: r.branch_ids || [] }, () => viewCash(v)); });
   v.querySelectorAll('[data-ed]').forEach(bt => bt.onclick = () => { const b = bal.find(x => x.payment_account_id === bt.dataset.ed); acctDialog(v, { id: b.payment_account_id, name: b.name, kind: b.kind, info: IM[b.payment_account_id] || {} }); });
-  v.querySelector('#ds').onclick = () => docModal('acc'); v.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { const d0 = new Date().toISOString().slice(0, 10); try { showDoc(await accDoc(b.dataset.st, d0.slice(0, 8) + '01', d0)); } catch {} });
+  v.querySelector('#ds').onclick = () => docModal('acc'); v.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { const d0 = new Date().toISOString().slice(0, 10); try { await showAccDoc(b.dataset.st, d0.slice(0, 8) + '01', d0); } catch {} });
   const tf = v.querySelector('#tf'); if (tf) tf.onclick = () => {
     const m = modal(`<h2>⇄ ${t('transfer')}</h2><label>${t('from_acc')}</label><select id="a">${bal.map(b => `<option value="${b.payment_account_id}">${h(b.name)} (${money(b.balance)})</option>`).join('')}</select><label>${t('to_acc')}</label><select id="b">${bal.map((b, i) => `<option value="${b.payment_account_id}" ${i === 1 ? 'selected' : ''}>${h(b.name)}</option>`).join('')}</select>
      <label>${t('amount')}</label><input id="am" type="number" min="0" step="any" inputmode="decimal"><label>${t('note')}</label><input id="nt"><div class="row" style="margin-top:14px"><button class="pri" id="sv">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);

@@ -90,3 +90,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.95 — حذف دورة قراءة
 - gen_cycle_delete (owner/manager): تُحذف الدورة وقراءاتها فقط إن لم تصدر لها فواتير. زر 🗑️ داخل شاشة الدورة.
+
+## v1.9.96 — إلغاء حركة من كشف الصندوق
+- account_statement_ex (يضيف entry_id/voidable/is_voided) + void_cash_entry(entry, reason): يوجّه الإلغاء حسب source_type (sale/purchase/receipt/payment_voucher/expense_bill/partner_tx/gen_payment/gen_invoice/gen_fuel) وgen_deposit/gen_conn_fee (قيد عكسي + إعادة entry_fee_pending) وtransfer (reverse_journal مباشرة).
+- الواجهة: showAccDoc في app.js تعرض قائمة "إلغاء حركة" تحت كشف الصندوق.
