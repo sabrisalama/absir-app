@@ -98,3 +98,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.97 — إرجاع مبلغ للمشترك
 - gen_refund(sub, amount, account, mode: debt|discount|deposit, note) + gen_refund_void + gen_deposit_balance + جدول gen_refunds. debt: مدين الذمم؛ discount: مدين 4130 خصم مسموح به؛ deposit: مدين 2140 (ضمن المتاح). كلها دائن الصندوق. gen_statement يعيد deposit_balance وعناصر type=refund. void_cash_entry يدعم gen_refund.
 - الواجهة: زر "إرجاع مبلغ للمشترك" في كشف المشترك، وسؤال "كيف تسجّله؟".
+
+## v1.9.98 — صفحة «قبض إيراد» (geninc, GEN.income)
+عميل(مشترك): تأمين/رسوم اشتراك → gen_sub_receive، تحصيل دفعة → gen_collect؛ شريك → partner_transaction(contribution)؛ مورد → create_receipt(supplier_receipt)؛ موظف/آخر → create_receipt(other_income). دائماً يسأل عن الصندوق + زر إضافة صندوق.

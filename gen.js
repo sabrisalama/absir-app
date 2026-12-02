@@ -2,13 +2,13 @@
 const GEN = (() => {
   const T = PP.T;
   const NAVS = {
-    owner: ['genhome', 'gensubs', 'genread', 'gencol', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'staff', 'backup', 'inbox', 'feedback', 'settings', 'billing'],
-    manager: ['genhome', 'gensubs', 'genread', 'gencol', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'staff', 'inbox', 'feedback', 'settings'],
-    accountant: ['genhome', 'gensubs', 'genread', 'gencol', 'gentix', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'inbox', 'feedback', 'settings'],
-    cashier: ['genread', 'gencol', 'gentix', 'genfuel', 'gensubs', 'genhome'],
-    support_readonly: ['genhome', 'gensubs', 'genread', 'gencol', 'gentix', 'genfuel', 'genmonth', 'reports']
+    owner: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'staff', 'backup', 'inbox', 'feedback', 'settings', 'billing'],
+    manager: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'staff', 'inbox', 'feedback', 'settings'],
+    accountant: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'genmonth', 'buy', 'cash', 'capital', 'reports', 'inbox', 'feedback', 'settings'],
+    cashier: ['genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'gensubs', 'genhome'],
+    support_readonly: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'genmonth', 'reports']
   };
-  const LBL = () => ({ genhome: T('لوحة المولد', 'Dashboard'), gensubs: T('المشتركون', 'Subscribers'), genread: T('القراءات والفواتير', 'Readings & bills'), gencol: T('التحصيل', 'Collection'), gentix: T('الدعم الفني', 'Support'), gencfg: T('السعر والرسوم', 'Price & fees'), genfuel: T('المحروقات', 'Fuel'), genmonth: T('التكلفة الشهرية', 'Monthly costs'), buy: T('المصاريف', 'Expenses'), capital: T('الشركاء والأصول', 'Partners & assets') });
+  const LBL = () => ({ genhome: T('لوحة المولد', 'Dashboard'), gensubs: T('المشتركون', 'Subscribers'), genread: T('القراءات والفواتير', 'Readings & bills'), gencol: T('التحصيل', 'Collection'), geninc: T('قبض إيراد', 'Receive income'), gentix: T('الدعم الفني', 'Support'), gencfg: T('السعر والرسوم', 'Price & fees'), genfuel: T('المحروقات', 'Fuel'), genmonth: T('التكلفة الشهرية', 'Monthly costs'), buy: T('المصاريف', 'Expenses'), capital: T('الشركاء والأصول', 'Partners & assets') });
   const today = () => new Date().toLocaleDateString('en-CA');
   const role = () => S.ctx.role;
   const canMgr = () => ['owner', 'manager'].includes(role()) && !isRO();
@@ -366,5 +366,46 @@ const GEN = (() => {
      <div class="mut" style="font-size:12px;margin-top:8px">${T('التكلفة تشمل المحروقات المستهلكة والمباعة وفروق الجرد، والمصاريف التشغيلية والإدارية والرواتب والإهلاك، وكلها من القيود المحاسبية. أنواع المصاريف الجديدة التي تضيفها تُحسب «تشغيلية»، والرواتب والإيجار والخدمات والإهلاك «إدارية».', 'Costs come from the accounting entries.')}</div>`;
     monthNav(v, () => monthRep(v));
   }
-  return { NAVS, LBL, home, cfg, subs, col, read, tix, fuel, monthRep };
+
+  /* ---------- قبض إيراد ---------- */
+  async function income(v) {
+    await loadParties(); await loadAccounts(true);
+    const subs = await rpc('gen_list_subscribers'); S.gsubs = subs;
+    let partners = []; try { partners = (await q(sb.from('partners').select('id,name,is_active').order('created_at'))).filter(p => p.is_active !== false); } catch { }
+    const parties = S.parties || [];
+    const accOpts = () => (S.accounts || []).map(a => `<option value="${a.id}">${h(a.name)}</option>`).join('');
+    v.innerHTML = `${header('💰 ' + T('قبض إيراد', 'Receive income'))}<div class="card">
+      <label>${T('من وين هذا الإيراد؟', 'Who is paying?')}</label><select id="who"><option value="customer">${T('عميل (مشترك)', 'Customer (subscriber)')}</option><option value="partner">${T('شريك', 'Partner')}</option><option value="supplier">${T('مورد', 'Supplier')}</option><option value="employee">${T('موظف', 'Employee')}</option><option value="other">${T('إيراد آخر', 'Other income')}</option></select>
+      <div id="pw"></div>
+      <label>${T('المبلغ', 'Amount')}</label><input id="am" type="number" min="0" step="any" inputmode="decimal">
+      <label>${T('وين استلمت المبلغ؟ (الصندوق)', 'Received into which account?')}</label><select id="ac">${accOpts()}</select>
+      <div class="row" style="margin-top:6px"><button class="auto" type="button" id="adx">🏦 ${T('إضافة صندوق', 'Add account')}</button></div>
+      <label>${T('تاريخ', 'Date')}</label><input id="dt" type="date" value="${today()}">
+      <label>${T('ملاحظة', 'Note')}</label><input id="nt">
+      <div class="row" style="margin-top:12px"><button class="pri" id="ok">${t('save')}</button></div></div>`;
+    const who = () => val(v, '#who');
+    const opt = (a, f) => a.map(f).join('');
+    const draw = () => { const w = who(); let h2 = '';
+      if (w === 'customer') h2 = `<label>${T('المشترك', 'Subscriber')}</label><select id="pp">${opt(subs, z => `<option value="${z.id}">${h(z.name)}${z.meter_no ? ' — ' + h(z.meter_no) : ''}</option>`)}</select>
+        <label>${T('مقابل شو؟', 'What for?')}</label><select id="pu"><option value="deposit">${T('تأمين (محجوز، مش إيراد)', 'Deposit (held)')}</option><option value="fee">${T('رسوم اشتراك (إيراد)', 'Subscription fee (revenue)')}</option><option value="collect">${T('تحصيل دفعة (فاتورة / رصيد)', 'Payment on account')}</option></select>`;
+      else if (w === 'partner') h2 = `<label>${T('الشريك', 'Partner')}</label><select id="pp">${opt(partners, z => `<option value="${z.id}">${h(z.name)}</option>`)}</select><div class="mut" style="font-size:12px">${T('يُسجَّل كإيداع رأس مال', 'Recorded as capital contribution')}</div>`;
+      else if (w === 'supplier') h2 = `<label>${T('المورد', 'Supplier')}</label><select id="pp">${opt(parties.filter(z => z.is_supplier), z => `<option value="${z.party_id}">${h(z.name)}</option>`)}</select><div class="mut" style="font-size:12px">${T('يُسجَّل كمبلغ مُستردّ من المورد', 'Recorded as money received from supplier')}</div>`;
+      else if (w === 'employee') h2 = `<label>${T('الموظف', 'Employee')}</label><select id="pp">${opt(parties.filter(z => z.is_employee), z => `<option value="${z.party_id}">${h(z.name)}</option>`)}</select><div class="mut" style="font-size:12px">${T('يُسجَّل كإيراد (مبلغ مُستردّ من الموظف)', 'Recorded as income (returned by employee)')}</div>`;
+      else h2 = `<label>${T('اسم الدافع (اختياري)', 'Payer name (optional)')}</label><input id="pn">`;
+      v.querySelector('#pw').innerHTML = h2; };
+    v.querySelector('#who').onchange = draw; draw();
+    v.querySelector('#adx').onclick = () => { const m2 = modal(`<h2>🏦 ${T('إضافة صندوق', 'Add account')}</h2><label>${T('الاسم', 'Name')}</label><input id="an"><label>${T('النوع', 'Type')}</label><select id="ak"><option value="cash">${T('صندوق نقدي', 'Cash box')}</option><option value="bank">${T('حساب بنكي', 'Bank account')}</option><option value="wallet">${T('محفظة إلكترونية', 'E-wallet')}</option></select><div class="row" style="margin-top:12px"><button class="pri" id="aok">${t('save')}</button><button id="acx">${t('cancel')}</button></div>`);
+      m2.querySelector('#acx').onclick = () => m2.remove(); m2.querySelector('#aok').onclick = () => call(async () => { const nm = val(m2, '#an').trim(); if (!nm) { toast(T('اكتب اسم الصندوق', 'Enter a name'), true); throw 0; } await rpc('create_payment_account', { p_name: nm, p_kind: val(m2, '#ak') }); await loadAccounts(true); const c = val(v, '#ac'); v.querySelector('#ac').innerHTML = accOpts(); if (c) v.querySelector('#ac').value = c; toast(T('تمت إضافة الصندوق', 'Account added')); }, () => m2.remove()); };
+    v.querySelector('#ok').onclick = () => { const w = who(), a = num(v, '#am'), ac = val(v, '#ac'), pp = v.querySelector('#pp') ? v.querySelector('#pp').value : null, d = val(v, '#dt') || null, nt = val(v, '#nt');
+      if (!(a > 0)) return toast(T('اكتب المبلغ', 'Enter amount'), true); if (!ac) return toast(T('اختر الصندوق', 'Choose account'), true); if (w !== 'other' && !pp) return toast(T('اختر الشخص', 'Choose person'), true);
+      call(async () => {
+        if (w === 'customer') { const u = val(v, '#pu'); if (u === 'collect') return await rpc('gen_collect', { p_sub: pp, p_amount: a, p_account: ac, p_note: nt, p_date: d }); return await rpc('gen_sub_receive', { p_sub: pp, p_payments: [{ kind: u, amount: a, account: ac }] }); }
+        if (w === 'partner') return await rpc('partner_transaction', { p_partner: pp, p_kind: 'contribution', p_amount: a, p_payment_account: ac, p_date: d, p_note: nt });
+        if (w === 'supplier') return await rpc('create_receipt', { p_amount: a, p_payment_account: ac, p_kind: 'supplier_receipt', p_party: pp, p_note: nt, p_date: d });
+        if (w === 'employee') { const z = parties.find(y => y.party_id === pp); return await rpc('create_receipt', { p_amount: a, p_payment_account: ac, p_kind: 'other_income', p_party: pp, p_person_name: z ? z.name : null, p_note: nt || T('مبلغ مُستردّ من موظف', 'Returned by employee'), p_date: d }); }
+        return await rpc('create_receipt', { p_amount: a, p_payment_account: ac, p_kind: 'other_income', p_person_name: val(v, '#pn'), p_note: nt, p_date: d });
+      }, () => { toast('✓ ' + T('تم تسجيل الإيراد', 'Income recorded')); v.querySelector('#am').value = ''; v.querySelector('#nt').value = ''; }); };
+  }
+
+  return { NAVS, LBL, home, cfg, subs, col, read, tix, fuel, monthRep, income };
 })();
