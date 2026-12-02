@@ -69,3 +69,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - gen_apply2 (anon) يستقبل extra: id_no, wa, wa_prefix, lat/lng, amps, deposit, guarantor(+phone) — لا رسوم اشتراك (يحددها المالك). gen_requests.extra jsonb.
 - gen_request_status(slug,no,phone): الزبون يتتبّع طلبه ويقرأ رسالة المالك (result_note). المالك يكتب الرسالة من بطاقة الطلب ويرسلها واتساب.
 - فورمة المشترك: "دفع رسوم الاشتراك الآن" يسأل عن الحساب ثم gen_collect. التأمين المدفوع لا يُقيَّد محاسبياً بعد (لا يوجد حساب التزامات تأمين).
+
+## v1.9.90 — دفعات المشترك
+- gen_sub_receive(p_sub, p_payments[{kind:fee|deposit,amount,account}]): الرسوم عبر gen_collect، والتأمين قيد (مدين الصندوق / دائن حساب 2140 sub_deposits "تأمينات المشتركين" يُنشأ عند الحاجة عبر ensure_account) + جدول gen_sub_deposits.
+- فورمة المشترك: أسطر دفعات متعددة (نوع/مبلغ/صندوق) + زر "إضافة صندوق" (create_payment_account).
