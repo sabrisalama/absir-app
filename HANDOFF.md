@@ -136,3 +136,5 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - DB: gen_ticket_ext (scope subscriber/panel/generator/line/other، cost_items، review_status، expense_bill، charge_decision)، RPCs gen_ticket_scope / gen_ticket_complete (الفني يكتب تمت الصيانة + التكلفة) / gen_tickets_list2 / gen_ticket_review (المحاسب يعتمد مصروف عبر create_expense_bill ويقرر الرسوم عبر gen_add_charge). اختُبر برول باك: مصروف 50 من الصندوق + رسم 25 على المشترك.
 - UI: faultModal (نطاق العطل)، completeModal، reviewModal، فلتر «بانتظار الاعتماد» بصفحة الدعم، شارة أعطال مفتوحة (برتقالية) على خريطة المولد/الطبلون/المشترك، أزرار عطل على الطبلون/المولد.
 - الرسائل: gen_settings.msg_cfg + gen_msg_cfg_set/get، صفحة genmsg (GEN.msgs) لتحرير نص 5 رسائل (ترحيب/فاتورة/سند قبض/رسم/عطل) برموز {name} {shop}…، السطر الفارغ يُحذف. waSend(id,kind,ex) صار يستعمل القوالب. الترحيب الافتراضي بدون سعر الكيلو والتأمين.
+
+## v1.9.115 — prefetchAll لحساب المولد: يحمّل شاشات المولد فقط (كان يحمّل شاشات السوبرماركت ومئات كشوف الأطراف فيزاحم الاتصال ويسبب AbortError/تحتاج إنترنت).

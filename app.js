@@ -468,7 +468,10 @@ async function prefetchAll(force) {
   const run = async fn => { if (!navigator.onLine || S.offline) throw new Error('stop'); try { await fn(); } catch (e) { if (/stop/.test(String(e && e.message))) throw e; } };
   try {
     await run(() => loadProducts(true)); await run(() => loadParties(true)); await run(() => loadAccounts(true));
-    if (['owner', 'manager', 'accountant'].includes(r)) {
+    if (bizType() === 'generator' && typeof GEN !== 'undefined') {   // المولد: لا نحمّل شاشات السوبرماركت مسبقاً (تزاحم الاتصال)
+      await run(() => GEN.home(mk())); await run(() => GEN.subs(mk())); await run(() => GEN.read(mk())); await run(() => GEN.col(mk())); await run(() => GEN.tix(mk())); await run(() => GEN.fuel(mk()));
+      if (['owner', 'manager', 'accountant'].includes(r)) { await run(() => viewCash(mk())); S.buyTab = 'exp'; await run(() => viewBuy(mk())); }
+    } else if (['owner', 'manager', 'accountant'].includes(r)) {
       await run(() => viewHome(mk())); await run(() => viewInvoices(mk())); await run(() => viewReports(mk())); await new Promise(r => setTimeout(r, 1500)); await run(() => viewCash(mk()));
       for (const tb of ['inv', 'sup', 'emp', 'cre', 'exp']) { S.buyTab = tb; await run(() => viewBuy(mk())); }
       await run(() => viewMake(mk())); await run(() => PP.viewRecipes(mk())); await run(() => viewOrders(mk())); await run(() => viewCustomers(mk())); await run(() => PP.viewAging(mk())); await run(() => PP.viewVoids(mk())); await run(() => BIZ.viewQuotes(mk())); await run(() => BIZ.viewInstallments(mk())); await run(() => BIZ.viewBranches(mk()));
