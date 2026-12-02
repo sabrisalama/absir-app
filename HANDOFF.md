@@ -151,3 +151,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - عمود `profiles.staff_kind` ('full' | 'partner'). إدارة كاملة = role owner + staff_kind full (كل صلاحيات المالك). شريك = role support_readonly (عرض فقط) + staff_kind partner.
 - أُعيد تعريف add_staff/update_staff/list_staff (نفس التواقيع). فقط المالك الأصلي يضيف/يعدّل الشريك والإدارة الكاملة. يُحسبان ضمن حصة المستخدمين.
 - لم تُختبر بحساب حقيقي (تحتاج تسجيل دخول).
+
+## v1.9.119 — إخفاء خيارَي شريك/إدارة كاملة مؤقتاً
+- الخياران مخفيان من القائمة لأن قاعدة البيانات تمنعهما: القيد `one_owner_per_tenant` (مالك واحد) والقيد `profiles_role_check` (لا يقبل support_readonly). الدالات (add_staff/update_staff/list_staff) والعمود staff_kind والفهرس الجديد one_true_owner_per_tenant جاهزة.
+- المطلوب: `drop index public.one_owner_per_tenant;` وتعديل profiles_role_check ليقبل 'support_readonly' (الحذف رُفض من أداة SQL)، ثم إعادة 'partner','full' إلى RL في viewStaff.
