@@ -2,9 +2,9 @@
 const GEN = (() => {
   const T = PP.T;
   const NAVS = {
-    owner: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'capital', 'reports', 'staff', 'backup', 'inbox', 'feedback', 'settings', 'billing'],
-    manager: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'capital', 'reports', 'staff', 'inbox', 'feedback', 'settings'],
-    accountant: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'capital', 'reports', 'inbox', 'feedback', 'settings'],
+    owner: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'fin', 'capital', 'reports', 'staff', 'backup', 'inbox', 'feedback', 'settings', 'billing'],
+    manager: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'gencfg', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'fin', 'capital', 'reports', 'staff', 'inbox', 'feedback', 'settings'],
+    accountant: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'genmonth', 'genmsg', 'buy', 'cash', 'fin', 'capital', 'reports', 'inbox', 'feedback', 'settings'],
     cashier: ['genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'gensubs', 'genhome'],
     support_readonly: ['genhome', 'gensubs', 'genread', 'gencol', 'geninc', 'gentix', 'genfuel', 'genmonth', 'reports']
   };
@@ -373,14 +373,18 @@ const GEN = (() => {
     let cfg = {}; try { cfg = (await rpc('gen_msg_cfg_get')) || {}; } catch { }
     const NM = { welcome: ['👋 الرسالة الترحيبية (أول قراءة)', 'Welcome message'], invoice: ['🧾 الفاتورة', 'Invoice'], receipt: ['💵 سند القبض', 'Receipt'], charge: ['➕ رسم سجّلناه عليه', 'Charge recorded'], fault: ['🛠️ العطل / الصيانة', 'Fault / maintenance'] };
     const WHEN = { welcome: ['زر «أول قراءة + رابط» في كشف المشترك', ''], invoice: ['زر «آخر فاتورة»', ''], receipt: ['زر 📤 بجانب كل سند قبض في كشف المشترك', ''], charge: ['بعد إضافة رسم يسألك إذا بدك ترسله', ''], fault: ['زر «إبلاغ المشترك» على بطاقة العطل في الدعم الفني', ''] };
-    v.innerHTML = `${header('✉️ ' + T('الرسائل', 'Messages'))}<div class="mut" style="font-size:13px">${T('اختر شو يظهر للمشترك في كل رسالة. السطر الذي فيه قيمة فارغة يُحذف تلقائياً. اضغط على أي رمز ليُضاف للنص.', 'Edit what each message says. A line with an empty value is dropped. Tap a tag to insert it.')}</div>
+    const mtab = S.gmtab || 'text';
+    v.innerHTML = `${header('✉️ ' + T('الرسائل', 'Messages'))}<div class="row" style="margin:8px 0"><button class="${mtab === 'send' ? 'pri' : ''}" data-mt="send" style="flex:1">⚙️ ${T('إعدادات الإرسال', 'Sending settings')}</button><button class="${mtab === 'text' ? 'pri' : ''}" data-mt="text" style="flex:1">✍️ ${T('محتوى الرسائل', 'Message content')}</button></div>
+     <div id="tabsend" style="display:${mtab === 'send' ? 'block' : 'none'}">
      <div class="card" style="margin-top:14px" id="twc"><b>📲 ${T('الإرسال عبر Twilio (واتساب / SMS)', 'Send via Twilio (WhatsApp / SMS)')}</b><div class="mut" style="font-size:12px;margin:4px 0">${T('عند الربط، أزرار الرسائل ترسل مباشرة من رقمك على Twilio بدل فتح واتساب. المفاتيح من لوحة Twilio (Account SID و Auth Token). واتساب يحتاج رقماً مفعّلاً على WhatsApp في Twilio، والرسائل خارج 24 ساعة من آخر رد للمشترك تحتاج قوالب معتمدة من واتساب.', 'When linked, message buttons send straight from your Twilio number.')}</div><div id="twb"></div></div>
      <div class="card" style="margin-top:12px"><b>⚡ ${T('الإرسال التلقائي (عبر Twilio)', 'Automatic sending (Twilio)')}</b><div class="mut" style="font-size:12px;margin:4px 0">${T('فعّل ليُرسل للمشترك مباشرة عند الحدث بدون ضغط زر. يعمل فقط إذا ربطت Twilio بالأسفل.', 'Send automatically when the event happens. Needs Twilio linked below.')}</div>${[['invoice', 'عند إصدار الفواتير', 'When bills are issued'], ['receipt', 'عند تسجيل سند قبض', 'When a receipt is recorded'], ['charge', 'عند تسجيل رسم عليه', 'When a charge is added'], ['fault', 'عند إنجاز الصيانة (تمت الصيانة)', 'When maintenance is done']].map(z => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-au="${z[0]}" style="width:auto;min-height:0" ${(cfg.auto || {})[z[0]] ? 'checked' : ''}> ${T(z[1], z[2])}</label>`).join('')}</div>
+     </div><div id="tabtext" style="display:${mtab === 'text' ? 'block' : 'none'}"><div class="mut" style="font-size:13px">${T('اختر شو يظهر للمشترك في كل رسالة. السطر الذي فيه قيمة فارغة يُحذف تلقائياً. اضغط على أي رمز ليُضاف للنص.', 'Edit what each message says. A line with an empty value is dropped. Tap a tag to insert it.')}</div>
      ${MSGK.map(k => `<div class="card" style="margin-top:10px" data-mk="${k}"><b>${T(NM[k][0], NM[k][1])}</b><div class="mut" style="font-size:12px">${T('تُرسل من: ' + WHEN[k][0], '')}</div><textarea rows="7" style="width:100%;margin-top:6px" class="mt">${h(cfg[k] != null && String(cfg[k]).trim() !== '' ? cfg[k] : MSGDEF()[k])}</textarea>
        <div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:6px">${MSGVARS()[k].map(z => `<button class="auto" type="button" data-ins="{${z[0]}}" style="padding:3px 8px;font-size:12px">${h(z[1])}</button>`).join('')}</div>
        <div class="mut" style="font-size:12px">${T('معاينة:', 'Preview:')}</div><div class="pv card" style="white-space:pre-line;font-size:13px;margin:4px 0"></div>
        <button class="auto" type="button" data-rs="${k}">↺ ${T('الرجوع للنص الافتراضي', 'Reset')}</button></div>`).join('')}
-     <div class="row" style="margin-top:12px"><button class="pri" id="sv" ${canMgr() ? '' : 'disabled'}>${t('save')}</button></div>`;
+     <div class="row" style="margin-top:12px"><button class="pri" id="sv" ${canMgr() ? '' : 'disabled'}>${t('save')}</button></div></div>`;
+    v.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { S.gmtab = b.dataset.mt; v.querySelector('#tabsend').style.display = S.gmtab === 'send' ? 'block' : 'none'; v.querySelector('#tabtext').style.display = S.gmtab === 'text' ? 'block' : 'none'; v.querySelectorAll('[data-mt]').forEach(z => z.classList.toggle('pri', z.dataset.mt === S.gmtab)); });
     const tw = await twCfg(true), twb = v.querySelector('#twb');
     const owner = (S.ctx && S.ctx.role) === 'owner';
     twb.innerHTML = (tw.configured ? `<div class="ok">✓ ${T('مربوط', 'Linked')} — ${h(tw.sid)} · <span dir="ltr">${h(tw.from)}</span> · ${tw.channel === 'sms' ? 'SMS' : 'WhatsApp'}</div><div class="row" style="margin-top:8px"><button class="auto" id="twt">${T('إرسال تجربة', 'Send test')}</button>${owner ? `<button class="auto" id="twd">${T('فك الربط', 'Unlink')}</button>` : ''}</div>` : '') +
