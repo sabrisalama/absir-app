@@ -73,3 +73,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.90 — دفعات المشترك
 - gen_sub_receive(p_sub, p_payments[{kind:fee|deposit,amount,account}]): الرسوم عبر gen_collect، والتأمين قيد (مدين الصندوق / دائن حساب 2140 sub_deposits "تأمينات المشتركين" يُنشأ عند الحاجة عبر ensure_account) + جدول gen_sub_deposits.
 - فورمة المشترك: أسطر دفعات متعددة (نوع/مبلغ/صندوق) + زر "إضافة صندوق" (create_payment_account).
+
+## v1.9.91 — خريطة الطبلونات
+- زر 🗺️ الطبلونات في شاشة المشتركين: قائمة الطبلونات (عدد المشتركين + مجموع الرصيد) → الضغط يعرض مشتركي الطبلون بأسمائهم → الضغط على مشترك يفتح كشفه. رقم المشترك الافتراضي = رقم العداد (sub_code يُملأ منه إن تُرك فارغاً).
