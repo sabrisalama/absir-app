@@ -687,7 +687,18 @@ const AD = (() => {
       [L('للزوار والإعلانات', 'Visitors & ads'), [
         ['🌐', L('الموقع التعريفي', 'Public website'), L('التعريف بأبصر والأسعار', 'Intro & pricing'), '/about', 0],
         ['🧪', L('تجربة أبصر بدون حساب', 'Live demo'), L('محل تجريبي جاهز', 'Demo shop'), '/?demo=1', 0],
-        ['📝', L('صفحة الشكاوى', 'Complaint page'), L('احتياطي عندما لا تكون متصلاً (الواتساب هو الأساس)', 'Fallback'), '/complaint.html', 0]]]
+        ['📝', L('صفحة الشكاوى', 'Complaint page'), L('احتياطي عندما لا تكون متصلاً (الواتساب هو الأساس)', 'Fallback'), '/complaint.html', 0]]],
+      [L('أقسام الموقع التعريفي (رابط لكل قسم)', 'Intro site sections (one link each)'), [
+        ['🗂', L('الأنشطة', 'Business types'), L('كل أنواع الأنشطة التي يخدمها أبصر', 'All business types'), '/about#types', 0],
+        ['🏪', L('قسم المحلات والمتاجر', 'Shops section'), L('نقطة بيع ومخازن ومحاسبة — بالصور والميزات', 'POS, stock, accounting'), '/about#shops', 0],
+        ['🍽', L('قسم المطاعم والكافيهات', 'Restaurants section'), L('منيو QR ومطبخ وقرصون — بالصور والميزات وزر التجربة', 'QR menu, kitchen, waiter'), '/about#restaurants', 0],
+        ['🏬', L('قسم الجملة والتوزيع', 'Wholesale section'), L('مندوبون وتحصيل وعمولات — بالصور والميزات وزر التجربة', 'Reps, collection, commissions'), '/about#wholesale', 0],
+        ['⚡', L('قسم المولدات', 'Generators section'), L('قراءات وفواتير ومحروقات — بالصور والميزات', 'Readings, bills, fuel'), '/about#generators', 0],
+        ['🛵', L('قسم التوصيل', 'Delivery section'), L('طلبات وطيارون ومتاجر مربوطة — بالصور والميزات', 'Orders, couriers'), '/about#delivery', 0],
+        ['✨', L('قسم الميزات', 'Features section'), L('كل ميزات أبصر', 'All features'), '/about#features', 0],
+        ['💰', L('قسم الأسعار', 'Pricing section'), L('الأسعار والفترة التجريبية', 'Pricing & trial'), '/about#pricing', 0],
+        ['❓', L('الأسئلة الشائعة', 'FAQ'), L('أجوبة أهم الأسئلة', 'FAQ'), '/about#faq', 0],
+        ['📞', L('قسم التواصل', 'Contact section'), L('واتساب والإيميل وزر البدء', 'WhatsApp, email'), '/about#contact', 0]]],
     ];
     const LK = G.flatMap(g => g[1]);
 

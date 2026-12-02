@@ -79,3 +79,4 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;text-align:center;co
 
 .stk{display:none}
 @media(max-width:760px){.stk{display:flex;gap:10px;position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,34,57,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}.stk .btn{flex:1;padding:10px 8px;font-size:15px}body{padding-bottom:76px}}
+section[id]{scroll-margin-top:130px}

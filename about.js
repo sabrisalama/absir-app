@@ -195,5 +195,11 @@
     try { DATA = await api('get_site_content'); } catch { DATA = null; }
     try { const ec = (window.Ed && Ed.code()) || ''; PRICE = ec ? await api('public_pricing_for', { p_country: ec }) : await api('public_pricing'); } catch { try { PRICE = await api('public_pricing'); } catch { PRICE = null; } }
     draw();
+    // رابط مباشر لقسم: /about#restaurants أو /about?s=restaurants
+    try {
+      const want = (new URLSearchParams(location.search).get('s') || location.hash.replace('#', '')).trim();
+      const el = want && !['ar', 'en', 'ms'].includes(want) && document.getElementById(want);
+      if (el) { let u = false; ['touchstart', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, () => u = true, { once: true, passive: true })); const go = () => { if (!u) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }; [60, 500, 1200, 2500].forEach(t => setTimeout(go, t)); }
+    } catch { }
   })();
 })();
