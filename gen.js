@@ -29,12 +29,17 @@ const GEN = (() => {
   /* ---------- اللوحة ---------- */
   async function home(v) {
     const d = (await rpc('gen_dashboard')) || {}; const c = d.cycle; prefetch();
+    let bx = []; try { bx = (await rpc('report_payment_accounts')) || []; } catch { }
+    const KN = { cash: T('صندوق نقدي', 'Cash'), bank: T('حساب بنكي', 'Bank'), wallet: T('محفظة', 'Wallet') }; const bxTot = bx.reduce((s, b) => s + n2(b.balance), 0);
     v.innerHTML = `${header('⚡ ' + T('لوحة المولد', 'Generator dashboard'))}
      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${[[T('مشتركون فعّالون', 'Active subscribers'), d.subs_active + (d.subs_suspended ? ` <small class="mut">(${d.subs_suspended} ${T('موقوف', 'suspended')})</small>` : '')], [T('ذمم على المشتركين', 'Receivable'), money(d.receivable)], [T('أرصدة مسبقة', 'Prepaid'), money(d.prepaid)], [T('تحصيل اليوم', 'Collected today'), money(d.collected_today)], [T('تحصيل الشهر', 'This month'), money(d.collected_month)], [T('طلبات دعم مفتوحة', 'Open tickets'), d.open_tickets]].map(x => `<div class="card stat"><div><small class="mut">${x[0]}</small><div class="total" style="font-size:22px">${x[1]}</div></div></div>`).join('')}</div>
+     <div class="card" style="margin-top:12px"><div class="row" style="align-items:center"><h3 style="margin:0;flex:1">💰 ${T('الصناديق والحسابات', 'Cash boxes & accounts')}</h3><b style="font-size:18px">${money(bxTot)}</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">${T('إجمالي كل الصناديق', 'Total of all boxes')}</div>${bx.map(b => `<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid rgba(148,163,184,.15)"><span>${h(b.name)} <small class="mut">${KN[b.kind] || ''}</small></span><b class="${n2(b.balance) < 0 ? 'bad' : ''}">${money(b.balance)}</b></div>`).join('') || `<div class="mut">${T('لا توجد صناديق بعد.', 'No boxes yet.')}</div>`}<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="auto" data-go="cash">📒 ${T('كشف الصناديق', 'Boxes')}</button><button class="auto" data-go="geninc">💰 ${T('قبض إيراد', 'Receive income')}</button></div></div>
+     <div class="row" style="margin-top:12px"><button class="pri" id="hmap" style="width:100%">🗺️ ${T('خريطة المولد (الطبلونات والمشتركون)', 'Generator map')}</button></div>
      <div class="card" style="margin-top:12px"><h3 style="margin-top:0">${T('الدورة الحالية', 'Current cycle')}</h3>${c ? `<b>${h(c.label)}</b> — <span class="tag">${CST()[c.status]}</span><div class="mut" style="margin:6px 0">${T('قراءات مسجلة', 'Readings')}: ${c.readings} / ${c.expected}</div><button class="pri" data-go="genread">${T('فتح الدورة', 'Open cycle')}</button>` : `<div class="mut">${T('لا توجد دورة مفتوحة.', 'No open cycle.')}</div>${canAcc() ? `<button class="pri" data-go="genread" style="margin-top:8px">+ ${T('دورة قراءة جديدة', 'New reading cycle')}</button>` : ''}`}
       ${d.last_billed ? `<div class="mut" style="margin-top:10px">${T('آخر دورة مُفوترة', 'Last billed')}: <b>${h(d.last_billed.label)}</b> — ${money(d.last_billed.kwh)} ${T('ك.و', 'kWh')} — ${money(d.last_billed.total)}</div>` : ''}</div>
      <div class="row" style="flex-wrap:wrap;margin-top:12px"><button data-go="gencol">💵 ${T('تحصيل', 'Collect')}</button><button data-go="gentix">🛠️ ${T('الدعم الفني', 'Support')}</button>${canAcc() ? `<button data-go="buy">🧾 ${T('مصروف', 'Expense')}</button>` : ''}</div>`;
     v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.route = b.dataset.go; render(); });
+    const hm = v.querySelector('#hmap'); if (hm) hm.onclick = () => { S.gopen = 'pnl'; S.route = 'gensubs'; render(); };
   }
 
   /* ---------- الإعدادات: السعر والرسوم ---------- */
@@ -145,6 +150,7 @@ const GEN = (() => {
         m.querySelector('#pbk').onclick = showList; const pm = m.querySelector('#pmap'); if (pm) pm.onclick = () => window.open(`https://www.google.com/maps?q=${loc.lat},${loc.lng}`, '_blank', 'noopener'); const pe = m.querySelector('#ped'); if (pe) pe.onclick = () => editPanel(k);
         m.querySelectorAll('[data-sp]').forEach(c => c.onclick = () => { m.remove(); statement(c.dataset.sp); }); };
       gens.length ? showGens() : showList(); };
+    if (S.gopen === 'pnl') { S.gopen = null; v.querySelector('#pnl').click(); }
     v.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const x = by(b.dataset.del); if (!confirm(T(`حذف المشترك «${x.name}»؟\nإذا كان له فواتير أو دفعات أو قراءات لن يُحذف (حفاظاً على الحسابات) بل يُنهى اشتراكه ويختفي من القائمة الفعّالة.`, `Delete subscriber "${x.name}"?\nIf he has bills, payments or readings he is ended instead (to keep the books intact).`))) return;
       call(() => rpc('gen_subscriber_delete', { p_id: x.id }), r => { toast(r && r.deleted ? T('تم حذف المشترك', 'Subscriber deleted') : T('له سجل مالي، فتم إنهاء اشتراكه بدل الحذف (تجده في فلتر «منتهي»)', 'Has history: ended instead (see the Ended filter)')); subs(v); }); });
     v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(b.dataset.open, '_blank', 'noopener'));
