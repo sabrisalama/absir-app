@@ -2,7 +2,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://ohxtdqmjsjxiwwisfvun.supabase.co",
   SUPABASE_KEY: "sb_publishable_8yjoMnKISR7JaWlGwG9VAQ_et53zcVL",
   APP_NAME: "برنامج أَبْصِر للمحاسبة",
-  APP_VERSION: "1.9.126",
+  APP_VERSION: "1.9.127",
   APP_TAGLINE: "برنامج أَبْصِر للمحاسبة",
   SUPPORT_WHATSAPP: "970594159441",          // رقم الواتس بالصيغة الدولية (يفتح عند الضغط)
   SUPPORT_EMAIL: "admin@absir.app",          // الإيميل الرسمي للتواصل

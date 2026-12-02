@@ -185,3 +185,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.126 — إخفاء الرقم التسلسلي بجانب اسم المشترك
 - بجانب الاسم يظهر رقم المشترك اليدوي (sub_code) فقط؛ الرقم التلقائي مخفي (بقي في صفحات القراءات).
+
+## v1.9.127 — تعديل إيميل الموظف
+- Edge function `staff_email` (verify_jwt): المالك فقط، لموظف من نفس المحل (ليس المالك)، عبر admin.updateUserById مع email_confirm. حقل الإيميل في نافذة ✏️ بصفحة المستخدمين. لم يُختبر فعلياً.
