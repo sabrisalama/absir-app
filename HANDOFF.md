@@ -161,3 +161,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - Edge function `twilio_send` (verify_jwt): يتحقق من الدور (owner/manager/accountant/cashier)، يقرأ مفاتيح المحل بـ service role، يرسل عبر Twilio Messages API (WhatsApp أو SMS).
 - الواجهة: صفحة الرسائل (genmsg) فيها بطاقة الربط + إرسال تجربة؛ waSend يرسل عبر Twilio إن كان مربوطاً (مع تأكيد) وإلا يفتح wa.me.
 - قيد واتساب: خارج نافذة 24 ساعة يلزم قوالب معتمدة (ContentSid) — غير مدعوم بعد، النص الحر فقط. لم يُختبر بحساب Twilio حقيقي. التوكن مخزّن نصاً في الجدول (يُفضّل لاحقاً تشفيره).
+
+## v1.9.121 — الإرسال التلقائي عبر Twilio
+- خيارات تشغيل/إيقاف في صفحة الرسائل لـ: الفاتورة (عند إصدار الدورة)، سند القبض (gen_collect)، الرسم، إنجاز الصيانة. تُخزَّن في gen_settings.msg_cfg.auto (RPC جديد gen_msg_auto_set؛ gen_msg_cfg_set يحفظ auto).
+- التنفيذ من جهة العميل (autoSend) فقط عندما يكون Twilio مربوطاً والخيار مفعّلاً؛ يعمل فقط حين يُنفَّذ الحدث من التطبيق (ليس من خادم). لم يُختبر بحساب Twilio حقيقي.
