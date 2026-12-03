@@ -199,3 +199,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - `PRN` (localStorage `absir_prn`، لكل جهاز): نوع الورق الافتراضي (يسأل/A4/80/58)، طباعة الفاتورة تلقائياً بعد البيع، تذكرة المطبخ تلقائياً (للمطعم). printChoose يتخطى نافذة الاختيار إذا حُدد افتراضي، ونافذة الاختيار فيها «اعتمد دائماً».
 - بطاقة «الطابعة» في الإعدادات + طباعة تجريبية + تحميل اختصار .bat يشغّل Chrome بـ --kiosk-printing (يطبع للطابعة الافتراضية بلا نافذة).
 - لم تُجرَّب على طابعة فعلية. الطباعة الصامتة من الويب غير ممكنة بدون هذا الخيار؛ WebUSB/ESC-POS المباشر لم يُنفَّذ.
+
+## v1.9.130 — فصل الدخول بين البوابات + التاريخ والوقت
+- renderLogin: اسم حقول مختلف لكل MODE، البريد يُحفظ في localStorage `absir_em_<MODE>`، ويُمسح ما يعبّئه المتصفح من بوابة أخرى (إن لم يلمس المستخدم الحقل). ملاحظة: حفظ كلمات السر نفسه بيد Chrome لنفس النطاق absir.app.
+- `window.dtm(x)` في common.js → YYYY-MM-DD HH:mm؛ استُبدلت به عروض created_at/requested_at/earned_at/at... في app/people/gen/pages. أعمدة date فقط (doc_date, joined_on...) بلا وقت. باقي الشاشات تُراجع تدريجياً.

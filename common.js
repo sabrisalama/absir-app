@@ -1,3 +1,5 @@
+/* تاريخ + وقت موحّد: YYYY-MM-DD HH:mm بتوقيت الجهاز */
+window.dtm=function(x){if(!x)return '';const s=String(x);if(!/[T ]\d\d:\d\d/.test(s))return s.slice(0,10);const d=new Date(s);if(isNaN(d))return s.slice(0,10);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
 /* مكوّنات مشتركة: مفتاح الدولة للجوال + اختيار الموقع على الخريطة + نوع الطلب (طاولة/سفري/توصيل) */
 (function () {
   const M = {
