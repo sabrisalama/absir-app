@@ -240,3 +240,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.140
 - Bot chat bubbles: explicit white text on dark green (bot) / dark blue (customer) for readability.
+
+## v1.9.141
+- Admin WhatsApp bot: reply box (textarea + send). RPC admin_wa_send queues into wa_bot_outbox (+sets human_takeover); edge fn wa-flush (verify_jwt=false, takes no input) sends queued rows via Cloud API; client pings it after queuing.

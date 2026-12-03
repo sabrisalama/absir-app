@@ -361,10 +361,25 @@ const PG = (() => {
       <p class="mut" style="margin:6px 0">${x.last_dir === 'out' ? '🤖 ' : '👤 '}${h(String(x.last_body || '').slice(0, 120))}</p>
       <div class="row"><button class="auto" data-open="${h(x.wa_id)}">${h(L('عرض المحادثة', 'Open'))}</button><button class="auto" data-tk="${h(x.wa_id)}" data-on="${x.human_takeover ? 0 : 1}">${x.human_takeover ? h(L('رجّع البوت', 'Resume bot')) : h(L('أنا بتولى (وقف البوت)', 'Take over (stop bot)'))}</button><a class="auto" target="_blank" rel="noopener" href="${waLink(x.wa_id, '')}"><button>${h(t('whatsapp'))}</button></a></div><div class="wabody"></div></div>`).join('') || `<div class="card mut">${h(t('none'))}</div>`}`;
     tab.querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => { try { await rpc('admin_wa_takeover', { p_wa: b.dataset.tk, p_on: b.dataset.on === '1' }); adminWaBot(tab); } catch { } });
+    const showChat = async (box, wa) => {
+      let ms = []; try { ms = await rpc('admin_wa_messages', { p_wa: wa }); } catch { }
+      box.innerHTML = `<div class="wamsgs" style="margin-top:8px;max-height:380px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px">${(ms || []).map(m => `<div style="margin:6px 0;text-align:${m.direction === 'out' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:10px;white-space:pre-wrap;background:${m.direction === 'out' ? '#1f6f4a' : '#2b3a55'};color:#fff;border:1px solid #fff2">${h(m.body || '')}</span><br><small class="mut">${m.direction === 'out' ? '🤖 ' : ''}${dtm(m.created_at)}</small></div>`).join('')}</div>
+       <div style="margin-top:8px"><textarea class="wain" rows="2" style="width:100%" placeholder="${h(L('اكتب ردّك للزبون…', 'Type your reply…'))}"></textarea><button class="auto wasend" style="margin-top:6px">${h(L('إرسال للزبون', 'Send to customer'))}</button> <small class="mut wast"></small></div>`;
+      const m_ = box.querySelector('.wamsgs'); if (m_) m_.scrollTop = m_.scrollHeight;
+      box.querySelector('.wasend').onclick = async () => {
+        const ta = box.querySelector('.wain'), st = box.querySelector('.wast'), txt = ta.value.trim(); if (!txt) return;
+        st.textContent = L('جاري الإرسال…', 'Sending…');
+        try {
+          await rpc('admin_wa_send', { p_wa: wa, p_body: txt });
+          try { await fetch(window.APP_CONFIG.SUPABASE_URL + '/functions/v1/wa-flush', { mode: 'no-cors' }); } catch { }
+          await new Promise(r => setTimeout(r, 1500));
+          await showChat(box, wa);
+        } catch { st.textContent = L('فشل الإرسال', 'Failed'); }
+      };
+    };
     tab.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
       const box = b.closest('[data-wa]').querySelector('.wabody'); if (box.innerHTML) { box.innerHTML = ''; return; }
-      let ms = []; try { ms = await rpc('admin_wa_messages', { p_wa: b.dataset.open }); } catch { }
-      box.innerHTML = `<div style="margin-top:8px;max-height:380px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px">${(ms || []).map(m => `<div style="margin:6px 0;text-align:${m.direction === 'out' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:10px;white-space:pre-wrap;background:${m.direction === 'out' ? '#1f6f4a' : '#2b3a55'};color:#fff;border:1px solid #fff2">${h(m.body || '')}</span><br><small class="mut">${m.direction === 'out' ? '🤖 ' : ''}${dtm(m.created_at)}</small></div>`).join('')}</div>`;
+      await showChat(box, b.dataset.open);
     });
   }
   return { viewBackup, viewCapital, viewFeedback, adminFeedback, adminWaBot };
