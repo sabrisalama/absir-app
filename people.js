@@ -380,14 +380,17 @@ const PP = (() => {
     window.print();
   }
   /* a4: HTML جاهز، th: دالة (cls) => HTML حراري (أو null فلا يظهر الخياران) */
+  function printTest(k) { const w = k === 'th58' ? 48 : 70; printRaw(`<div style="text-align:center"><b>${h(S.ctx.tenant.name)}</b><br>${T('طباعة تجريبية', 'Test print', 'Cetakan ujian')}<br>${k === 'a4' ? 'A4' : k === 'th58' ? '58mm' : '80mm'}<hr>${'—'.repeat(Math.floor(w / 2))}<br>${new Date().toLocaleString()}<br>✓</div>`, k); }
   function printChoose(a4, th) {
+    const pf = (PRN.get() || {}).paper; if (pf && pf !== 'ask') { const k = (pf !== 'a4' && th) ? pf : 'a4'; return setTimeout(() => printRaw(k === 'a4' ? a4 : th(k), k), 0); }
     const m = modal(`<h2>🖨 ${t('print')}</h2>
      <div class="row" style="flex-direction:column;gap:8px;align-items:stretch">
       <button class="pri" data-k="a4">📄 ${T('طباعة عادية (A4)', 'Normal print (A4)', 'Cetakan biasa (A4)')}</button>
       ${th ? `<button data-k="th80">🧾 ${T('طباعة حرارية 80 ملم', 'Thermal print 80mm', 'Cetakan terma 80mm')}</button><button data-k="th58">🧾 ${T('طباعة حرارية 58 ملم', 'Thermal print 58mm', 'Cetakan terma 58mm')}</button>` : ''}
+      <label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="rmb" style="width:20px;min-height:0;height:20px"> ${T('اعتمد هذا الاختيار دائماً على هذا الجهاز', 'Always use this choice on this device', 'Guna pilihan ini sentiasa')}</label>
       <button id="cx">${t('cancel')}</button></div>`);
     m.querySelector('#cx').onclick = () => m.remove();
-    m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { m.remove(); const k = b.dataset.k; setTimeout(() => printRaw(k === 'a4' ? a4 : th(k), k), 50); });
+    m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const rmb = m.querySelector('#rmb'); if (rmb && rmb.checked) PRN.set({ paper: b.dataset.k }); m.remove(); const k = b.dataset.k; setTimeout(() => printRaw(k === 'a4' ? a4 : th(k), k), 50); });
   }
   const thHead = (title, sub) => `<div style="text-align:center">${S.logoData ? `<img src="${S.logoData}" alt="" style="height:40px;margin-bottom:3px;filter:grayscale(1) contrast(1.6)"><br>` : ''}<b>${h(S.ctx.tenant.name)}</b>${POL().shop_address ? `<br><small>${h(POL().shop_address)}</small>` : ''}<br><b>${h(title)}</b>${sub ? `<br>${sub}` : ''}</div><hr>`;
   function invoiceThermal(inv) {
@@ -1082,5 +1085,5 @@ const PP = (() => {
   }
 
 
-  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, viewCashbox, adminCashboxes, adminAgents, adminManagers, adminNotices, adminPayouts, adminDeletions, adminTools, settingsExtra };
+  return { smsLink, kindBadge: p => kindsOf(p).filter(k => k !== 'customer').map(k => `<small class="mut">(${h(KIND[k]())})</small>`).join(' '), time, dt, quickParty, quickProduct, payeeOptions, personDetail, buyPeople, sendStatement, debtReminders, collectCard, collectQueue, viewRecipes, T, partyLink, bindLinks, openParty, openDoc, rowAttr, bindStatementRows, printChoose, printTest, printInvoice, showStatement, viewRecon, viewAging, viewVoids, viewAdvice, adviceEdit, afterRender, refresh, viewDelivery, viewAgent, viewManager, viewCashbox, adminCashboxes, adminAgents, adminManagers, adminNotices, adminPayouts, adminDeletions, adminTools, settingsExtra };
 })();

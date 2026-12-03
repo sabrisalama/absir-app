@@ -1165,6 +1165,7 @@ function invoiceText(inv) {
   return `🧾 *${S.ctx.tenant.name}*\n${t('invoice_no')} ${inv.invoice_no} · ${PP.dt(inv.invoice_date, inv.created_at)}\n━━━━━━━━━━\n${L}\n━━━━━━━━━━\n💰 ${t('total')}: *${money(inv.total)} ${cur()}*\n✅ ${t('paid')}: ${money(inv.paid_amount)}${Number(inv.due_amount) > 0 ? `\n⏳ ${t('remaining')}: ${money(inv.due_amount)}` : ''}${POL().shop_address ? `\n📍 ${POL().shop_address}` : ''}${inv.party_id ? portalNote({ party_id: inv.party_id }) : ''}\n\n🌹 ${POL().invoice_footer || t('thanks')}\n— ${CFG.APP_TAGLINE}`;
 }
 function printInvoice(inv) { PP.printInvoice(inv, 'sale'); }
+const PRN = { get() { try { return JSON.parse(localStorage.getItem('absir_prn')) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem('absir_prn', JSON.stringify(Object.assign(PRN.get(), o))); } catch { } } };
 function printKitchen(tk) {
   const p = document.getElementById('print'); const mt = tk.meta;
   p.innerHTML = `<div style="text-align:center;font-size:18px"><b>🍳 ${t('kitchen')} #${tk.no}</b></div><div style="text-align:center">${new Date().toLocaleTimeString()}</div>${mt ? `<div style="text-align:center;font-size:20px;margin-top:6px"><b>${h(Common.tx(LANG, mt.type))}${mt.table ? ' · ' + t('table_l') + ' ' + h(mt.table) : ''}</b></div>${mt.address ? `<div>${h(mt.address)}</div>` : ''}` : ''}<hr>
@@ -1178,6 +1179,7 @@ function showInvoiceDone(inv, tk) {
   const dkb = m.querySelector('#dkb'); if (dkb) dkb.onclick = () => DLK.sendDialog({ source: 'invoice', source_id: inv.id, to_place: inv.address || '', lat: inv.geo_lat, lng: inv.geo_lng, name: inv.parties?.name || '', phone: inv.parties?.phone || '', goods: Number(inv.due_amount) || 0, pay_case: Number(inv.due_amount) > 0 ? 'cod' : 'prepaid' }, () => toast('✓'));
   const kt = m.querySelector('#kt'); if (kt) kt.onclick = () => printKitchen(tk);
   m.querySelector('#pr').onclick = () => printInvoice(inv); m.querySelector('#nw').onclick = () => m.remove();
+  const pf = PRN.get(); if (pf.autoSale) setTimeout(() => printInvoice(inv), 400); if (pf.autoKitchen && tk && kt) setTimeout(() => printKitchen(tk), pf.autoSale ? 1800 : 400);
 }
 async function scanCamera(onCode) {
   if (!('BarcodeDetector' in window)) return toast(tr('المتصفح لا يدعم قراءة الباركود بالكاميرا. استخدم Chrome على الأندرويد أو قارئ الباركود', 'Camera scanning not supported in this browser'), true);
@@ -1677,6 +1679,7 @@ async function viewSettings(v) {
    ${card('🧾 ' + tr('الضريبة', 'Tax / VAT'), `${sw('tx', PL.tax_enabled, tr('تفعيل الضريبة على فواتير البيع', 'Charge tax on sales invoices'))}
      <label>${tr('نسبة الضريبة %', 'Tax rate %')}</label><input id="tr" type="number" min="0" max="99" step="any" inputmode="decimal" value="${PL.tax_enabled ? +(Number(PL.tax_rate) * 100).toFixed(4) : ''}" placeholder="16">
      ${sw('ti', PL.prices_include_tax, tr('أسعاري تشمل الضريبة', 'My prices already include tax'))}`)}
+   <div class="card" id="prnbox"></div>
    <div class="card" id="addrbox"></div>
    ${card('🖨️ ' + tr('الفاتورة', 'Invoice'), `<label>${tr('عنوان المحل (يظهر على الفاتورة)', 'Shop address (shown on the invoice)')}</label><input id="ad" maxlength="200" value="${h(PL.shop_address || '')}">
      <label>${tr('جملة أسفل الفاتورة', 'Invoice footer message')}</label><input id="ft" maxlength="200" value="${h(PL.invoice_footer || '')}" placeholder="${tr('شكراً لزيارتكم', 'Thank you for visiting')}">`)}
@@ -1684,6 +1687,18 @@ async function viewSettings(v) {
      <label>${t('portal_info')}</label><textarea id="pi" rows="4">${h(T.portal_payment_info || '')}</textarea>
      <h4 style="margin:14px 0 0">🛵 ${t('delivery_set')}</h4><label>${t('del_fee')}</label><input id="df" type="number" min="0" step="any" value="${Number(T.delivery_fee) || 0}" inputmode="decimal">${sw('di', T.delivery_included, t('del_incl'))}`)}
    <button class="pri" id="sv" style="width:100%;margin:6px 0 14px">${t('save')}</button>`;
+  { const pb = v.querySelector('#prnbox'), P0 = PRN.get(), rest = bizType() === 'restaurant';
+    pb.innerHTML = `<h3 style="margin-top:0">🖨️ ${tr('الطابعة', 'Printer')}</h3><p class="mut" style="margin:0 0 8px">${tr('يُحفظ على هذا الجهاز فقط (كل جهاز له طابعته).', 'Saved on this device only (each device has its own printer).')}</p>
+     <label>${tr('نوع الورق الافتراضي', 'Default paper')}</label><select id="pp0"><option value="ask">${tr('اسألني كل مرة', 'Ask every time')}</option><option value="a4">${tr('عادية A4', 'Normal A4')}</option><option value="th80">${tr('حرارية 80 ملم', 'Thermal 80mm')}</option><option value="th58">${tr('حرارية 58 ملم', 'Thermal 58mm')}</option></select>
+     <label style="display:flex;gap:10px;align-items:center;margin:12px 0 4px"><input type="checkbox" id="pa1" style="width:22px;min-height:0;height:22px" ${P0.autoSale ? 'checked' : ''}> ${tr('اطبع الفاتورة تلقائياً بعد كل بيع', 'Print the receipt automatically after each sale')}</label>
+     ${rest ? `<label style="display:flex;gap:10px;align-items:center;margin:8px 0 4px"><input type="checkbox" id="pa2" style="width:22px;min-height:0;height:22px" ${P0.autoKitchen ? 'checked' : ''}> ${tr('اطبع تذكرة المطبخ تلقائياً', 'Print the kitchen ticket automatically')}</label>` : ''}
+     <details style="margin-top:10px"><summary style="cursor:pointer">${tr('الطباعة بدون سؤال عن الطابعة (Windows / Chrome)', 'Print without the printer prompt (Windows / Chrome)')}</summary><div class="mut" style="font-size:13px;margin-top:6px">${tr('المتصفح يسأل عن الطابعة دائماً لأسباب أمان. لتتجاوز ذلك: 1) اجعل الطابعة الحرارية هي الطابعة الافتراضية في ويندوز. 2) شغّل البرنامج من اختصار خاص يفتح كروم بوضع الطباعة الصامتة (حمّله من الزر أدناه، ضعه على سطح المكتب وافتح البرنامج منه دائماً). عندها كل طباعة تذهب مباشرة للطابعة الافتراضية بدون نافذة.', 'The browser always asks which printer to use. To skip it: 1) make the thermal printer the Windows default. 2) open the app from a special shortcut that starts Chrome in silent-print mode (download below). Prints then go straight to the default printer.')}</div><div class="row" style="margin-top:8px"><button class="auto" id="pbat">⬇️ ${tr('تحميل اختصار الطباعة الصامتة', 'Download silent-print shortcut')}</button></div></details>
+     <div class="row" style="margin-top:12px"><button class="auto" id="ptest">🖨 ${tr('طباعة تجريبية', 'Test print')}</button></div>`;
+    pb.querySelector('#pp0').value = P0.paper || 'ask'; pb.querySelector('#pp0').onchange = e => { PRN.set({ paper: e.target.value }); toast('✓'); };
+    pb.querySelector('#pa1').onchange = e => PRN.set({ autoSale: e.target.checked }); const pa2 = pb.querySelector('#pa2'); if (pa2) pa2.onchange = e => PRN.set({ autoKitchen: e.target.checked });
+    pb.querySelector('#ptest').onclick = () => { const k = PRN.get().paper; PP.printTest(k && k !== 'ask' ? k : 'th80'); };
+    pb.querySelector('#pbat').onclick = () => { const u = location.origin + '/'; const bat = `@echo off\r\nrem Absir silent printing: prints go straight to the default Windows printer\r\nstart "" chrome.exe --kiosk-printing --app=${u}\r\n`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bat], { type: 'application/octet-stream' })); a.download = 'absir-silent-print.bat'; document.body.appendChild(a); a.click(); a.remove(); };
+  }
   try { DLV.addressBox(v.querySelector('#addrbox')); } catch { }
   v.querySelector('#sv').onclick = async () => {
     const on = v.querySelector('#tx').checked, rate = Number(val(v, '#tr')) / 100;
