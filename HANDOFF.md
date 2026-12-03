@@ -203,3 +203,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.130 — فصل الدخول بين البوابات + التاريخ والوقت
 - renderLogin: اسم حقول مختلف لكل MODE، البريد يُحفظ في localStorage `absir_em_<MODE>`، ويُمسح ما يعبّئه المتصفح من بوابة أخرى (إن لم يلمس المستخدم الحقل). ملاحظة: حفظ كلمات السر نفسه بيد Chrome لنفس النطاق absir.app.
 - `window.dtm(x)` في common.js → YYYY-MM-DD HH:mm؛ استُبدلت به عروض created_at/requested_at/earned_at/at... في app/people/gen/pages. أعمدة date فقط (doc_date, joined_on...) بلا وقت. باقي الشاشات تُراجع تدريجياً.
+
+## v1.9.131 — إزالة تحميل .bat (يُعرض كملف خطر)
+- زر الطباعة الصامتة صار ينسخ سطر اختصار (chrome.exe --kiosk-printing --user-data-dir=%LOCALAPPDATA%\AbsirPOS --app=<origin>) مع خطوات إنشائه يدوياً. ملف تعريف منفصل ليسري الخيار حتى لو Chrome مفتوح (سبب فشل النسخة السابقة غالباً).
