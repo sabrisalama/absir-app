@@ -243,3 +243,9 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.141
 - Admin WhatsApp bot: reply box (textarea + send). RPC admin_wa_send queues into wa_bot_outbox (+sets human_takeover); edge fn wa-flush (verify_jwt=false, takes no input) sends queued rows via Cloud API; client pings it after queuing.
+
+## WhatsApp bot admin mode (DB + edge functions, no app release)
+- wa-bot v16: numbers in `wa_bot_admins` (972592722826 Sabri, 970595630040 wife) get admin commands instead of the customer AI. Menu table `wa_admin_commands` (num/keyword); reports in SQL `wa_admin_report(kw)` -> falls through to `wa_admin_report2` (تحليل). Add a command = insert row + extend SQL, no redeploy.
+- Payment alerts: trigger `trg_wa_notify_payment` on payment_requests insert -> `wa_admin_alerts` + `wa_bot_outbox` rows + pg_net call to `wa-flush`. "نعم N"/"لا N" -> `wa_admin_review` (service-only; impersonates super admin ed3279c5… via request.jwt.claims then calls review_payment). Approval path NOT yet tested on a real request.
+- `wa-flush` (verify_jwt=false, no input) sends queued `wa_bot_outbox` rows. Admin UI reply box -> RPC `admin_wa_send`.
+- Global pause: `wa_bot_settings.paused='1'` (commands 13/14). 24h WhatsApp window applies to all sends (wife must message the bot to receive alerts).
