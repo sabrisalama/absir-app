@@ -237,3 +237,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.139 — WhatsApp bot tab in the real admin hub
 - The super-admin screen is rendered by admin2.js (tabs()/render()), not app.js viewAdmin. Added tab `wabot` (🤖 بوت واتساب, super_admin only) -> PG.adminWaBot(tab).
 - Bot now registered on +970 594 159 441 (phone number ID fixed in wa-bot code, token = permanent system-user token in secret WA_ACCESS_TOKEN). Fixed Claude 400 (last turn must be user) and technical errors no longer set human_takeover.
+
+## v1.9.140
+- Bot chat bubbles: explicit white text on dark green (bot) / dark blue (customer) for readability.

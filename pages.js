@@ -364,7 +364,7 @@ const PG = (() => {
     tab.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
       const box = b.closest('[data-wa]').querySelector('.wabody'); if (box.innerHTML) { box.innerHTML = ''; return; }
       let ms = []; try { ms = await rpc('admin_wa_messages', { p_wa: b.dataset.open }); } catch { }
-      box.innerHTML = `<div style="margin-top:8px;max-height:380px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px">${(ms || []).map(m => `<div style="margin:6px 0;text-align:${m.direction === 'out' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:10px;white-space:pre-wrap;background:${m.direction === 'out' ? '#dcf8c6' : '#fff'};border:1px solid #0001">${h(m.body || '')}</span><br><small class="mut">${m.direction === 'out' ? '🤖 ' : ''}${dtm(m.created_at)}</small></div>`).join('')}</div>`;
+      box.innerHTML = `<div style="margin-top:8px;max-height:380px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px">${(ms || []).map(m => `<div style="margin:6px 0;text-align:${m.direction === 'out' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:10px;white-space:pre-wrap;background:${m.direction === 'out' ? '#1f6f4a' : '#2b3a55'};color:#fff;border:1px solid #fff2">${h(m.body || '')}</span><br><small class="mut">${m.direction === 'out' ? '🤖 ' : ''}${dtm(m.created_at)}</small></div>`).join('')}</div>`;
     });
   }
   return { viewBackup, viewCapital, viewFeedback, adminFeedback, adminWaBot };
