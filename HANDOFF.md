@@ -255,3 +255,10 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - منع النقر المزدوج (كان يسجّل الرسم مرتين) وتحديث القائمة بعد الحفظ.
 - `twilio_send` v9 (يمرّر x-client-info لفحص الجهاز) + `grant select on tenant_twilio to service_role`.
 - جديد: `auto-mail` (إيميلات تلقائية: trial_4d / trial_ended / renew_7d / inactive_2d) بوضع dry-run (`auto_mail_settings.live='0'`) وكرون يومي 06:00 UTC؛ التفعيل بموافقة صبري فقط.
+
+## v1.9.143 — الرسم على المشترك يُرحَّل فوراً (محاسبياً) + إلغاء الرسوم
+- DB (إضافي): `gen_charges.posted_entry`, `voided_at`. `gen_add_charge` صار يرحّل قيداً فوراً (مدين ذمم المشترك / دائن `generator_fees`) فيظهر الرسم برصيده مباشرة.
+- `gen_bill_cycle` عُدّل ليتجاهل الرسوم المرحّلة أو الملغاة (`posted_entry is null and voided_at is null`) حتى لا يُحسب الرسم مرتين. الرسوم القديمة غير المرحّلة تُفوتَر كالسابق.
+- جديد: `gen_void_charge(p_id)` (عكس القيد للمرحّل / حذف لغير المرحّل؛ يرفض ما فُوتِر) و `gen_charges_list(p_sub)`.
+- الواجهة: كشف المشترك يعرض «رسوم مسجّلة» مع 🗑️ للإلغاء. نافذة الرسم: «على حساب المشترك» (فوري) أو «حصّلته الآن» (سند قبض + صندوق).
+- اختُبر بمعاملة مُلغاة على ماتور الغول: الرصيد -30 → 0 بعد الرسم → -30 بعد الإلغاء.
