@@ -2168,9 +2168,9 @@ function labelPrintOld(p) {
   window.print();
 }
 /* ---------- محرك كشوفات PDF (طباعة A4 ثم حفظ كـ PDF) ---------- */
-const SRC = { sale: 'فاتورة مبيعات', purchase: 'فاتورة مشتريات', receipt: 'سند قبض', payment_voucher: 'سند دفع', party_opening: 'رصيد سابق', manual: 'قيد يدوي', reversal: 'إلغاء / عكس', stock_adjustment: 'تسوية مخزون', transfer: 'تحويل بين الصناديق', opening_stock: 'مخزون افتتاحي', opening: 'رصيد سابق', adjust: 'تسوية مخزون' };
-const SRC_EN = { sale: 'Sales invoice', purchase: 'Purchase invoice', receipt: 'Receipt voucher', payment_voucher: 'Payment voucher', party_opening: 'Opening balance', manual: 'Manual entry', reversal: 'Reversal', stock_adjustment: 'Stock adjustment', transfer: 'Transfer', opening_stock: 'Opening stock', opening: 'Opening balance', adjust: 'Stock adjustment' };
-const SRC_MS = { sale: 'Invois jualan', purchase: 'Invois pembelian', receipt: 'Baucar terima', payment_voucher: 'Baucar bayar', party_opening: 'Baki awal', manual: 'Catatan manual', reversal: 'Pembatalan', stock_adjustment: 'Pelarasan stok', transfer: 'Pindahan', opening_stock: 'Stok awal', opening: 'Baki awal', adjust: 'Pelarasan stok' };
+const SRC = { sale: 'فاتورة مبيعات', purchase: 'فاتورة مشتريات', receipt: 'سند قبض', payment_voucher: 'سند دفع', party_opening: 'رصيد سابق', manual: 'قيد يدوي', reversal: 'إلغاء / عكس', stock_adjustment: 'تسوية مخزون', transfer: 'تحويل بين الصناديق', opening_stock: 'مخزون افتتاحي', opening: 'رصيد سابق', adjust: 'تسوية مخزون', gen_conn_fee: 'رسوم اشتراك (تشبيك)', gen_deposit: 'تأمين مشترك', gen_payment: 'سند قبض مولد', gen_fuel: 'وقود المولد', gen_invoice: 'فاتورة مولد', gen_charge: 'رسم على مشترك' };
+const SRC_EN = { sale: 'Sales invoice', purchase: 'Purchase invoice', receipt: 'Receipt voucher', payment_voucher: 'Payment voucher', party_opening: 'Opening balance', manual: 'Manual entry', reversal: 'Reversal', stock_adjustment: 'Stock adjustment', transfer: 'Transfer', opening_stock: 'Opening stock', opening: 'Opening balance', adjust: 'Stock adjustment', gen_conn_fee: 'Connection fee', gen_deposit: 'Subscriber deposit', gen_payment: 'Generator receipt', gen_fuel: 'Generator fuel', gen_invoice: 'Generator invoice', gen_charge: 'Subscriber charge' };
+const SRC_MS = { sale: 'Invois jualan', purchase: 'Invois pembelian', receipt: 'Baucar terima', payment_voucher: 'Baucar bayar', party_opening: 'Baki awal', manual: 'Catatan manual', reversal: 'Pembatalan', stock_adjustment: 'Pelarasan stok', transfer: 'Pindahan', opening_stock: 'Stok awal', opening: 'Baki awal', adjust: 'Pelarasan stok', gen_conn_fee: 'Yuran sambungan', gen_deposit: 'Deposit pelanggan', gen_payment: 'Resit penjana', gen_fuel: 'Bahan api penjana', gen_invoice: 'Invois penjana', gen_charge: 'Caj pelanggan' };
 const srcL = x => (LANG === 'ms' ? SRC_MS : LANG === 'en' ? SRC_EN : SRC)[x] || x || '';
 function docHtml(title, sub, inner) {
   return `<div class="doc"><div class="dh">${S.logoData ? `<img class="dl" src="${S.logoData}" alt="">` : ''}<div style="flex:1"><div class="dn">${h(S.ctx.tenant.name)}</div><div class="dt">${h(title)}</div>${sub ? `<div class="ds">${h(sub)}</div>` : ''}</div><div class="ds" style="text-align:end">${t('gen')}<br>${new Date().toLocaleString()}</div></div>${inner}
@@ -2185,6 +2185,25 @@ function printA4(html) {
   const done = () => { p.className = ''; p.innerHTML = ''; st.remove(); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
   window.print();
 }
+/* حذف الحركة الملغاة مع حركة إلغائها (العكس) وإعادة حساب الرصيد والمجاميع */
+function dropVoidPairs(rows, tb) {
+  const heads = [...tb.querySelectorAll('thead th')].map(x => (x.textContent || '').trim()); const n = heads.length; if (rows.length < 2 || !n) return rows;
+  const body = rows.slice(1), foot = tb.querySelector('tfoot') ? body.pop() : null; const revT = srcL('reversal');
+  const isIn = h0 => /^(دخول|مدين|In|Debit|Masuk|Debit)$/i.test(h0), isOut = h0 => /^(خروج|دائن|Out|Credit|Keluar|Kredit)$/i.test(h0);
+  const ci = heads.findIndex(isIn), co = heads.findIndex(isOut), cb = n - 1; if (ci < 0 || co < 0) return rows;
+  const dc = heads.findIndex(x => /^(ملاحظة|البيان|Note|Description|Nota|Keterangan)$/i.test(x));
+  const amt = r => [Number(r[ci]) || 0, Number(r[co]) || 0], isRev = r => r.some(c => c === revT) || (dc >= 0 && String(r[dc] || '').startsWith('إلغاء '));
+  const seg = r => String(dc >= 0 ? r[dc] || '' : '').replace(/^إلغاء /, '').split(' — ')[0];
+  const gone = new Set();
+  body.forEach((r, i) => { if (!isRev(r)) return; const [a, b] = amt(r); let best = -1;
+    for (let j = i - 1; j >= 0; j--) { if (gone.has(j) || isRev(body[j])) continue; const [a2, b2] = amt(body[j]); if (a2 !== b || b2 !== a) continue; if (seg(body[j]) === seg(r)) { best = j; break; } if (best < 0) best = j; }
+    if (best >= 0) { gone.add(best); gone.add(i); } });
+  if (!gone.size) return rows;
+  const kept = body.filter((_, i) => !gone.has(i)).map(r => r.slice());
+  const first = body[0], open = (Number(first[cb]) || 0) - (amt(first)[0] - amt(first)[1]); let run = open, ti = 0, to = 0;
+  kept.forEach(r => { const [a, b] = amt(r); run = Math.round((run + a - b) * 100) / 100; r[cb] = run; ti += a; to += b; });
+  const out = [rows[0], ...kept]; if (foot) { const f = foot.slice(); f[ci] = Math.round(ti * 100) / 100; f[co] = Math.round(to * 100) / 100; out.push(f); } return out;
+}
 /* تصدير أي كشف (HTML) إلى Excel: الجدول الرئيسي ورقة، والفواتير ورقة ثانية */
 function docXlsx(html, withVoid) {
   const d = new DOMParser().parseFromString(html, 'text/html'); const tx = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
@@ -2192,7 +2211,9 @@ function docXlsx(html, withVoid) {
   const tbs = [...d.querySelectorAll('table.dtb')]; if (!tbs.length) return toast(tr('لا يوجد جدول للتصدير', 'Nothing to export'), true);
   const rowsOf = tb => [...tb.querySelectorAll('tr')].map(r => [...r.children].map(cell));
   const title = tx(d.querySelector('.dt') || d.body).slice(0, 80), sub = d.querySelector('.ds') ? tx(d.querySelector('.ds')) : '';
-  const sheets = [{ name: tr('الكشف', 'Statement'), rows: rowsOf(tbs[0]) }];
+  let main = rowsOf(tbs[0]);
+  if (!withVoid) main = dropVoidPairs(main, tbs[0]);
+  const sheets = [{ name: tr('الكشف', 'Statement'), rows: main }];
   if (tbs.length > 1) {
     const rows = [[tr('الفاتورة', 'Invoice'), tr('الحالة', 'Status'), ...[...tbs[1].querySelectorAll('th')].map(tx)]];
     tbs.slice(1).forEach(tb => { const box = tb.closest('.inv'), ih = box && box.querySelector('.ih'), vd = !!(box && box.querySelector('.vd')); if (vd && !withVoid) return; const body = [...tb.querySelectorAll('tbody tr')].map(r => [...r.children].map(cell)); body.forEach(r => rows.push([ih ? tx(ih).split(' · ')[0] : '', vd ? t('void_s') : '', ...r])); const sm = box && box.querySelector('.isum'); if (sm) rows.push(['', '', tx(sm)]); });
@@ -2201,7 +2222,7 @@ function docXlsx(html, withVoid) {
   const blob = XL.build(sheets); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${title.replace(/[\\/:*?"<>|]/g, '-') || 'report'}${sub ? ' ' + sub.replace(/[\\/:*?"<>|]/g, '-').slice(0, 40) : ''}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 const docXlsxBtn = m => { const b = m.querySelector('#xl'); if (!b) return; b.onclick = () => { try { docXlsx(m.querySelector('.docprev').innerHTML, !m.querySelector('#xv') || m.querySelector('#xv').checked); } catch (e) { toast(tr('تعذّر التصدير', 'Export failed'), true); } }; };
-const xlBtn = () => `<button id="xl">📗 Excel</button><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="xv" style="width:auto;min-height:0" checked> ${tr('مع الفواتير الملغية', 'Incl. void invoices')}</label>`;
+const xlBtn = () => `<button id="xl">📗 Excel</button><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="xv" style="width:auto;min-height:0" checked> ${tr('مع الحركات الملغية', 'Incl. cancelled')}</label>`;
 function showDoc(html) {
   const m = modal(`<div class="docprev">${html}</div><div class="mut" style="margin-top:8px;font-size:13px">📄 ${t('pdf_hint')}</div><div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="pp">🖨 ${t('print')} / PDF</button>${xlBtn()}<button id="cx">${t('close')}</button></div>`);
   m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printA4(html); docXlsxBtn(m);
