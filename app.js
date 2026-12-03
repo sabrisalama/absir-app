@@ -656,13 +656,11 @@ function renderCreateShop() {
   if (MODE === 'wholesale') { const r = bts.find(x => x[0] === 'wholesale'); bts.length = 0; if (r) bts.push(r); }
   if (MODE === 'shop') { for (let i = bts.length - 1; i >= 0; i--) if (['delivery_company', 'generator', 'restaurant', 'wholesale'].includes(bts[i][0])) bts.splice(i, 1); }
   $app.innerHTML = authShell(`<h2 style="text-align:center">${t('create_shop')}</h2>
-   <label>${t('lang_l')}</label><select id="lg"><option value="ar" ${tr('selected', '')}>العربية</option><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="ms" ${LANG === 'ms' ? 'selected' : ''}>Bahasa Melayu</option></select>
    <label>${t('full_name')}</label><input id="fn"><label>${t('shop_name')}</label><input id="sn"><label>${t('shop_phone')}</label>${Common.phoneField('ph', '', LANG, Common.defaultCC(null, CFG.DEFAULT_COUNTRY_CODE))}
    <div class="row"><div><label>${t('currency')}</label><select id="cu">${CURRENCIES.map(c => `<option value="${c[0]}" ${c[0] === (CFG.DEFAULT_CURRENCY || 'ILS') ? 'selected' : ''}>${c[1]} (${c[0]})</option>`).join('')}</select></div>
    <div><label>${t('btype')}</label><select id="bt">${bts.map(b => `<option value="${b[0]}" ${(() => { try { return sessionStorage.getItem('absir_btype') === b[0] ? 'selected' : ''; } catch { return ''; } })()}>${LANG === 'ar' ? b[1] : (b[3] && LANG === 'ms' ? b[3] : b[2])}</option>`).join('')}</select></div></div>
    <label>${PP.T('رمز الوكيل (اختياري)', 'Agent code (optional)', 'Kod ejen (pilihan)')}</label><input id="ag" dir="ltr" autocomplete="off" maxlength="24" value="${h(CFG.REF || '')}" placeholder="EG-AHMED" style="text-transform:uppercase">
    <button class="pri" id="ok" style="width:100%;margin-top:16px">${t('fin')}</button><button id="lo" style="width:100%;margin-top:8px">${t('logout')}</button>`);
-  $app.querySelector('#lg').onchange = e => { setLang(e.target.value); renderCreateShop(); };
   $app.querySelector('#lo').onclick = logout;
   $app.querySelector('#ok').onclick = async () => {
     try {
@@ -722,7 +720,7 @@ async function loadCtx() {
   if (data.tenant?.language && !localStorage.getItem('lang_user')) setLang(data.tenant.language);
   if (data.role === 'owner' && !data.support_session) {
     const { data: tn } = await soft(sb.from('tenants').select('setup_done').eq('id', data.tenant_id).single());
-    if (tn && !tn.setup_done) return renderSetup();
+    if (tn && !tn.setup_done) return autoSetup();
   }
   S.route = ['super_admin', 'platform_staff'].includes(data.role) ? 'admin' : data.role === 'cashbox_manager' ? 'cashbox' : ['sales_agent', 'agent_manager'].includes(data.role) ? 'agent' : data.role === 'delivery' ? 'deliv' : (data.role === 'cashier' ? 'sell' : (location.hash.slice(1) || 'home'));
   render(); AD.touch(true);
@@ -747,6 +745,14 @@ async function deviceCheck() {
 async function logout() { if (navigator.onLine && !S.offline) { try { await sb.auth.signOut(); } catch {} } else { if (!confirm(tr('أنت بدون إنترنت. إذا خرجت لن تستطيع الدخول حتى يعود الإنترنت. متأكد؟', 'You are offline. If you log out you cannot log in until internet returns. Sure?'))) return; try { Object.keys(localStorage).filter(k => isMyAuthKey(k)).forEach(k => localStorage.removeItem(k)); } catch {} } S.ctx = null; S.offline = false; renderLogin(); }
 
 /* ---------- معالج الإعداد ---------- */
+// الإعداد يتم تلقائياً (اللغة الحالية، بدون ضريبة) لتسريع التسجيل؛ اللغة والضريبة تتغيّر لاحقاً من الإعدادات.
+let __autoSetupTried = false;
+async function autoSetup() {
+  if (__autoSetupTried) return renderSetup();
+  __autoSetupTried = true;
+  try { await rpc('complete_setup', { p_language: LANG, p_tax_enabled: false, p_tax_rate: 0, p_include_tax: false }); } catch { return renderSetup(); }
+  await loadCtx();
+}
 function renderSetup() {
   let lang = LANG, vat = false;
   const draw = () => {
