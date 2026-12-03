@@ -206,3 +206,9 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 
 ## v1.9.131 — إزالة تحميل .bat (يُعرض كملف خطر)
 - زر الطباعة الصامتة صار ينسخ سطر اختصار (chrome.exe --kiosk-printing --user-data-dir=%LOCALAPPDATA%\AbsirPOS --app=<origin>) مع خطوات إنشائه يدوياً. ملف تعريف منفصل ليسري الخيار حتى لو Chrome مفتوح (سبب فشل النسخة السابقة غالباً).
+
+## v1.9.132 — طباعة مباشرة للحرارية (prn.js)
+- `PRNDEV` (prn.js): WebUSB / Web Serial، الإيصال يُرسم كصورة عبر SVG foreignObject → raster ESC/POS (GS v 0) + قص. يُحمَّل قبل people.js في كل صفحات التطبيق.
+- الربط من الإعدادات ← الطابعة (زر USB / بلوتوث-COM)، التخزين في absir_prn (devType, vid, pid, paper).
+- printRaw (حراري)، printChoose، printKitchen توجَّه للطابعة المباشرة؛ فشلها يرجع للطباعة العادية.
+- **غير مجرّبة على طابعة فعلية.** قيود: WebUSB على ويندوز يحتاج تعريف WinUSB (طابعة بتعريف ويندوز العادي لا تُطالَب)، الأسلم بلوتوث/COM. طابعات الشبكة: افتراضية ويندوز.

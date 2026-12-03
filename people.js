@@ -372,6 +372,10 @@ const PP = (() => {
 
   /* ---------- الطباعة: عادية A4 أو حرارية 80 / 58 ملم ---------- */
   function printRaw(html, cls) {
+    if (cls !== 'a4' && window.PRNDEV && PRNDEV.enabled()) { PRNDEV.print(html, cls).then(ok => { if (!ok) { toast('⚠ ' + T('تعذّرت الطباعة المباشرة — تأكد من الطابعة. سنفتح الطباعة العادية.', 'Direct print failed — opening normal print.', 'Cetakan terus gagal'), true); printRaw2(html, cls); } }); return; }
+    printRaw2(html, cls);
+  }
+  function printRaw2(html, cls) {
     const p = document.getElementById('print'); p.className = cls; p.innerHTML = html;
     const st = document.createElement('style');
     st.textContent = cls === 'a4' ? '@page{size:A4;margin:12mm}' : cls === 'th58' ? '@page{size:58mm auto;margin:2mm}' : '@page{size:80mm auto;margin:2mm}';
@@ -382,7 +386,7 @@ const PP = (() => {
   /* a4: HTML جاهز، th: دالة (cls) => HTML حراري (أو null فلا يظهر الخياران) */
   function printTest(k) { const w = k === 'th58' ? 48 : 70; printRaw(`<div style="text-align:center"><b>${h(S.ctx.tenant.name)}</b><br>${T('طباعة تجريبية', 'Test print', 'Cetakan ujian')}<br>${k === 'a4' ? 'A4' : k === 'th58' ? '58mm' : '80mm'}<hr>${'—'.repeat(Math.floor(w / 2))}<br>${new Date().toLocaleString()}<br>✓</div>`, k); }
   function printChoose(a4, th) {
-    const pf = (PRN.get() || {}).paper; if (pf && pf !== 'ask') { const k = (pf !== 'a4' && th) ? pf : 'a4'; return setTimeout(() => printRaw(k === 'a4' ? a4 : th(k), k), 0); }
+    const pf = (PRN.get() || {}).paper; if (th && window.PRNDEV && PRNDEV.enabled()) { const k = pf === 'th58' ? 'th58' : 'th80'; return setTimeout(() => printRaw(th(k), k), 0); } if (pf && pf !== 'ask') { const k = (pf !== 'a4' && th) ? pf : 'a4'; return setTimeout(() => printRaw(k === 'a4' ? a4 : th(k), k), 0); }
     const m = modal(`<h2>🖨 ${t('print')}</h2>
      <div class="row" style="flex-direction:column;gap:8px;align-items:stretch">
       <button class="pri" data-k="a4">📄 ${T('طباعة عادية (A4)', 'Normal print (A4)', 'Cetakan biasa (A4)')}</button>
