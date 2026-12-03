@@ -233,3 +233,7 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - RPCs (super_admin only): `admin_wa_chats()`, `admin_wa_messages(p_wa)`, `admin_wa_takeover(p_wa,p_on)`.
 - Admin tab "🤖 بوت واتساب" (pages.js adminWaBot) lists chats, opens a conversation, takes over / resumes the bot.
 - TODO: permanent system-user token, real number (coexistence with WhatsApp Business app), ignore-list of numbers, business verification only if limits needed.
+
+## v1.9.139 — WhatsApp bot tab in the real admin hub
+- The super-admin screen is rendered by admin2.js (tabs()/render()), not app.js viewAdmin. Added tab `wabot` (🤖 بوت واتساب, super_admin only) -> PG.adminWaBot(tab).
+- Bot now registered on +970 594 159 441 (phone number ID fixed in wa-bot code, token = permanent system-user token in secret WA_ACCESS_TOKEN). Fixed Claude 400 (last turn must be user) and technical errors no longer set human_takeover.
