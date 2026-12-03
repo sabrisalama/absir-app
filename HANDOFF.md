@@ -249,3 +249,9 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - Payment alerts: trigger `trg_wa_notify_payment` on payment_requests insert -> `wa_admin_alerts` + `wa_bot_outbox` rows + pg_net call to `wa-flush`. "نعم N"/"لا N" -> `wa_admin_review` (service-only; impersonates super admin ed3279c5… via request.jwt.claims then calls review_payment). Approval path NOT yet tested on a real request.
 - `wa-flush` (verify_jwt=false, no input) sends queued `wa_bot_outbox` rows. Admin UI reply box -> RPC `admin_wa_send`.
 - Global pause: `wa_bot_settings.paused='1'` (commands 13/14). 24h WhatsApp window applies to all sends (wife must message the bot to receive alerts).
+
+## v1.9.142 — الرسم على مشترك المولد: حصّلته الآن أو على الحساب
+- `gen.js` `chargeModal`: خيار «كيف تُسجَّل؟» — على حساب المشترك (فاتورة قادمة) أو «حصّلته الآن» مع حقل «كم استلمت؟» واختيار الصندوق؛ عند التحصيل يستدعي `gen_collect` بعد `gen_add_charge` ويصدر سند قبض.
+- منع النقر المزدوج (كان يسجّل الرسم مرتين) وتحديث القائمة بعد الحفظ.
+- `twilio_send` v9 (يمرّر x-client-info لفحص الجهاز) + `grant select on tenant_twilio to service_role`.
+- جديد: `auto-mail` (إيميلات تلقائية: trial_4d / trial_ended / renew_7d / inactive_2d) بوضع dry-run (`auto_mail_settings.live='0'`) وكرون يومي 06:00 UTC؛ التفعيل بموافقة صبري فقط.

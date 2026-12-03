@@ -219,7 +219,7 @@ const GEN = (() => {
       const w = m.querySelector('#lw2'); if (w) w.onclick = () => window.open(waLink(x.phone, T(`مرحباً ${x.name}، هذا رابط كشف حساب الكهرباء الخاص بك (فواتيرك ودفعاتك وبلاغ الأعطال): ${l}`, `Hello ${x.name}, your electricity account page (invoices, payments, fault reports): ${l}`)), '_blank'); });
     v.querySelectorAll('[data-col]').forEach(b => b.onclick = () => collectModal(by(b.dataset.col), () => subs(v)));
     v.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const x = by(b.dataset.ss); const to = x.status === 'active' ? 'suspended' : 'active'; call(() => rpc('gen_subscriber_status', { p_id: x.id, p_status: to }), () => subs(v)); });
-    v.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => chargeModal(by(b.dataset.ch)));
+    v.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => chargeModal(by(b.dataset.ch), () => subs(v)));
     v.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const x = by(b.dataset.mt);
       const m = modal(`<h2>🔧 ${T('تغيير عداد', 'Meter change')} — ${h(x.name)}</h2><div class="mut">${T('آخر قراءة مسجلة', 'Last recorded')}: ${n2(x.last_reading)}</div><label>${T('القراءة النهائية للعداد القديم', 'Final reading of the old meter')}</label><input id="fi" type="number" min="0" step="any" inputmode="decimal" value="${n2(x.last_reading)}">
        <label>${T('رقم العداد الجديد', 'New meter no.')}</label><input id="nm"><label>${T('قراءة بداية العداد الجديد', 'Start reading of the new meter')}</label><input id="st" type="number" min="0" step="any" inputmode="decimal" value="0">
@@ -278,10 +278,30 @@ const GEN = (() => {
   }
 
   /* ---------- كشف المشترك ---------- */
-  function chargeModal(x, done) {
+  async function chargeModal(x, done) {
+      await loadParties(); const accs = S.accounts || [];
       const m = modal(`<h2>➕ ${h(x.name)}</h2><label>${T('اسم الرسم / التسوية', 'Charge / adjustment name')}</label><input id="n" placeholder="${T('تمديد، إعادة توصيل، تسوية...', '')}"><label>${T('المبلغ (سالب = خصم/تسوية)', 'Amount (negative = credit)')}</label><input id="a" type="number" step="any" inputmode="decimal"><label>${T('السبب', 'Reason')}</label><input id="r">
-       <div class="mut" style="font-size:12px;margin-top:6px">${T('يُضاف على فاتورة المشترك القادمة.', 'Added to the next bill.')}</div><div class="row" style="margin-top:12px"><button class="pri" id="ok">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
-      m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#ok').onclick = () => call(() => rpc('gen_add_charge', { p_sub: x.id, p_name: val(m, '#n'), p_amount: num(m, '#a'), p_reason: val(m, '#r') }), () => { const ex = { name: val(m, '#n'), amount: num(m, '#a'), reason: val(m, '#r') }; m.remove(); toast(T('تمت الإضافة', 'Added')); if (done) done(); if (ex.amount > 0) { autoSend('charge', x.id, ex).then(ok => { if (ok) toast(T('أُرسل للمشترك تلقائياً ✓', 'Sent automatically ✓')); else if (!(S.gtw && S.gtw.configured && ((S.gmsgc || {}).auto || {}).charge) && confirm(T('إرسال رسالة للمشترك بهذا الرسم؟', 'Send the subscriber a message about this charge?'))) waSend(x.id, 'charge', ex); }); } }); 
+       <label style="margin-top:10px">${T('كيف تُسجَّل؟', 'How to record?')}</label><select id="hw"><option value="acct">${T('تسجيله على حساب المشترك (يُضاف على فاتورته القادمة)', 'Record on his account (added to next bill)')}</option><option value="paid">${T('حصّلته الآن (يدخل الصندوق)', 'Collected now (goes to cash box)')}</option></select>
+       <div id="pw" style="display:none"><label>${T('كم استلمت؟', 'Amount received')}</label><input id="pa" type="number" min="0" step="any" inputmode="decimal"><label>${T('الصندوق', 'Cash account')}</label><select id="ac">${accs.map(a => `<option value="${a.id}">${h(a.name)}</option>`).join('')}</select><div class="mut" style="font-size:12px">${T('أي مبلغ مستلم يُسجَّل سند قبض للمشترك ويُخصم من فاتورته.', 'Received amount is recorded as a receipt and offsets his bill.')}</div></div>
+       <div class="mut" id="hn" style="font-size:12px;margin-top:6px">${T('يُضاف على فاتورة المشترك القادمة (لا يظهر برصيده الحالي قبل الفاتورة).', 'Added to the next bill (not shown in the current balance until billed).')}</div><div class="row" style="margin-top:12px"><button class="pri" id="ok">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`);
+      const hw = m.querySelector('#hw'), pw = m.querySelector('#pw'), pa = m.querySelector('#pa');
+      m.querySelector('#a').oninput = () => { if (hw.value === 'paid') pa.value = num(m, '#a') > 0 ? num(m, '#a') : ''; };
+      hw.onchange = () => { pw.style.display = hw.value === 'paid' ? '' : 'none'; m.querySelector('#hn').style.display = hw.value === 'paid' ? 'none' : ''; if (hw.value === 'paid' && !pa.value && num(m, '#a') > 0) pa.value = num(m, '#a'); };
+      m.querySelector('#cx').onclick = () => m.remove();
+      const okb = m.querySelector('#ok');
+      okb.onclick = async () => {
+        if (okb.disabled) return;
+        const ex = { name: val(m, '#n'), amount: num(m, '#a'), reason: val(m, '#r') }, paid = hw.value === 'paid', got = num(m, '#pa') || 0, acc = val(m, '#ac');
+        if (paid && !(got > 0)) { toast(T('اكتب المبلغ المستلم', 'Enter the amount received'), true); return; }
+        if (paid && !acc) { toast(T('اختر الصندوق', 'Pick a cash account'), true); return; }
+        okb.disabled = true;
+        try { await rpc('gen_add_charge', { p_sub: x.id, p_name: ex.name, p_amount: ex.amount, p_reason: ex.reason }); } catch { okb.disabled = false; return; }
+        let rc = null, cf = false;
+        if (paid) { try { rc = await rpc('gen_collect', { p_sub: x.id, p_amount: got, p_account: acc, p_note: ex.name, p_date: null }); } catch { cf = true; } if (cf) { toast(T('سُجّل الرسم على المشترك لكن فشل تسجيل القبض، سجّله من 💵', 'Charge saved but the receipt failed; record it with 💵'), true); } }
+        m.remove(); toast(paid && !cf ? (rc && rc.receipt_no != null ? `${T('تمت الإضافة وسند القبض رقم', 'Added; receipt no.')} ${rc.receipt_no}` : '📴 ' + T('حُفظ على الجهاز', 'Saved on device')) : T('تمت الإضافة على حساب المشترك', 'Added to his account')); if (done) done();
+        if (rc && rc.receipt_no != null) autoSend('receipt', x.id, { no: rc.receipt_no, amount: got, at: new Date().toISOString() });
+        if (ex.amount > 0) { autoSend('charge', x.id, ex).then(ok => { if (ok) toast(T('أُرسل للمشترك تلقائياً ✓', 'Sent automatically ✓')); else if (!(S.gtw && S.gtw.configured && ((S.gmsgc || {}).auto || {}).charge) && confirm(T('إرسال رسالة للمشترك بهذا الرسم؟', 'Send the subscriber a message about this charge?'))) waSend(x.id, 'charge', ex); }); }
+      };
   }
 
   /* ---------- قوالب الرسائل ---------- */
