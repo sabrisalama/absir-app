@@ -649,6 +649,7 @@ function renderVerify(email) {
   $app.querySelector('#bk').onclick = renderLogin;
 }
 function renderCreateShop() {
+  const LIC_ON = !['delivery', 'generator'].includes(MODE);
   const bts = [['supermarket', 'سوبرماركت', 'Supermarket', 'Pasar raya'], ['pharmacy', 'صيدلية', 'Pharmacy', 'Farmasi'], ['wholesale', 'تجارة الجملة والتوزيع', 'Wholesale & distribution', 'Borong & pengedaran'], ['general', 'محل عام', 'General shop', 'Kedai am'], ['restaurant', 'مطعم / كافيه', 'Restaurant / café', 'Restoran / kafe'], ['produce', 'خضار وبهارات (بالوزن)', 'Vegetables & spices (by weight)', 'Sayur & rempah'], ['factory', 'مصنع / تصنيع', 'Factory / manufacturing', 'Kilang / pembuatan'], ['online_store', 'متجر أونلاين', 'Online store', 'Kedai dalam talian'], ['mobile_shop', 'جوالات وصيانة', 'Mobile shop & repair', 'Kedai telefon'], ['clothing', 'ملابس وأحذية', 'Clothing & shoes', 'Pakaian & kasut'], ];
   if (MODE === 'delivery') { bts.length = 0; bts.push(['delivery_company', 'شركة توصيل', 'Delivery company', 'Syarikat penghantaran']); }
   if (MODE === 'generator') { bts.length = 0; bts.push(['generator', 'صاحب مولد', 'Generator owner', 'Pemilik generator']); }
@@ -660,15 +661,21 @@ function renderCreateShop() {
    <div class="row"><div><label>${t('currency')}</label><select id="cu">${CURRENCIES.map(c => `<option value="${c[0]}" ${c[0] === (CFG.DEFAULT_CURRENCY || 'ILS') ? 'selected' : ''}>${c[1]} (${c[0]})</option>`).join('')}</select></div>
    <div><label>${t('btype')}</label><select id="bt">${bts.map(b => `<option value="${b[0]}" ${(() => { try { return sessionStorage.getItem('absir_btype') === b[0] ? 'selected' : ''; } catch { return ''; } })()}>${LANG === 'ar' ? b[1] : (b[3] && LANG === 'ms' ? b[3] : b[2])}</option>`).join('')}</select></div></div>
    <label>${PP.T('رمز الوكيل (اختياري)', 'Agent code (optional)', 'Kod ejen (pilihan)')}</label><input id="ag" dir="ltr" autocomplete="off" maxlength="24" value="${h(CFG.REF || '')}" placeholder="EG-AHMED" style="text-transform:uppercase">
+   ${LIC_ON ? `<label style="margin-top:12px">${PP.T('اختر نوع النسخة', 'Choose your edition', 'Pilih edisi')}</label>
+   <label class="card" style="display:block;cursor:pointer;margin:6px 0;border-color:var(--gold)"><input type="radio" name="lic" value="yearly" checked style="width:auto;min-height:0"> <b>⭐ ${PP.T('اشتراك سنوي', 'Yearly subscription', 'Langganan tahunan')}</b><div class="mut" style="font-size:13px">${PP.T('3 مستخدمين، كل الميزات والتحديثات والدعم الفني، والدفع على أكثر من دفعة.', '3 users, all features, updates and support; pay in installments.', '3 pengguna, semua ciri dan sokongan.')}</div></label>
+   <label class="card" style="display:block;cursor:pointer;margin:6px 0"><input type="radio" name="lic" value="lifetime" style="width:auto;min-height:0"> <b>💎 ${PP.T('دفعة واحدة', 'One-time payment', 'Bayaran sekali')}</b><div class="mut" style="font-size:13px">${PP.T('تدفع مرة واحدة فقط. مستخدم واحد (المالك)، بدون متجر إلكتروني وبدون صفحة العملاء.', 'Pay once. One user (owner), no online store and no customer page.', 'Bayar sekali. Seorang pengguna, tiada kedai dalam talian.')}</div></label>
+   <div class="mut" style="font-size:12px">${PP.T('تجربة مجانية أولاً، وتقدر تغيّر النوع لاحقاً من الإدارة.', 'Free trial first; the edition can be changed later by support.', 'Percubaan percuma dahulu.')}</div>` : ''}
    <button class="pri" id="ok" style="width:100%;margin-top:16px">${t('fin')}</button><button id="lo" style="width:100%;margin-top:8px">${t('logout')}</button>`);
   $app.querySelector('#lo').onclick = logout;
   $app.querySelector('#ok').onclick = async () => {
     try {
       const c = val($app, '#cu'); const agc = val($app, '#ag').trim();
       if (agc) { let okc = false; try { okc = await rpc('check_agent_code', { p_code: agc }); } catch { return; } if (!okc) return toast(PP.T('رمز الوكيل غير صحيح', 'Invalid agent code', 'Kod ejen tidak sah'), true); }
+      const licPick = ($app.querySelector('input[name=lic]:checked') || {}).value;
       const sg = await rpc('signup_tenant', { p_full_name: val($app, '#fn').trim(), p_shop_name: val($app, '#sn').trim(), p_phone: Common.phoneValue($app, 'ph') || null, p_currency: c, p_decimals: decOf(c), p_business_type: val($app, '#bt'), p_language: LANG });
       try { window.__trackEv && __trackEv('shop_created'); } catch { }
       if (!sg) { try { await sb.auth.signOut(); } catch { } return renderBlocked(); }
+      if (licPick) { try { await sb.rpc('choose_my_license', { p_kind: licPick }); } catch { } }
       if (agc) { try { await sb.rpc('set_my_agent', { p_code: agc }); } catch { } }
       if (window.Ed && Ed.code()) { try { await sb.rpc('set_my_country', { p_code: Ed.code() }); } catch { } }
       if (['supermarket','pharmacy','wholesale','general','restaurant','produce','factory','online_store','clothing'].includes(val($app, '#bt'))) { try { await sb.rpc('seed_starter_products'); } catch { } }

@@ -220,3 +220,9 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 ## v1.9.136 — عرضا التسعير (فلسطين/شيكل)
 - priceSec في about.js: بطاقتان تظهران عند عملة ILS فقط: دفعة واحدة 400₪ (مالك فقط، بلا متجر ولا صفحة عملاء) واشتراك سنوي 350₪ (3 مستخدمين + ميزات + دعم + تقسيط). عرض فقط؛ لا فرض آلي بعد.
 - التفعيل حالياً يدوي: DB فيه pricing_items (base=350، user_first=50، user_next=20، portal، store) و plans/subscriptions/installment_plans. اللازم لاحقاً: نوع اشتراك «مدى الحياة» بلا انتهاء، وحدّ مستخدمين 1/3، وإغلاق المتجر وportal.
+
+## v
+1.9.137 — اختيار نوع النسخة عند التسجيل
+- DB: plans.kind/portal؛ باقتان: lifetime (400₪، 120 شهر، staff_quota=0، بلا متجر ولا portal) و yearly (350₪، 12 شهر، staff_quota=2 = 3 مستخدمين، متجر+portal). apply_plan يضبط portal_allowed أيضاً (نفس التوقيع). RPC جديد choose_my_license(kind): للمالك مرة واحدة خلال يومين من الإنشاء وإن لم تُحدَّد باقة (اختُبر بتراجع).
+- العميل: renderCreateShop يعرض خيارين (يُخفى للتوصيل والمولدات) ويستدعي choose_my_license بعد signup_tenant.
+- التحويل لاحقاً: من الإدارة زر «تطبيق باقة» (apply_plan) — يمدّد الاشتراك بمدة الباقة.
