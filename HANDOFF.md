@@ -282,3 +282,6 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - DB: قيد `bank_recon_source_type_check` وُسّع ليشمل `gen_payment`؛ `bank_recon_list` يضم سندات `gen_payments` المسجلة على حسابات بنك/محفظة؛ `bank_recon_mark` يحوّل `gen_payment` إلى `private.bank_recon_gen_mark`.
 - المنطق: السند يُسجَّل تلقائياً كالمعتاد (حالة «بانتظار المراجعة»). «واصلة» تؤشّره فقط. «غير واصلة» تُلغي السند بقيد عكسي (`reverse_journal`) وتضع `status='void'` فيرجع الدين على المشترك، دون قيد حوالة غير واصلة. اختُبر بمعاملة مُلغاة: رصيد 0 → 30، السند void.
 - الواجهة: زر «🏦 مطابقة البنوك» في صفحة المشتركين (gen.js) وفي صفحة الصناديق، وتبويب `recon` في قوائم أدوار المولد.
+
+## v1.9.149 — دورات قراءة متعددة بالشهر
+- اسم الدورة الافتراضي صار "قراءة N — YYYY-MM-DD" بدل "YYYY-MM" (gen.js + gen_open_cycle). تاريخ "من" = اليوم التالي لنهاية آخر دورة، "إلى" = اليوم.
