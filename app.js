@@ -2185,9 +2185,26 @@ function printA4(html) {
   const done = () => { p.className = ''; p.innerHTML = ''; st.remove(); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
   window.print();
 }
+/* تصدير أي كشف (HTML) إلى Excel: الجدول الرئيسي ورقة، والفواتير ورقة ثانية */
+function docXlsx(html, withVoid) {
+  const d = new DOMParser().parseFromString(html, 'text/html'); const tx = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+  const cell = c => { const v = tx(c); return /^-?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\d+(\.\d+)?$/.test(v) && !/^0\d/.test(v) ? Number(v.replace(/,/g, '')) : v; };
+  const tbs = [...d.querySelectorAll('table.dtb')]; if (!tbs.length) return toast(tr('لا يوجد جدول للتصدير', 'Nothing to export'), true);
+  const rowsOf = tb => [...tb.querySelectorAll('tr')].map(r => [...r.children].map(cell));
+  const title = tx(d.querySelector('.dt') || d.body).slice(0, 80), sub = d.querySelector('.ds') ? tx(d.querySelector('.ds')) : '';
+  const sheets = [{ name: tr('الكشف', 'Statement'), rows: rowsOf(tbs[0]) }];
+  if (tbs.length > 1) {
+    const rows = [[tr('الفاتورة', 'Invoice'), tr('الحالة', 'Status'), ...[...tbs[1].querySelectorAll('th')].map(tx)]];
+    tbs.slice(1).forEach(tb => { const box = tb.closest('.inv'), ih = box && box.querySelector('.ih'), vd = !!(box && box.querySelector('.vd')); if (vd && !withVoid) return; const body = [...tb.querySelectorAll('tbody tr')].map(r => [...r.children].map(cell)); body.forEach(r => rows.push([ih ? tx(ih).split(' · ')[0] : '', vd ? t('void_s') : '', ...r])); const sm = box && box.querySelector('.isum'); if (sm) rows.push(['', '', tx(sm)]); });
+    sheets.push({ name: tr('الفواتير', 'Invoices'), rows });
+  }
+  const blob = XL.build(sheets); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${title.replace(/[\\/:*?"<>|]/g, '-') || 'report'}${sub ? ' ' + sub.replace(/[\\/:*?"<>|]/g, '-').slice(0, 40) : ''}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const docXlsxBtn = m => { const b = m.querySelector('#xl'); if (!b) return; b.onclick = () => { try { docXlsx(m.querySelector('.docprev').innerHTML, !m.querySelector('#xv') || m.querySelector('#xv').checked); } catch (e) { toast(tr('تعذّر التصدير', 'Export failed'), true); } }; };
+const xlBtn = () => `<button id="xl">📗 Excel</button><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="xv" style="width:auto;min-height:0" checked> ${tr('مع الفواتير الملغية', 'Incl. void invoices')}</label>`;
 function showDoc(html) {
-  const m = modal(`<div class="docprev">${html}</div><div class="mut" style="margin-top:8px;font-size:13px">📄 ${t('pdf_hint')}</div><div class="row" style="margin-top:10px"><button class="pri" id="pp">🖨 ${t('print')} / PDF</button><button id="cx">${t('close')}</button></div>`);
-  m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printA4(html);
+  const m = modal(`<div class="docprev">${html}</div><div class="mut" style="margin-top:8px;font-size:13px">📄 ${t('pdf_hint')}</div><div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="pp">🖨 ${t('print')} / PDF</button>${xlBtn()}<button id="cx">${t('close')}</button></div>`);
+  m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printA4(html); docXlsxBtn(m);
   return m;
 }
 const dcls = x => Number(x) < 0 ? 'neg' : '';

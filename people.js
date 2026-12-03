@@ -424,8 +424,8 @@ const PP = (() => {
   /* نافذة معاينة كشف مع خيار الطباعة المزدوج */
   async function showStatement(p, from, to, withInv) {
     const html = await partyDoc(p, from, to, withInv); const th = await partyThermalFn(p, from, to);
-    const m = modal(`<div class="docprev">${html}</div><div class="row" style="margin-top:10px"><button class="pri" id="pp">🖨 ${t('print')}</button><button id="cx">${t('close')}</button></div>`);
-    m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printChoose(html, th);
+    const m = modal(`<div class="docprev">${html}</div><div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="pp">🖨 ${t('print')}</button>${xlBtn()}<button id="cx">${t('close')}</button></div>`);
+    m.querySelector('.box').style.maxWidth = '860px'; m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#pp').onclick = () => printChoose(html, th); docXlsxBtn(m);
   }
 
   /* ---------- مطابقة البنوك ---------- */
