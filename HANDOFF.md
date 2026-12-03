@@ -226,3 +226,10 @@ Static HTML/JS PWA (ar/en/ms). Supabase project `ohxtdqmjsjxiwwisfvun`. Cloudfla
 - DB: plans.kind/portal؛ باقتان: lifetime (400₪، 120 شهر، staff_quota=0، بلا متجر ولا portal) و yearly (350₪، 12 شهر، staff_quota=2 = 3 مستخدمين، متجر+portal). apply_plan يضبط portal_allowed أيضاً (نفس التوقيع). RPC جديد choose_my_license(kind): للمالك مرة واحدة خلال يومين من الإنشاء وإن لم تُحدَّد باقة (اختُبر بتراجع).
 - العميل: renderCreateShop يعرض خيارين (يُخفى للتوصيل والمولدات) ويستدعي choose_my_license بعد signup_tenant.
 - التحويل لاحقاً: من الإدارة زر «تطبيق باقة» (apply_plan) — يمدّد الاشتراك بمدة الباقة.
+
+## v1.9.138 — WhatsApp AI bot (admin view)
+- Edge function `wa-bot` (verify_jwt=false): Meta WhatsApp Cloud API webhook -> Claude Haiku 5.5 reply, logs to `wa_bot_messages` / `wa_bot_contacts` (RLS on, service_role grants). Secrets: ANTHROPIC_API_KEY, WA_ACCESS_TOKEN (24h test token for now), WA_PHONE_ID, WA_VERIFY_TOKEN (optional WA_APP_SECRET for signature check).
+- Bot speaks as "أبصر للمحاسبة" (no personal name); handoff via [HANDOFF] marker sets human_takeover.
+- RPCs (super_admin only): `admin_wa_chats()`, `admin_wa_messages(p_wa)`, `admin_wa_takeover(p_wa,p_on)`.
+- Admin tab "🤖 بوت واتساب" (pages.js adminWaBot) lists chats, opens a conversation, takes over / resumes the bot.
+- TODO: permanent system-user token, real number (coexistence with WhatsApp Business app), ignore-list of numbers, business verification only if limits needed.

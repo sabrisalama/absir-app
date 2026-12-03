@@ -352,5 +352,20 @@ const PG = (() => {
     tab.querySelectorAll('[data-rp]').forEach(b => b.onclick = async () => { const r = await askText(L('الرد', 'Reply'), L('اكتب الرد (يظهر لصاحب المحل)', 'Reply (visible to the owner)'), L('إرسال', 'Send')); if (!r) return; try { await rpc('set_feedback_status', { p_id: b.dataset.rp, p_status: 'read', p_reply: r }); adminFeedback(tab); } catch {} });
     const pb = document.createElement('div'); tab.prepend(pb); adminPublicComplaints(pb);
   }
-  return { viewBackup, viewCapital, viewFeedback, adminFeedback };
+
+  async function adminWaBot(tab) {
+    let rows = []; try { rows = await rpc('admin_wa_chats'); } catch { }
+    const ago = x => x ? dtm(x) : '';
+    tab.innerHTML = `<div class="mut" style="margin-bottom:8px">${h(L('محادثات بوت واتساب مع الزبائن', 'WhatsApp bot conversations'))}</div>
+     ${(rows || []).map(x => `<div class="card" style="margin-top:10px" data-wa="${h(x.wa_id)}"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><b>${h(x.profile_name || '—')}</b> · <span dir="ltr">+${h(x.wa_id)}</span><br><small class="mut">${ago(x.last_at)} · ${x.msgs} ${h(L('رسالة', 'msgs'))}</small></div>${x.human_takeover ? `<span class="tag" style="background:#fdecc8;color:#8a5a00">${h(L('أنت متولّي', 'Human'))}</span>` : `<span class="tag">${h(L('البوت', 'Bot'))}</span>`}${x.handoff ? '<span title="handoff"> 🔔</span>' : ''}</div>
+      <p class="mut" style="margin:6px 0">${x.last_dir === 'out' ? '🤖 ' : '👤 '}${h(String(x.last_body || '').slice(0, 120))}</p>
+      <div class="row"><button class="auto" data-open="${h(x.wa_id)}">${h(L('عرض المحادثة', 'Open'))}</button><button class="auto" data-tk="${h(x.wa_id)}" data-on="${x.human_takeover ? 0 : 1}">${x.human_takeover ? h(L('رجّع البوت', 'Resume bot')) : h(L('أنا بتولى (وقف البوت)', 'Take over (stop bot)'))}</button><a class="auto" target="_blank" rel="noopener" href="${waLink(x.wa_id, '')}"><button>${h(t('whatsapp'))}</button></a></div><div class="wabody"></div></div>`).join('') || `<div class="card mut">${h(t('none'))}</div>`}`;
+    tab.querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => { try { await rpc('admin_wa_takeover', { p_wa: b.dataset.tk, p_on: b.dataset.on === '1' }); adminWaBot(tab); } catch { } });
+    tab.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+      const box = b.closest('[data-wa]').querySelector('.wabody'); if (box.innerHTML) { box.innerHTML = ''; return; }
+      let ms = []; try { ms = await rpc('admin_wa_messages', { p_wa: b.dataset.open }); } catch { }
+      box.innerHTML = `<div style="margin-top:8px;max-height:380px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px">${(ms || []).map(m => `<div style="margin:6px 0;text-align:${m.direction === 'out' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:10px;white-space:pre-wrap;background:${m.direction === 'out' ? '#dcf8c6' : '#fff'};border:1px solid #0001">${h(m.body || '')}</span><br><small class="mut">${m.direction === 'out' ? '🤖 ' : ''}${dtm(m.created_at)}</small></div>`).join('')}</div>`;
+    });
+  }
+  return { viewBackup, viewCapital, viewFeedback, adminFeedback, adminWaBot };
 })();
