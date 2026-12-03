@@ -529,6 +529,7 @@ async function boot() {
   let ses = null;
   try { ses = await Promise.race([sb.auth.getSession().then(r => r.data.session), new Promise(res => setTimeout(() => res('timeout'), 4000))]); } catch { ses = 'timeout'; }
   if (ses === 'timeout') { if (await goOffline()) return; ses = hasLocalSession() ? {} : null; }
+  { const su = new URLSearchParams(location.search).get('signup'); if (su && /^[a-z_]{1,30}$/.test(su)) { try { sessionStorage.setItem('absir_btype', su); } catch { } if (!ses && ['shop', 'restaurant', 'wholesale'].includes(MODE)) return renderSignup(); } }
   if (!ses) { if (['shop', 'restaurant', 'wholesale'].includes(MODE) && /[?&]demo=(1|restaurant|wholesale)\b/.test(location.search)) return startDemo(); return renderLogin(); }
   await loadCtx();
 }
@@ -658,7 +659,7 @@ function renderCreateShop() {
    <label>${t('lang_l')}</label><select id="lg"><option value="ar" ${tr('selected', '')}>العربية</option><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="ms" ${LANG === 'ms' ? 'selected' : ''}>Bahasa Melayu</option></select>
    <label>${t('full_name')}</label><input id="fn"><label>${t('shop_name')}</label><input id="sn"><label>${t('shop_phone')}</label>${Common.phoneField('ph', '', LANG, Common.defaultCC(null, CFG.DEFAULT_COUNTRY_CODE))}
    <div class="row"><div><label>${t('currency')}</label><select id="cu">${CURRENCIES.map(c => `<option value="${c[0]}" ${c[0] === (CFG.DEFAULT_CURRENCY || 'ILS') ? 'selected' : ''}>${c[1]} (${c[0]})</option>`).join('')}</select></div>
-   <div><label>${t('btype')}</label><select id="bt">${bts.map(b => `<option value="${b[0]}">${LANG === 'ar' ? b[1] : (b[3] && LANG === 'ms' ? b[3] : b[2])}</option>`).join('')}</select></div></div>
+   <div><label>${t('btype')}</label><select id="bt">${bts.map(b => `<option value="${b[0]}" ${(() => { try { return sessionStorage.getItem('absir_btype') === b[0] ? 'selected' : ''; } catch { return ''; } })()}>${LANG === 'ar' ? b[1] : (b[3] && LANG === 'ms' ? b[3] : b[2])}</option>`).join('')}</select></div></div>
    <label>${PP.T('رمز الوكيل (اختياري)', 'Agent code (optional)', 'Kod ejen (pilihan)')}</label><input id="ag" dir="ltr" autocomplete="off" maxlength="24" value="${h(CFG.REF || '')}" placeholder="EG-AHMED" style="text-transform:uppercase">
    <button class="pri" id="ok" style="width:100%;margin-top:16px">${t('fin')}</button><button id="lo" style="width:100%;margin-top:8px">${t('logout')}</button>`);
   $app.querySelector('#lg').onchange = e => { setLang(e.target.value); renderCreateShop(); };
