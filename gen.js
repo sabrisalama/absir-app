@@ -186,7 +186,7 @@ const GEN = (() => {
       m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#lc').onclick = async () => { try { await navigator.clipboard.writeText(l); toast(T('تم نسخ الرابط', 'Link copied')); } catch { m.querySelector('#lu').select(); } }; };
     rpc('gen_notices_list', { p_status: 'new' }).then(r => { const b = v.querySelector('#pn'); if (b && r && r.length) b.innerHTML = '💳 ' + T('إبلاغات الدفع', 'Payment notices') + ' (' + r.length + ')'; }).catch(() => { });
     v.querySelector('#pn').onclick = async () => { let list; try { list = await rpc('gen_notices_list', { p_status: 'new' }); } catch { return toast(T('تحتاج إنترنت', 'Internet needed'), true); }
-      await loadParties(); const accs = S.accounts || [];
+      await loadParties(); await loadAccounts(); const accs = S.accounts || [];
       const m = modal(`<h2>💳 ${T('إبلاغات الدفع من المشتركين', 'Payment notices')}</h2><div style="max-height:64vh;overflow:auto">${list.map(n => `<div class="card" style="margin-top:8px"><div class="row"><b>#${n.no} ${h(n.sub_name)}</b><b class="okc">${money(n.amount)}</b></div><div class="mut">🏦 ${h(n.bank)} — ${h(n.payer)} · ${h(String(n.paid_on).slice(0, 10))}${n.reference ? ' · ' + h(n.reference) : ''}</div>${n.note ? `<div class="mut">📝 ${h(n.note)}</div>` : ''}
         ${canAcc() ? `<div class="row" style="margin-top:8px;flex-wrap:wrap;align-items:flex-end"><select data-ac="${n.id}" style="flex:1;min-width:120px">${accs.map(a => `<option value="${a.id}">${h(a.name)}</option>`).join('')}</select><button class="pri auto" data-ok="${n.id}">✅ ${T('تأكيد وتسجيل', 'Confirm')}</button><button class="auto" data-no="${n.id}">❌</button>${n.has_img ? `<button class="auto" data-im="${n.id}">🖼</button>` : ''}</div>` : ''}</div>`).join('') || `<div class="mut" style="margin-top:10px">${T('لا توجد إبلاغات جديدة.', 'No new notices.')}</div>`}</div><div class="row" style="margin-top:10px"><button id="cx">${T('إغلاق', 'Close')}</button></div>`);
       m.querySelector('#cx').onclick = () => m.remove();
@@ -262,7 +262,7 @@ const GEN = (() => {
       d.querySelector('button').onclick = () => d.remove(); pl.appendChild(d); };
     if (!e) rpc('gen_get_deposit').then(d => { const i = m.querySelector('#dp'); if (i && !i.value && Number(d) > 0) i.value = Number(d); }).catch(() => { });
     loadParties().then(() => { m.querySelectorAll('.pa').forEach(s => { const c = s.value; s.innerHTML = accOpts(); if (c) s.value = c; }); });
-    m.querySelector('#pya').onclick = async () => { await loadParties(); addPay(); };
+    m.querySelector('#pya').onclick = async () => { await loadParties(); await loadAccounts(); addPay(); };
     m.querySelector('#pyn').onclick = () => { const m2 = modal(`<h2>🏦 ${T('إضافة صندوق', 'Add account')}</h2><label>${T('الاسم', 'Name')}</label><input id="an" placeholder="${T('مثلاً: صندوق المولد / بنك فلسطين', 'e.g. Cash box / Bank')}"><label>${T('النوع', 'Type')}</label><select id="ak"><option value="cash">${T('صندوق نقدي', 'Cash box')}</option><option value="bank">${T('حساب بنكي', 'Bank account')}</option><option value="wallet">${T('محفظة إلكترونية', 'E-wallet')}</option></select><div class="row" style="margin-top:12px"><button class="pri" id="aok">${t('save')}</button><button id="acx">${t('cancel')}</button></div>`);
       m2.querySelector('#acx').onclick = () => m2.remove(); m2.querySelector('#aok').onclick = () => call(async () => { const nm = val(m2, '#an').trim(); if (!nm) { toast(T('اكتب اسم الصندوق', 'Enter a name'), true); throw 0; } const id = await rpc('create_payment_account', { p_name: nm, p_kind: val(m2, '#ak') }); await loadAccounts(true); m.querySelectorAll('.pa').forEach(s => { const c = s.value; s.innerHTML = accOpts(); s.value = c; }); toast(T('تمت إضافة الصندوق', 'Account added')); }, () => m2.remove()); };
     m.querySelector('#k').onchange = sync; m.querySelector('#mm').onchange = sync; sync();
@@ -279,7 +279,7 @@ const GEN = (() => {
 
   /* ---------- كشف المشترك ---------- */
   async function chargeModal(x, done) {
-      await loadParties(); const accs = S.accounts || [];
+      await loadParties(); await loadAccounts(); const accs = S.accounts || [];
       const m = modal(`<h2>➕ ${h(x.name)}</h2><label>${T('اسم الرسم / التسوية', 'Charge / adjustment name')}</label><input id="n" placeholder="${T('تمديد، إعادة توصيل، تسوية...', '')}"><label>${T('المبلغ (سالب = خصم/تسوية)', 'Amount (negative = credit)')}</label><input id="a" type="number" step="any" inputmode="decimal"><label>${T('السبب', 'Reason')}</label><input id="r">
        <label style="margin-top:10px">${T('كيف تُسجَّل؟', 'How to record?')}</label><select id="hw"><option value="acct">${T('تسجيله على حساب المشترك (يظهر برصيده الآن)', 'Record on his account (shows in his balance now)')}</option><option value="paid">${T('حصّلته الآن (يدخل الصندوق)', 'Collected now (goes to cash box)')}</option></select>
        <div id="pw" style="display:none"><label>${T('كم استلمت؟', 'Amount received')}</label><input id="pa" type="number" min="0" step="any" inputmode="decimal"><label>${T('الصندوق', 'Cash account')}</label><select id="ac">${accs.map(a => `<option value="${a.id}">${h(a.name)}</option>`).join('')}</select><div class="mut" style="font-size:12px">${T('أي مبلغ مستلم يُسجَّل سند قبض للمشترك ويُخصم من فاتورته.', 'Received amount is recorded as a receipt and offsets his bill.')}</div></div>
@@ -459,7 +459,7 @@ const GEN = (() => {
     const ask = (title, fn) => { const r = prompt(title); if (!r) return; call(fn(r), () => { m.remove(); statement(id); }); };
     m.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => { const r = prompt(T('سبب إلغاء الفاتورة', 'Reason to void the bill')); if (!r) return; call(() => rpc('gen_void_invoice', { p_id: b.dataset.vi, p_reason: r }), () => { m.remove(); statement(id); }); });
     m.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { const r = prompt(T('سبب إلغاء الإرجاع', 'Reason to void the refund')); if (!r) return; call(() => rpc('gen_refund_void', { p_id: b.dataset.vr, p_reason: r }), () => { m.remove(); statement(id); }); });
-    const rf = m.querySelector('#rf'); if (rf) rf.onclick = async () => { await loadParties(); const dep = n2(d.deposit_balance);
+    const rf = m.querySelector('#rf'); if (rf) rf.onclick = async () => { await loadParties(); await loadAccounts(); const dep = n2(d.deposit_balance);
       const m2 = modal(`<h2>↩️ ${T('إرجاع مبلغ لـ', 'Refund to')} ${h(s.name)}</h2><label>${T('المبلغ', 'Amount')}</label><input id="ra" type="number" min="0" step="any" inputmode="decimal">
         <label>${T('من أي صندوق خرج المبلغ؟', 'Paid out of which account?')}</label><select id="rc">${(S.accounts || []).map(a => `<option value="${a.id}">${h(a.name)}</option>`).join('')}</select>
         <label>${T('كيف تسجّله؟', 'How to record it?')}</label>
@@ -475,7 +475,7 @@ const GEN = (() => {
 
   /* ---------- التحصيل ---------- */
   async function collectModal(x, done) {
-    await loadParties(); const accs = (S.accounts || []).filter(a => ['cash', 'bank', 'wallet'].includes(a.kind) || true);
+    await loadParties(); await loadAccounts(); const accs = (S.accounts || []).filter(a => ['cash', 'bank', 'wallet'].includes(a.kind) || true);
     const m = modal(`<h2>💵 ${T('تحصيل من', 'Collect from')} ${h(x.name)}</h2><div style="margin-bottom:8px">${balTxt(x.balance)}</div>
       <label>${T('المبلغ', 'Amount')}</label><input id="a" type="number" min="0" step="any" inputmode="decimal" value="${n2(x.balance) > 0 ? n2(x.balance) : ''}">
       <div class="mut" style="font-size:12px">${T('دفعة جزئية مسموحة، وأي زيادة تصير رصيداً مسبقاً يُخصم من الفاتورة القادمة.', 'Partial payments allowed; any excess becomes prepaid credit.')}</div>
@@ -590,7 +590,7 @@ const GEN = (() => {
      <div class="mut" style="font-size:12px;margin-top:6px">${T('المتبقي يُحسب تلقائياً من الشراء − الاستهلاك − البيع. إذا القياس الفعلي مختلف اضغط «جرد» واكتب الكمية الفعلية فيُسجَّل الفرق ويُحسب في تكلفة الشهر.', 'Remaining = bought − used − sold. If the real level differs, press Count and enter the actual quantity.')}</div>
      <div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px">${T('حركات الشهر', 'Month movements')}</h3>${(o.moves || []).map(x => `<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:8px 0;${x.status === 'void' ? 'opacity:.5;text-decoration:line-through' : ''}"><div style="flex:1"><b>${KL()[x.kind]}</b> · ${x.on}<br><small class="mut">${x.party ? h(x.party) + ' · ' : ''}${x.note ? h(x.note) + ' · ' : ''}${x.hours ? x.hours + ' ' + T('ساعة', 'h') + ' · ' : ''}${x.status === 'void' ? h(x.reason || '') : ''}</small></div><div style="text-align:end"><b dir="ltr">${x.liters > 0 ? '+' : ''}${L3(x.liters)} L</b><br><small class="mut">${x.kind === 'sale' ? money(x.price) : money(Math.abs(x.value))}</small></div>${canAcc() && x.status === 'posted' ? `<button class="auto" data-fv="${x.id}">✖</button>` : ''}</div>`).join('') || `<div class="mut">${T('لا حركات في هذا الشهر', 'No movements this month')}</div>`}</div>`;
     monthNav(v, () => fuel(v));
-    const acc = async () => { await loadParties(); return (S.accounts || []).map(a => `<option value="${a.id}">${h(a.name)}</option>`).join(''); };
+    const acc = async () => { await loadParties(); await loadAccounts(); return (S.accounts || []).map(a => `<option value="${a.id}">${h(a.name)}</option>`).join(''); };
     const dt = `<label>${T('التاريخ', 'Date')}</label><input id="d" type="date" value="${today()}">`;
     const dlg = (title, body, run) => { const m = modal(`<h2>${title}</h2>${body}<div class="row" style="margin-top:12px"><button class="pri" id="ok">${t('save')}</button><button id="cx">${t('cancel')}</button></div>`); m.querySelector('#cx').onclick = () => m.remove(); m.querySelector('#ok').onclick = () => call(() => run(m), () => { m.remove(); toast(T('تم الحفظ', 'Saved')); fuel(v); }); };
     const b1 = v.querySelector('#fb'); if (b1) b1.onclick = async () => { const A = await acc(); dlg('⬆ ' + T('شراء محروقات', 'Buy fuel'), `<label>${T('الكمية (لتر)', 'Quantity (L)')}</label><input id="l" type="number" min="0" step="any" inputmode="decimal"><label>${T('إجمالي المبلغ المدفوع', 'Total paid')}</label><input id="a" type="number" min="0" step="any" inputmode="decimal"><label>${T('الصندوق', 'Cash account')}</label><select id="ac">${A}</select><label>${T('المورد/المحطة', 'Supplier')}</label><input id="p">${dt}<label>${T('ملاحظة', 'Note')}</label><input id="n">`, m => rpc('gen_fuel_buy', { p_liters: num(m, '#l'), p_total: num(m, '#a'), p_account: val(m, '#ac'), p_date: val(m, '#d') || null, p_party: val(m, '#p'), p_note: val(m, '#n') })); };
